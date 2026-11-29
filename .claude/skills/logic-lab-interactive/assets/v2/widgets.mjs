@@ -102,7 +102,7 @@ function waveWidget(container, phase, callbacks, saved) {
   }
   const input = phase.inputs.map(({name, levels: trace}) =>
     `<tr><th scope="row">${escapeMarkup(name)}</th>${slots.map(i =>
-      `<td>${sampleLine(trace[i], trace[i - 1])}<span class="sr-only">${trace[i]}</span></td>`).join('')}</tr>`).join('');
+      `<td>${sampleLine(trace[i], i === 0 ? phase.initial_inputs?.[name] : trace[i - 1], i === 0)}<span class="sr-only">${trace[i]}</span></td>`).join('')}</tr>`).join('');
   const outputs = channels.map(({name}) => `<tr class="wave-out"><th scope="row">${escapeMarkup(name)}</th>${slots.map(i =>
     `<td><button type="button" data-channel="${escapeMarkup(name)}" data-wave-seg="${i}"></button></td>`).join('')}</tr>`).join('');
   container.innerHTML = `<p class="widget-instruction">유효한 시점에 마커를 찍고, 출력 구간을 눌러 레벨을 바꾸세요.</p>
@@ -231,8 +231,14 @@ function patchWidget(container, phase, callbacks, saved) {
   container.querySelector('#reset-widget').addEventListener('click', reset);
   drawPatchWires(svg, wires, ports);
   paint();
-  // Net highlights, including the newly drawn paths, are applied by the workbench.
-  return {getSubmission: () => ({wires}), showFeedback() {}, reset};
+  return {
+    getSubmission: () => ({wires}),
+    showFeedback(result) {
+      const missing = result?.firstMismatch?.missingTargets ?? [];
+      for (const id of targets) controls.get(id).toggleAttribute('data-mismatch', missing.includes(id));
+    },
+    reset,
+  };
 }
 
 function twinWidget(container, phase, callbacks, saved) {

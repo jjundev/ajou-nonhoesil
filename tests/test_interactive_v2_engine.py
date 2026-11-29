@@ -952,6 +952,14 @@ def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_l
     check = page.locator("#check-answer")
     reset = page.locator("#reset-widget")
     wires = page.locator("svg .patch-wires path")
+    connect("Qold", "K_FB")
+    check.press("Enter")
+    expect(banner).to_contain_text("연결되지 않은 도착 단자 J_FB")
+    expect(page.locator("#net-readings")).to_contain_text("Q = 미정")
+    expect(page.locator('[data-port="J_FB"]')).to_have_attribute("data-level", "미연결")
+    expect(page.locator('[data-patch-target="J_FB"]')).to_have_attribute("data-mismatch", "")
+    expect(page.locator('[data-patch-target="K_FB"]')).not_to_have_attribute("data-mismatch", "")
+    reset.press("Enter")
     connect("Qold", "J_FB", touch=True)
     connect("Qpold", "K_FB")
     expect(wires).to_have_count(2)
@@ -1195,3 +1203,100 @@ def test_gate_truth_rows_in_both_evaluators(kind, expected):
     js_levels = run_engine("console.log(JSON.stringify(args[1].map(row => "
                            "engine.evalGateNet(args[0], [], row).nets.Y)));", net, rows)
     assert (py_levels, js_levels) == (list(expected), list(expected))
+
+
+def pilot_lesson(name):
+    return json.loads((ROOT / ".claude/skills/logic-lab-interactive/lessons/06" / f"{name}.json").read_bytes())
+
+
+@pytest.mark.parametrize("step_id,wires,missing", [
+    ("jk-feedback-patch", [["Qold", "K_FB"]], ["J_FB"]),
+    ("jk-feedback-patch", [], ["J_FB", "K_FB"]),
+    ("d-latch-synth", [["Dbar", "R"]], ["S"]),
+    ("d-latch-synth", [], ["S", "R"]),
+    ("d-latch-synth", [["Dbar", "S"]], ["R"]),
+    ("jk-feedback-patch", [["Qold", "J_FB"]], ["K_FB"]),
+    ("t-from-jk-patch", [], ["J", "K"]),
+])
+def test_partial_pilot_identifies_open_terminal_and_indeterminate_output(step_id, wires, missing):
+    step = next(s for s in pilot_lesson("latch-to-jk-patch")["steps"] if s["id"] == step_id)
+    phase = step["phase2"]
+    vector = phase["testbench"][0]
+    result = run_engine("console.log(JSON.stringify(engine.gradeStep(args[0], {wires:args[1]})));", step, wires)
+    assert result["status"] == "incorrect"
+    assert result["firstMismatch"]["missingTargets"] == missing
+    assert "연결" in result["reason"]
+    assert result["highlightNets"]["Q"] == "미정"
+    assert all(result["highlightNets"][target] == "미연결" for target in missing)
+    assert interactive_v2.eval_gate_net_py(phase["net"], wires, vector["inputs"], vector.get("prev"))["status"] == "ok"
+
+
+def test_partial_pilot_preserves_later_vector_with_physical_short():
+    step = next(s for s in pilot_lesson("latch-to-jk-patch")["steps"] if s["id"] == "t-from-jk-patch")
+    result = run_engine("console.log(JSON.stringify(engine.gradeStep(args[0], {wires:args[1]})));",
+                        step, [["one", "J"], ["T", "J"]])
+    assert result["status"] == "short"
+    assert result["firstMismatch"]["vectorIndex"] == 2
+    assert set(result["firstMismatch"]["conflictNets"]) == {"T", "one", "J"}
+
+
+def test_async_wave_draws_first_input_edge_only_for_declared_initial_values(mobile_workspace, tmp_path):
+    page, _ = mobile_workspace
+    lesson = pilot_lesson("74hc76-trace")
+    step = next(s for s in lesson["steps"] if s["id"] == "async-edge-wave")
+    page.goto(render_workbench(lesson, tmp_path).as_uri())
+    page.locator('[data-step-tab="async-edge-wave"]').click()
+    for cue in step["phase1"]["required_cues"]:
+        page.locator(f'[data-cue-id="{cue}"]').click()
+    page.get_by_role("radio").nth(step["phase1"]["start_answer"]).check()
+    page.locator("#phase1-submit").click()
+
+    def first_segment(pin):
+        row = page.get_by_role("rowheader", name=pin, exact=True).locator("..")
+        return row.locator("td").first.locator("path").evaluate("""p => {
+            const start = p.getPointAtLength(0), end = p.getPointAtLength(p.getTotalLength());
+            return [start.x, start.y, end.y];
+        }""")
+
+    x, start, end = first_segment("PR")
+    assert 0 < x < 4 and start < end
+    for pin in ("J", "K"):
+        _, start, end = first_segment(pin)
+        assert start == end
+
+
+def test_patch_validation_and_grading_distinguish_unknown_buffer_from_disabled_driver(base_lesson):
+    lesson, manifest = base_lesson
+    step = lesson["steps"][0]
+    step["diagram"]["nodes"] = [{"id": "ports", "ports": [{"id": "D"}, {"id": "I"}]}]
+    step.update(template="block-patch", phase2={
+        "candidate_ports": {"sources": ["D"], "targets": ["I"]}, "expected_wires": [["D", "I"]],
+        "net": {"inputs": ["D"], "gates": [
+            {"id": "buf", "kind": "BUF", "in": ["open"], "out": "Q"},
+            {"id": "tri", "kind": "TRI_HIGH", "in": ["I", "D"], "out": "BUS"},
+        ]},
+        "testbench": [{"inputs": {"D": 0}, "expected": {"BUS": "Z", "Q": "Z"}}],
+    })
+    with pytest.raises(ValueError, match="expected.Q"):
+        interactive_v2.load_lesson_v2(lesson, manifest)
+    result = run_engine("console.log(JSON.stringify(engine.gradeStep(args[0], {wires:[['D','I']]})));", step)
+    assert result["firstMismatch"]["col"] == "Q"
+    assert result["highlightNets"]["BUS"] == "Z"
+    assert result["highlightNets"]["Q"] == "미정"
+
+
+@pytest.mark.parametrize("seed", [{}, {"Y": 1}])
+def test_partial_patch_preserves_an_independent_inverter_loop(seed):
+    step = {"template": "block-patch", "phase2": {
+        "net": {"inputs": ["D"], "gates": [
+            {"id": "buffer", "kind": "BUF", "in": ["open"], "out": "Q"},
+            {"id": "invert", "kind": "NOT", "in": ["Y"], "out": "Y"},
+        ]},
+        "candidate_ports": {"sources": ["D"], "targets": ["open"]}, "expected_wires": [["D", "open"]],
+        "testbench": [{"inputs": {"D": 1}, "prev": seed, "expected": {"Q": 1}}],
+    }}
+    result = run_engine("console.log(JSON.stringify(engine.gradeStep(args[0], {wires:[]})));", step)
+    assert result["status"] == "oscillation"
+    assert result["firstMismatch"]["conflictNets"] == ["Y"]
+    assert result["highlightNets"]["open"] == "미연결"
+    assert result["highlightNets"]["Q"] == "미정"

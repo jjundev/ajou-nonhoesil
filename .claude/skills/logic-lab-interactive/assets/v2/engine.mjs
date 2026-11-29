@@ -113,11 +113,14 @@ function gateValue(kind, levels) {
   return kind === 'AND' || kind === 'NOR' ? '1' : '0';
 }
 
-function unresolvedFeedback(dependencies) {
-  // Remove pending nodes with no pending predecessor. A cycle leaves nodes behind.
+function unresolvedFeedback(dependencies, snapshot) {
+  // A closed unknown loop can persist. An open input can instead make a latch indeterminate.
   let pending = new Set(dependencies.keys());
   while (pending.size) {
-    const remaining = new Set([...pending].filter(name => [...dependencies.get(name)].some(pin => pending.has(pin))));
+    const remaining = new Set([...pending].filter(name => {
+      const pins = [...dependencies.get(name)];
+      return pins.some(pin => pending.has(pin)) && pins.every(pin => isLogicBit(snapshot.get(pin)) || pending.has(pin));
+    }));
     if (remaining.size === pending.size) break;
     pending = remaining;
   }
@@ -125,6 +128,10 @@ function unresolvedFeedback(dependencies) {
 }
 
 export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
+  return solveGateNet(net, wires, inputs, prevState, maxIters);
+}
+
+function solveGateNet(net, wires, inputs, prevState, maxIters, patchTargets) {
   const names = new Set([...net.inputs, ...(net.nets ?? [])]);
   for (const gate of net.gates) {
     for (const name of [...gate.in, gate.out]) names.add(name);
@@ -160,8 +167,14 @@ export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
   }
 
   function result(status, conflictNets = []) {
-    const nets = Object.fromEntries([...groups].map(([name, group]) => [name, snapshot.get(group) ?? 'Z']));
-    return {status, nets, conflictNets, reason: GATE_REASONS[status]};
+    const nets = Object.fromEntries([...groups].map(([name, group]) =>
+      [name, snapshot.get(group) ?? (patchTargets ? '미정' : 'Z')]));
+    const diagnostic = {status, nets, conflictNets, reason: GATE_REASONS[status]};
+    if (patchTargets) {
+      diagnostic.missingTargets = patchTargets.filter(name => !constants.has(root(name)) && !driven.has(root(name)));
+      for (const name of diagnostic.missingTargets) nets[name] = '미연결';
+    }
+    return diagnostic;
   }
   const aliases = unstable => [...names].filter(name => unstable.has(groups.get(name)));
   const sameSnapshot = (a, b) => [...a].every(([name, level]) => b.get(name) === level);
@@ -194,7 +207,7 @@ export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
       return result('short', aliases(clashes));
     }
     if (sameSnapshot(resolved, snapshot)) {
-      const unresolved = unresolvedFeedback(dependencies);
+      const unresolved = unresolvedFeedback(dependencies, snapshot);
       if (unresolved.size) return result('oscillation', aliases(unresolved));
       const forbidden = new Set();
       for (const [a, b] of net.complement_pairs ?? []) {
@@ -215,7 +228,17 @@ export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
   const cycle = prior.slice(repeated < 0 ? -1 : repeated);
   const unstable = new Set([...snapshot].filter(([name, level]) => cycle.some(old => old.get(name) !== level))
     .map(([name]) => name));
-  return result('oscillation', aliases(unstable));
+  if (repeated >= 0) {
+    // Alternating between an estimate and unknown does not demonstrate a physical transition.
+    for (const name of [...unstable]) {
+      const readings = new Set(cycle.map(frame => frame.get(name)).filter(level => level !== null));
+      if (readings.size < 2) {
+        snapshot.set(name, null);
+        unstable.delete(name);
+      }
+    }
+  }
+  return unstable.size ? result('oscillation', aliases(unstable)) : result('ok');
 }
 
 export function phaseForStep(step, useBonus = false) {
@@ -351,8 +374,17 @@ function gradePatch(phase, submission) {
     Array.isArray(wire) && wire.length === 2 && sources.includes(wire[0]) && targets.includes(wire[1]))) {
     return gradeResult('incorrect', {wires}, '출발 단자와 도착 단자를 확인하세요.');
   }
+  const requiredTargets = [...new Set((phase.expected_wires ?? []).map(([, target]) => target))];
+  let firstOpen = null;
   for (const [vectorIndex, vector] of phase.testbench.entries()) {
-    const result = evalGateNet(phase.net, wires, vector.inputs, vector.prev ?? {});
+    const result = solveGateNet(phase.net, wires, vector.inputs, vector.prev ?? {}, 8, requiredTargets);
+    const {missingTargets} = result;
+    if (missingTargets.length && result.status !== 'short' && result.status !== 'oscillation') {
+      // A later vector may expose opposing drivers even when this one leaves a terminal open.
+      firstOpen ??= gradeResult('incorrect', {vectorIndex, missingTargets},
+        `아직 연결되지 않은 도착 단자 ${missingTargets.join(', ')}에 선을 연결하세요. 미정은 출력값을 결정할 수 없다는 뜻입니다.`, result.nets);
+      continue;
+    }
     if (result.status !== 'ok') {
       const reason = result.status === 'forbidden' ? vector.fail_hint || result.reason : result.reason;
       return gradeResult(result.status, {vectorIndex, conflictNets: result.conflictNets}, reason, result.nets);
@@ -366,7 +398,7 @@ function gradePatch(phase, submission) {
       }
     }
   }
-  return gradeResult('ok');
+  return firstOpen ?? gradeResult('ok');
 }
 
 function runTwinModel(model, inputs) {

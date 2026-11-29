@@ -111,7 +111,7 @@ function showCounterexample(result) {
   banner.hidden = !mismatch;
   readings.hidden = !mismatch || !Object.keys(result.highlightNets).length;
   widget?.showFeedback(result);
-  applyNetHighlights(tray.querySelector('svg'), result?.highlightNets, mismatch?.conflictNets, result?.status);
+  applyNetHighlights(tray.querySelector('svg'), result?.highlightNets, mismatch?.missingTargets ?? mismatch?.conflictNets, result?.status);
   const step = lesson.steps[current];
   const diagram = (states[current].phase === 3 && step.phase3_variant?.diagram) || step.diagram;
   const noDrawing = !diagram.nodes.length && !diagram.wires.length && states[current].phase !== 1;

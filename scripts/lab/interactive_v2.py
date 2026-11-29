@@ -178,11 +178,12 @@ def _gate_value(kind, levels):
     return "1" if kind in ("AND", "NOR") else "0"
 
 
-def _unresolved_feedback(dependencies):
-    # Peel off floating or settled predecessors. Nodes left on or downstream of a cycle cannot settle.
+def _unresolved_feedback(dependencies, snapshot):
+    # Propagate open inputs through unknown gates before diagnosing a closed feedback loop.
     pending = set(dependencies)
     while True:
-        remaining = {name for name in pending if dependencies[name] & pending}
+        remaining = {name for name in pending if dependencies[name] & pending
+                     and all(snapshot[pin] in ("0", "1") or pin in pending for pin in dependencies[name])}
         if remaining == pending:
             return remaining
         pending = remaining
@@ -195,6 +196,7 @@ def eval_gate_net_py(
     prev_state: dict[str, int] | None = None,
     *,
     max_iters: int = 8,
+    unknown_level: str | None = "Z",
 ) -> dict:
     """Resolve driver levels synchronously. Seeds are initial estimates, never drivers."""
     names = _net_names(net)
@@ -233,7 +235,8 @@ def eval_gate_net_py(
     def result(status, conflicts=()):
         return {
             "status": status,
-            "nets": {name: snapshot[group] or "Z" for name, group in groups.items()},
+            "nets": {name: snapshot[group] if snapshot[group] is not None else unknown_level
+                     for name, group in groups.items()},
             "conflict_nets": list(conflicts),
             "reason": REASONS[status],
         }
@@ -259,7 +262,7 @@ def eval_gate_net_py(
             snapshot = resolved
             return result("short", aliases(clashes))
         if resolved == snapshot:
-            unresolved = _unresolved_feedback(dependencies)
+            unresolved = _unresolved_feedback(dependencies, snapshot)
             if unresolved:
                 return result("oscillation", aliases(unresolved))
             forbidden = list(dict.fromkeys(name for a, b in net.get("complement_pairs", [])
@@ -270,9 +273,16 @@ def eval_gate_net_py(
         snapshot = resolved
         history.append(snapshot)
     # If a snapshot repeats, report all nets that changed during the last cycle.
-    first = next((i for i, old in enumerate(history[:-1]) if old == snapshot), len(history) - 2)
-    unstable = {group for old in history[first:-1] for group in snapshot if old[group] != snapshot[group]}
-    return result("oscillation", aliases(unstable))
+    first = next((i for i, old in enumerate(history[:-1]) if old == snapshot), None)
+    cycle = history[first:-1] if first is not None else history[-2:-1]
+    unstable = {group for old in cycle for group in snapshot if old[group] != snapshot[group]}
+    if first is not None:
+        # A bit alternating with an unknown estimate never demonstrated opposite driven levels.
+        for group in unstable.copy():
+            if len({old[group] for old in cycle} - {None}) < 2:
+                snapshot[group] = None
+                unstable.remove(group)
+    return result("oscillation", aliases(unstable)) if unstable else result("ok")
 
 
 def _check_model(model, field):
@@ -453,7 +463,7 @@ def _validate_patch(phase, diagram):
         if "fail_hint" in vector:
             _text(vector["fail_hint"], f"{field}.fail_hint")
         try:
-            result = eval_gate_net_py(net, wires, vector.get("inputs"), vector.get("prev", {}))
+            result = eval_gate_net_py(net, wires, vector.get("inputs"), vector.get("prev", {}), unknown_level=None)
         except ValueError as exc:
             raise ValueError(f"{field}: {exc}") from exc
         _require(result["status"] == "ok", field, result["reason"])
