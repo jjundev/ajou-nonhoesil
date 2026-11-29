@@ -1313,3 +1313,61 @@ def test_closed_feedback_stays_oscillating_with_unrelated_open_gate_input(patch_
     assert {"Q", "Qp"} <= set(result["firstMismatch"]["conflictNets"])
     assert result["highlightNets"]["unused"] == "미정"
     assert interactive_v2.eval_gate_net_py(phase["net"], wires, vector["inputs"], vector["prev"])["status"] == "oscillation"
+
+
+@pytest.mark.parametrize("drive_masked_input", [False, True])
+def test_known_or_output_masks_open_input_before_closed_jk_loop(patch_and_diff_lesson, drive_masked_input):
+    step = patch_and_diff_lesson["steps"][0]
+    phase = step["phase2"]
+    net, vector = phase["net"], phase["testbench"][0]
+    net["gates"].append({"id": "mask", "kind": "OR", "in": ["open", "C"], "out": "alwaysOne"})
+    for gate in net["gates"]:
+        if gate["id"] in ("j", "k"):
+            gate["in"].append("alwaysOne")
+    vector["prev"]["alwaysOne"] = 1
+    if drive_masked_input:
+        net["wires"] = [["sample", "open"]]
+    wires = [["Qp", "J_FB"], ["Q", "K_FB"]]
+    args = [net, wires, vector["inputs"], vector["prev"]]
+    js = run_engine("console.log(JSON.stringify(engine.evalGateNet(...args)));", *args)
+    py = interactive_v2.eval_gate_net_py(*args)
+    assert (js["status"], py["status"]) == ("oscillation", "oscillation")
+    assert set(js["conflictNets"]) == set(py["conflict_nets"]) >= {"Q", "Qp"}
+    assert js["nets"]["alwaysOne"] == py["nets"]["alwaysOne"] == "1"
+
+
+@pytest.mark.parametrize("prewired", [False, True])
+def test_patch_accepts_connected_passive_z_and_identifies_untouched_terminal(base_lesson, prewired):
+    lesson, manifest = base_lesson
+    step = lesson["steps"][0]
+    step["diagram"]["nodes"] = [{"id": "ports", "ports": [{"id": pin} for pin in ("D", "FLOAT", "SENSE")]}]
+    wire = [["FLOAT", "SENSE"]]
+    step.update(template="block-patch", phase2={
+        "net": {"inputs": ["D"], "nets": ["FLOAT", "SENSE"], "gates": [], "wires": wire if prewired else []},
+        "candidate_ports": {"sources": ["FLOAT", "D"], "targets": ["SENSE"]}, "expected_wires": wire,
+        "testbench": [{"inputs": {"D": 1}, "expected": {"SENSE": "Z"}}],
+    })
+    interactive_v2.load_lesson_v2(lesson, manifest)
+    open_result, connected = run_engine(
+        "console.log(JSON.stringify([[],args[1]].map(wires=>engine.gradeStep(args[0],{wires}))));", step, wire)
+    if prewired:
+        assert open_result["ok"]
+    else:
+        assert open_result["firstMismatch"]["missingTargets"] == ["SENSE"]
+    assert connected["ok"]
+
+
+def test_jk_hold_and_later_live_loop_are_distinct_with_an_open_target():
+    step = next(s for s in pilot_lesson("latch-to-jk-patch")["steps"] if s["id"] == "jk-feedback-patch")
+    phase = step["phase2"]
+    hold = phase["testbench"][4]  # J=1, K=0, Qold=0 forces both front NAND outputs to 1.
+    args = [phase["net"], [["Qold", "J_FB"]], hold["inputs"], hold["prev"]]
+    js = run_engine("console.log(JSON.stringify(engine.evalGateNet(...args)));", *args)
+    py = interactive_v2.eval_gate_net_py(*args)
+    assert js["status"] == py["status"] == "ok"
+    assert (js["nets"]["Q"], js["nets"]["Qbar"]) == (py["nets"]["Q"], py["nets"]["Qbar"]) == ("0", "1")
+
+    wires = [["Q", "J_FB"], ["Qbar", "J_FB"]]
+    loop = run_engine("console.log(JSON.stringify(engine.gradeStep(args[0],{wires:args[1]})));", step, wires)
+    assert loop["status"] == "oscillation"
+    assert loop["firstMismatch"]["vectorIndex"] == 2

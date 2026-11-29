@@ -241,6 +241,13 @@ def eval_gate_net_py(
             "reason": REASONS[status],
         }
 
+    def settled_result():
+        forbidden = list(dict.fromkeys(name for a, b in net.get("complement_pairs", [])
+                                       if snapshot[groups[a]] == snapshot[groups[b]]
+                                       and snapshot[groups[a]] in ("0", "1")
+                                       for name in (a, b)))
+        return result("forbidden", forbidden) if forbidden else result("ok")
+
     def aliases(unstable):
         return [name for name, group in groups.items() if group in unstable]
 
@@ -265,11 +272,7 @@ def eval_gate_net_py(
             unresolved = _unresolved_feedback(dependencies, snapshot)
             if unresolved:
                 return result("oscillation", aliases(unresolved))
-            forbidden = list(dict.fromkeys(name for a, b in net.get("complement_pairs", [])
-                                           if snapshot[groups[a]] == snapshot[groups[b]]
-                                           and snapshot[groups[a]] in ("0", "1")
-                                           for name in (a, b)))
-            return result("forbidden", forbidden) if forbidden else result("ok")
+            return settled_result()
         snapshot = resolved
         history.append(snapshot)
     # If a snapshot repeats, report all nets that changed during the last cycle.
@@ -279,15 +282,30 @@ def eval_gate_net_py(
     if first is not None:
         # Attribute a known/unknown cycle to an open connection only if it reaches that net.
         open_groups = snapshot.keys() - driven - constants.keys()
+        uncertain = [(pins, out) for _, pins, out in gates if any(frame[out] is None for frame in cycle)]
         while True:
-            downstream = {out for _, pins, out in gates if open_groups.intersection(pins)}
+            downstream = {out for pins, out in uncertain if open_groups.intersection(pins)}
             if downstream <= open_groups:
                 break
             open_groups.update(downstream)
-        for group in unstable & open_groups:
-            if len({old[group] for old in cycle} - {None}) < 2:
+        inferred = {}
+        for group in unstable.copy():
+            readings = {old[group] for old in cycle} - {None}
+            if len(readings) != 1:
+                continue
+            if group in open_groups:
                 snapshot[group] = None
                 unstable.remove(group)
+            elif readings == guesses.get(group):
+                inferred[group] = next(iter(readings))
+        if open_groups and unstable and inferred.keys() == unstable:
+            # Confirm one inferred fixed point directly against the gate equations.
+            candidate = {**snapshot, **inferred}
+            if all((candidate[out] is not None or out in open_groups)
+                   and _gate_value(kind, [candidate[pin] for pin in pins]) == candidate[out]
+                   for kind, pins, out in gates):
+                snapshot = candidate
+                return settled_result()
     return result("oscillation", aliases(unstable)) if unstable else result("ok")
 
 
