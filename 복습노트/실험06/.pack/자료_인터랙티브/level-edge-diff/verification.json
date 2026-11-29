@@ -1,6 +1,6 @@
 {
   "topic_id": "t-edge",
-  "html_sha256": "28592b379db0e26a3413e1a2117fe7b680bddebda633cca3b996e85538cfb168",
+  "html_sha256": "dadf26474cddb88c39f8bd50b183cf87ec71973e4c3cef7f631d5ffbab5e33a9",
   "lesson_sha256": "ddf9c7b40f56567ca5a571eb10eb12b540953b774806759feb65a120a121ffea",
   "sources": [
     {
@@ -57,7 +57,17 @@
         "q-74hc574",
         "q-qp-e06-tf-02"
       ],
-      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다."
+      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다.",
+      "measured_in_each_viewport_theme": {
+        "completed_steps": 2,
+        "solved_bonus": 0,
+        "topic_round_trips": 1,
+        "target_problem_visits": 4,
+        "external_requests": 0,
+        "page_errors": 0,
+        "page_overflow": 0,
+        "undersized_checked_controls": 0
+      }
     },
     "visual": {
       "status": "pass",

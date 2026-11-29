@@ -1,7 +1,7 @@
 {
   "basis": {
     "topic_id": "t-74hc76",
-    "html_sha256": "c96078466df3789111f885318b98f17a9a38b07de408e48e1213625c2e36d875",
+    "html_sha256": "df7f7e2bf70c2ac611e4b16d99aab9b4b19ea97fc14678ea4efa3f4f674fbe23",
     "lesson_sha256": "e6b23a22201d7e81a8b05ba11e45b6c7f5ddfdc6d7eebed51e72b6a69eb5d4b1",
     "sources": [
       {
@@ -67,7 +67,17 @@
         "q-qp-e06-blank-03",
         "q-qp-e06-short-02"
       ],
-      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다."
+      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다.",
+      "measured_in_each_viewport_theme": {
+        "completed_steps": 2,
+        "solved_bonus": 1,
+        "topic_round_trips": 1,
+        "target_problem_visits": 5,
+        "external_requests": 0,
+        "page_errors": 0,
+        "page_overflow": 0,
+        "undersized_checked_controls": 0
+      }
     },
     "visual": {
       "status": "pass",

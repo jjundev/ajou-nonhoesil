@@ -575,8 +575,14 @@ function solveGateNet(net, wires, inputs, prevState, maxIters, patchTargets) {
   const unstable = new Set([...snapshot].filter(([name, level]) => cycle.some(old => old.get(name) !== level))
     .map(([name]) => name));
   if (repeated >= 0) {
-    // Alternating between an estimate and unknown does not demonstrate a physical transition.
-    for (const name of [...unstable]) {
+    // Only uncertainty reachable from undriven inputs can be attributed to an open connection.
+    const open = new Set([...snapshot.keys()].filter(name => !driven.has(name) && !constants.has(name)));
+    let before;
+    do {
+      before = open.size;
+      for (const gate of gates) if (gate.pins.some(pin => open.has(pin))) open.add(gate.out);
+    } while (open.size !== before);
+    for (const name of [...unstable].filter(name => open.has(name))) {
       const readings = new Set(cycle.map(frame => frame.get(name)).filter(level => level !== null));
       if (readings.size < 2) {
         snapshot.set(name, null);
