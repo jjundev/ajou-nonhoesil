@@ -135,8 +135,9 @@ function showCounterexample(result) {
   banner.innerHTML = `<strong>첫 반례${where.length ? ' · ' : ''}${escapeMarkup(where.join(' · '))}</strong>
     <p>${escapeMarkup(result.reason)}</p>${diff}`;
   const signals = Object.entries(result.highlightNets);
+  const shorted = new Set(result.status === 'short' ? m.conflictNets : []);
   readings.innerHTML = '<strong>반례의 신호값</strong> ' + signals.map(([name, level]) =>
-    `<span>${escapeMarkup(name)} = ${escapeMarkup(level)}</span>`).join(' ');
+    `<span>${escapeMarkup(name)} = ${shorted.has(name) ? 'SHORT' : escapeMarkup(level)}</span>`).join(' ');
 }
 
 function showProgress() {

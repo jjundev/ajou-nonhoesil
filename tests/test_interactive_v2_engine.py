@@ -874,7 +874,7 @@ def patch_and_diff_lesson(base_lesson):
     ]
     patch["phase2"] = {
         "candidate_ports": {"sources": ["Qold", "Qpold", "Q", "Qp"], "targets": ["J_FB", "K_FB"]},
-        "net": {"inputs": ["J", "K", "C", "sample", "sample_p"], "gates": [
+        "net": {"inputs": ["J", "K", "C", "sample", "sample_p"], "nets": ["open"], "gates": [
             {"id": "old", "kind": "BUF", "in": ["sample"], "out": "Qold"},
             {"id": "oldp", "kind": "BUF", "in": ["sample_p"], "out": "Qpold"},
             {"id": "j", "kind": "NAND", "in": ["J", "C", "J_FB"], "out": "Sn"},
@@ -961,6 +961,9 @@ def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_l
     connect("Qpold", "J_FB")
     check.press("Enter")
     expect(banner).to_contain_text("SHORT")
+    for name in ("Qold", "Qpold", "J_FB", "K_FB"):
+        expect(page.locator("#net-readings")).to_contain_text(f"{name} = SHORT")
+    expect(page.locator("#net-readings")).to_contain_text("open = Z")
     expect(page.locator('[data-port="J_FB"]')).to_have_attribute("data-level", "SHORT")
     assert page.locator(".patch-wires [data-conflict=short]").count() >= 2
     connect("Qpold", "J_FB")
@@ -1131,3 +1134,49 @@ def test_load_rejects_non_object_before_dispatch(tmp_path):
     interactive.write_json(tmp_path / "lesson.json", [])
     with pytest.raises(ValueError, match="원고"):
         interactive.load_lesson(tmp_path / "lesson.json", {"experiment": 6})
+
+
+@pytest.mark.parametrize("operation", ["attach", "check"])
+@pytest.mark.parametrize("replacement", [
+    None,
+    """<article data-inner='id="q-74hc76"' id="q-other"><!-- <section id="q-74hc76"></section> --></article>""",
+    '<template><h2 id="q-74hc76">복제 전 원형</h2></template>',
+], ids=["missing-file", "fake-anchor", "inert-template"])
+def test_reviewed_problem_links_require_a_published_target(base_lesson, tmp_path, monkeypatch, operation, replacement):
+    from scripts.lab import interactive
+
+    lesson, manifest = base_lesson
+    author = tmp_path / "indexed.json"
+    interactive.write_json(author, lesson)
+    monkeypatch.setattr(interactive, "registered_lessons", lambda directory, mf: [
+        (author, interactive.Attachment(interactive.load_lesson(author, mf), "indexed"))])
+    folder = tmp_path / "실험06"
+    folder.mkdir()
+    note = folder / "실험06_실험설명.html"
+    note.write_text('<article class="topic" id="t-74hc76"></article>', encoding="utf-8")
+    explanation = folder / "실험06_문제설명.html"
+    explanation.write_text("<main><h2 id='q-74hc76'>문제</h2></main>", encoding="utf-8")
+    interactive.attach(ROOT, folder, manifest)
+    provenance = folder / ".pack/자료_인터랙티브/indexed/verification.json"
+    interactive.write_json(author.with_suffix(".verification.json"), {
+        "basis": interactive.read_json(provenance),
+        "checks": {name: {"status": "pass"} for name in interactive.REQUIRED_CHECKS},
+    })
+    interactive.attach(ROOT, folder, manifest, reviewed_only=True)
+    assert interactive.check_attachment(folder, manifest, ROOT) == []
+    if replacement is None:
+        explanation.unlink()
+    else:
+        explanation.write_text(replacement, encoding="utf-8")
+
+    def snapshot():
+        return {p: (p.stat().st_mtime_ns, interactive.digest(p)) for p in folder.rglob("*") if p.is_file()}
+
+    before = snapshot()
+    if operation == "attach":
+        with pytest.raises(ValueError, match="문제설명"):
+            interactive.attach(ROOT, folder, manifest, reviewed_only=True)
+    else:
+        errors = interactive.check_attachment(folder, manifest)
+        assert errors and "문제설명" in errors[0]
+    assert snapshot() == before

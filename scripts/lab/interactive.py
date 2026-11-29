@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 from .config import experiment_folder_name
 from .interactive_v2 import load_lesson_v2, render_v2
+from .review_pack.html2md import Node, Parser
 from .review_pack.manifest import DATA, VENDOR_DIR, load_manifest, output_names, safe_relative, sync_shared_vendor
 
 SKILL = Path('.claude/skills/logic-lab-interactive')
@@ -86,6 +87,29 @@ def validate_attachment_names(attachments):
             raise ValueError('인터랙티브 자료 ID 또는 파일명이 겹쳐요: ' + attachment.key)
         keys.add(attachment.key)
         filenames.add(filename)
+
+
+def validate_problem_links(folder, experiment, attachments):
+    targets = {target['id'] for attachment in attachments if attachment.lesson.get('schema_version') == 2
+               for target in attachment.lesson['target_problems']}
+    if not targets:
+        return
+    filename = output_names(experiment, problem_explanation_version=2)['explanation_html']
+    path = folder / filename
+    if not path.is_file():
+        raise ValueError(f'문제설명 파일이 없어요: {filename}')
+    parser = Parser()
+    parser.feed(path.read_text(encoding='utf-8'))
+    parser.close()
+    nodes = [parser.root]
+    while nodes and targets:
+        node = nodes.pop()
+        targets.discard(node.attrs.get('id'))
+        # Template contents and literal tag text are outside the document's anchor lookup.
+        if node.tag not in {'template', 'script', 'style', 'title', 'textarea', 'noscript'}:
+            nodes.extend(child for child in node.children if isinstance(child, Node))
+    if targets:
+        raise ValueError(f'{filename}에 대상 문항 ID가 없어요: ' + ', '.join(sorted(targets)))
 
 
 
@@ -254,6 +278,7 @@ def attach(root, folder, manifest, *, reviewed_only=False):
     registered = list(registered_lessons(skill / 'lessons', manifest))
     registered.sort(key=lambda item: item[1].key)
     validate_attachment_names(attachment for _, attachment in registered)
+    validate_problem_links(folder, manifest['experiment'], (attachment for _, attachment in registered))
     directory = folder / DATA / EVIDENCE
     previous = []
     if directory.exists():
@@ -309,6 +334,7 @@ def check_attachment(folder, manifest, root=None):
         entries = sorted(directory.iterdir()) if directory.exists() else []
         records = [published_attachment(entry, manifest) for entry in entries]
         validate_attachment_names(attachment for attachment, _ in records)
+        validate_problem_links(folder, manifest['experiment'], (attachment for attachment, _ in records))
         if root is not None:
             root = Path(root).resolve()
             skill = root / SKILL
