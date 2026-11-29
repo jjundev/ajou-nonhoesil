@@ -682,16 +682,22 @@ def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors
                 assert not page.locator('script[src], link[href]').count()
                 assert page.locator('html').get_attribute('data-theme') == theme
                 lesson = page.locator('#lesson-data').evaluate('el => JSON.parse(el.textContent)')
-                assert page.locator('.lesson-links a').evaluate_all('''
+                if width == 375:
+                    page.locator('#toggle-right').tap()
+                assert page.locator('.panel-right nav a[href*="문제설명"]').evaluate_all('''
                     links => links.every(a => {
                         const text = document.createRange();
                         text.selectNodeContents(a);
                         return text.getBoundingClientRect().width <= a.getBoundingClientRect().width + 1;
                     })''')
-                links = page.locator('.lesson-links a').evaluate_all('els => els.map(a => a.getAttribute("href"))')
+                links = page.locator('.panel-right nav a[href*="문제설명"]').evaluate_all('els => els.map(a => a.getAttribute("href"))')
                 assert links == ['실험06_문제설명.html#' + item['id'] for item in lesson['target_problems']]
                 assert all(f'id="{item["id"]}"' in explanation for item in lesson['target_problems'])
+                if width == 375:
+                    page.keyboard.press('Escape')
                 for step in lesson['steps']:
+                    if width == 375:
+                        page.locator('#toggle-left').tap()
                     page.locator(f'[data-step-tab="{step["id"]}"]').press('Enter')
                     check_layout()
                     scan = step['phase1']
@@ -701,7 +707,11 @@ def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors
                             target.tap()
                         else:
                             target.press('Enter')
+                    if width == 375:
+                        page.locator('#strategy-open').tap()
                     page.locator(f'#options input[value="{scan["start_answer"]}"]').check()
+                    if width == 375:
+                        page.keyboard.press('Escape')
                     page.locator('#phase1-submit').press('Enter')
                     assert page.locator('#wb-root').get_attribute('data-phase') == '2'
                     if step['template'] == 'table-trace':

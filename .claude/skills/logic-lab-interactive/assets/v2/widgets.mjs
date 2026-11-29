@@ -15,12 +15,12 @@ function traceWidget(container, phase, callbacks, saved) {
     }).join('');
     return `<tr><th scope="row">${i + 1}</th>${cells}</tr>`;
   }).join('');
-  container.innerHTML = `<p class="widget-instruction">빈칸을 선택하고 값을 입력하세요.</p>
-    <p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 상태표를 좌우로 스크롤할 수 있습니다.</p>
+  container.innerHTML = `<p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 표 좌우 스크롤</p>
     <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table"><thead><tr><th scope="col">행</th>${head}</tr></thead>
     <tbody>${rows}</tbody></table></div>
     <div class="keypad" role="group" aria-label="셀 입력">${tokens.map(token =>
-      `<button type="button" data-token="${escapeMarkup(token)}">${escapeMarkup(token)}</button>`).join('')}</div>`;
+      `<button type="button" data-token="${escapeMarkup(token)}">${escapeMarkup(token)}</button>`).join('')}</div>
+    <p class="widget-instruction">방향키로 칸을 옮길 수 있습니다.</p>`;
   const cells = [...container.querySelectorAll('[data-cell-row]')];
   let active;
   function select(el) {
@@ -105,13 +105,13 @@ function waveWidget(container, phase, callbacks, saved) {
       `<td>${sampleLine(trace[i], i === 0 ? phase.initial_inputs?.[name] : trace[i - 1], i === 0)}<span class="sr-only">${trace[i]}</span></td>`).join('')}</tr>`).join('');
   const outputs = channels.map(({name}) => `<tr class="wave-out"><th scope="row">${escapeMarkup(name)}</th>${slots.map(i =>
     `<td><button type="button" data-channel="${escapeMarkup(name)}" data-wave-seg="${i}"></button></td>`).join('')}</tr>`).join('');
-  container.innerHTML = `<p class="widget-instruction">유효한 시점에 마커를 찍고, 출력 구간을 눌러 레벨을 바꾸세요.</p>
-    <p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 파형을 좌우로 스크롤할 수 있습니다.</p>
+  container.innerHTML = `<p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 파형 좌우 스크롤</p>
     <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="wave-table"><thead><tr><th scope="col">시점</th>
     ${slots.map(i => `<th scope="col">t${i}</th>`).join('')}</tr></thead><tbody>
     <tr><th scope="row">마커</th>${slots.map(i =>
       `<td><button type="button" data-wave-marker="${i}" aria-label="t${i} 마커">│</button></td>`).join('')}</tr>
-    ${input}${outputs}</tbody></table></div>`;
+    ${input}${outputs}</tbody></table></div>
+    <p class="widget-instruction">출력 칸을 누를 때마다 레벨이 바뀝니다.</p>`;
   const marks = [...container.querySelectorAll('[data-wave-marker]')];
   const buttons = [...container.querySelectorAll('[data-wave-seg]')];
   function paint() {
@@ -171,9 +171,9 @@ function patchWidget(container, phase, callbacks, saved) {
   const label = id => ports.get(id).querySelector('.pin-name').textContent;
   const buttons = (ids, role) => ids.map(id =>
     `<button type="button" data-patch-${role}="${escapeMarkup(id)}">${escapeMarkup(label(id))}</button>`).join('');
-  container.innerHTML = `<p class="widget-instruction">출발 단자와 도착 단자를 차례로 선택하세요. 같은 두 단자를 다시 선택하면 선이 빠집니다.</p>
-    <div class="patch-controls"><fieldset><legend>출발 단자</legend><div>${buttons(sources, 'source')}</div></fieldset>
+  container.innerHTML = `<div class="patch-controls"><fieldset><legend>출발 단자</legend><div>${buttons(sources, 'source')}</div></fieldset>
     <fieldset><legend>도착 단자</legend><div>${buttons(targets, 'target')}</div></fieldset></div>
+    <p class="widget-instruction">같은 두 단자를 다시 선택하면 선이 빠집니다.</p>
     <p class="patch-summary" role="status"></p><button type="button" id="reset-widget">결선 초기화</button>`;
   const controls = new Map([...container.querySelectorAll('[data-patch-source], [data-patch-target]')]
     .map(el => [el.dataset.patchSource ?? el.dataset.patchTarget, el]));
@@ -243,11 +243,10 @@ function patchWidget(container, phase, callbacks, saved) {
 
 function twinWidget(container, phase, callbacks, saved) {
   let scenarioId = saved?.scenarioId ?? null;
-  container.innerHTML = `<p class="widget-instruction">두 출력이 갈라지는 입력을 찾고, 그 원인을 순서대로 고르세요.</p>
-    <fieldset class="scenario-options"><legend>경계 입력</legend>${phase.scenarios.map(s =>
+  container.innerHTML = `<fieldset class="scenario-options"><legend>경계 입력</legend>${phase.scenarios.map(s =>
       `<button type="button" data-diff-scenario="${escapeMarkup(s.id)}">${escapeMarkup(s.label)}</button>`).join('')}</fieldset>
     <div id="diff-result" role="status"></div>
-    <fieldset class="chain-controls"><legend>인과 사슬</legend>${phase.chain_slots.map((slot, i) =>
+    <fieldset class="chain-controls"><legend>동작 순서</legend>${phase.chain_slots.map((slot, i) =>
       `<label>${escapeMarkup(slot.label)}<select data-chain-slot="${i}"><option value="">선택하세요</option>
       ${slot.options.map((option, j) => `<option value="${j}">${escapeMarkup(option)}</option>`).join('')}</select></label>`).join('')}</fieldset>`;
   const result = container.querySelector('#diff-result');
@@ -268,7 +267,7 @@ function twinWidget(container, phase, callbacks, saved) {
       return `<div><span>회로 ${side}</span><strong>${name} = ${value}</strong>
         ${description ? `<small>${escapeMarkup(description)}</small>` : ''}</div>`;
     };
-    result.innerHTML = `<p>${first < 0 ? '모든 구간에서 출력 일치' : '<b>Diff</b> · 첫 차이'} · t${slot}</p>
+    result.innerHTML = `<p>${first < 0 ? '모든 구간에서 출력 일치' : '첫 차이'} · t${slot}</p>
       <div class="twin-values">${state('A')}${state('B')}</div>`;
   }
   scenarios.forEach(el => el.addEventListener('click', () => {

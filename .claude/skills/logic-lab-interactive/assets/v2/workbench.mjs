@@ -1,9 +1,11 @@
 import {gradeStep, phaseForStep} from './engine.mjs';
 import {renderDiagramSvg, layoutDiagramSvg, applyNetHighlights, escapeMarkup} from './diagram.mjs';
 import {mountWidget} from './widgets.mjs';
+import {setupPanels} from './panels.mjs';
 
 const lesson = JSON.parse(document.getElementById('lesson-data').textContent);
 const byId = id => document.getElementById(id);
+const panels = setupPanels();
 const states = lesson.steps.map(() => ({
   phase: 1, cues: new Set(), strategy: null, complete: false, bonusComplete: false,
   submission: null, feedback: null, cueMessage: '', strategyMessage: '',
@@ -21,22 +23,41 @@ function updateReturnLink() {
   link.setAttribute('href', link.getAttribute('href').split('#')[0] + '#' + topic);
 }
 
-function toggleTheme() {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('od-theme', theme); } catch (_) {}
   byId('theme-toggle').setAttribute('aria-pressed', String(theme === 'dark'));
+  byId('theme-toggle').setAttribute('aria-label', theme === 'dark' ? '밝은 테마로 전환' : '어두운 테마로 전환');
 }
-byId('theme-toggle').setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
-byId('theme-toggle').addEventListener('click', toggleTheme);
+let followsSystem = false;
+try { followsSystem = !['light', 'dark'].includes(localStorage.getItem('od-theme')); } catch (_) { followsSystem = true; }
+applyTheme(document.documentElement.dataset.theme);
+byId('theme-toggle').addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  followsSystem = (theme === 'dark') === systemTheme.matches;
+  try {
+    if (followsSystem) localStorage.removeItem('od-theme');
+    else localStorage.setItem('od-theme', theme);
+  } catch (_) {}
+  applyTheme(theme);
+});
+systemTheme.addEventListener('change', event => {
+  if (followsSystem) applyTheme(event.matches ? 'dark' : 'light');
+});
+byId('strategy-open').addEventListener('click', () => {
+  const options = byId('options');
+  panels.open('left', options.querySelector('input:checked') ?? options.querySelector('input'));
+});
 window.addEventListener('hashchange', updateReturnLink);
 updateReturnLink();
 
 function changeStep(index) {
+  panels.close();
   if (index === current) return;
   if (widget) states[current].submission = widget.getSubmission();
   current = index;
   renderWorkbench();
+  byId('stage').scrollTop = 0;
 }
 
 const tabs = lesson.steps.map((step, index) => {
@@ -52,12 +73,12 @@ const tabs = lesson.steps.map((step, index) => {
 function renderScan(step, state) {
   const phase = step.phase1;
   byId('scan-heading').textContent = phase.prompt;
-  byId('mobile-scan-prompt').textContent = phase.prompt;
   byId('strategy').querySelector('legend').textContent = phase.start_prompt;
   byId('options').innerHTML = phase.start_options.map((option, i) =>
     `<label><input type="radio" name="start" value="${i}" ${state.strategy === i ? 'checked' : ''}>
     <span>${escapeMarkup(option)}</span></label>`).join('');
-  byId('cue-count').textContent = `단서 ${state.cues.size} / ${phase.required_cues.length}`;
+  byId('cue-count').textContent = `${state.cues.size} / ${phase.required_cues.length}`;
+  byId('strategy-open').textContent = state.strategy === null ? '시작 답 고르기' : '선택 바꾸기';
   for (const el of byId('diagram-tray').querySelectorAll('[data-cue-id]')) {
     el.setAttribute('aria-pressed', String(state.cues.has(el.dataset.cueId)));
   }
@@ -89,6 +110,7 @@ byId('options').addEventListener('change', event => {
   const state = states[current];
   state.strategy = Number(event.target.value);
   state.strategyMessage = '';
+  byId('strategy-open').textContent = '선택 바꾸기';
   byId('phase1-feedback').textContent = '';
   byId('phase1-submit').disabled = state.cues.size !== lesson.steps[current].phase1.required_cues.length;
 });
@@ -116,7 +138,7 @@ function showCounterexample(result) {
   const diagram = (states[current].phase === 3 && step.phase3_variant?.diagram) || step.diagram;
   const noDrawing = !diagram.nodes.length && !diagram.wires.length && states[current].phase !== 1;
   tray.hidden = noDrawing;
-  tray.closest('.diagram-pane').hidden = noDrawing && readings.hidden;
+  tray.closest('.diagram-pane').hidden = noDrawing;
   if (!mismatch) return;
   const m = mismatch, where = [];
   if (m.rowIndex != null) where.push(`${m.rowIndex + 1}행`);
@@ -149,8 +171,8 @@ function showProgress() {
     button.setAttribute('aria-label', lesson.steps[i].title + (states[i].complete ? ' (완료)' : ''));
   });
   byId('step-progress').textContent = `완료 ${states.filter(s => s.complete).length} / ${states.length}`;
-  byId('step-complete-bar').hidden = !state.complete;
-  byId('complete-label').textContent = state.bonusComplete ? '재도전 완료' : '스텝 완료';
+  byId('step-complete-bar').hidden = !state.feedback?.ok;
+  byId('complete-label').textContent = state.bonusComplete ? '재도전 완료' : '실습 완료';
   document.querySelector('[data-bonus-trigger]').hidden = !lesson.steps[current].phase3_variant || state.phase === 3;
 }
 
@@ -184,10 +206,17 @@ function renderWorkbench() {
   const bonus = state.phase === 3, scan = state.phase === 1;
   const phase = phaseForStep(step, bonus);
   byId('wb-root').dataset.phase = state.phase;
-  byId('step-title').textContent = step.title;
+  byId('wb-root').dataset.template = step.template;
+  byId('strategy').hidden = !scan;
+  const detail = scan ? step.phase1.detail : phase.detail;
+  byId('phase-detail').textContent = detail ?? '';
+  byId('phase-detail').hidden = !detail;
   byId('phase1-pane').hidden = !scan;
   byId('phase2-pane').hidden = scan;
   byId('cue-count').hidden = !scan;
+  const pane = scan ? byId('phase1-pane') : byId('phase2-pane');
+  const before = scan ? pane.querySelector('.scan-actions') : step.template === 'block-patch' ? byId('widget') : null;
+  pane.insertBefore(tray.closest('.diagram-pane'), before);
   const diagram = bonus && phase.diagram ? phase.diagram : step.diagram;
   tray.innerHTML = renderDiagramSvg(diagram, {clues: scan});
   tray.hidden = false;
@@ -198,12 +227,15 @@ function renderWorkbench() {
     byId('widget').replaceChildren();
     renderScan(step, state);
   } else {
-    byId('work-phase').textContent = bonus ? '단계 3 · 백지 재도전' : '단계 2 · 손풀이';
     byId('work-heading').textContent = phase.prompt ?? templates[step.template];
     byId('work-heading').tabIndex = -1;
     widget = mountWidget(byId('widget'), step, {
       svg: tray.querySelector('svg'),
-      onChange() { state.feedback = null; showCounterexample(null); },
+      onChange() {
+        state.feedback = null;
+        showCounterexample(null);
+        showProgress();
+      },
     }, {bonus, submission: state.submission});
   }
   showCounterexample(state.feedback);
@@ -220,6 +252,7 @@ byId('check-answer').addEventListener('click', () => {
   }
   showCounterexample(state.feedback);
   showProgress();
+  if (!state.feedback.ok) panels.open('right');
 });
 
 document.querySelector('[data-bonus-trigger]').addEventListener('click', () => {

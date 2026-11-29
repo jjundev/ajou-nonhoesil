@@ -710,7 +710,7 @@ def render_v2(lesson: dict, assets_root: Path, note_name: str, explanation_name:
               vendor: Path, embedded_fonts_fn) -> str:
     """Inline the workbench and its local ES module dependencies for file:// use."""
     assets = assets_root / "v2"
-    modules = ["engine.mjs", "diagram.mjs", "widgets.mjs", "workbench.mjs"]
+    modules = ["engine.mjs", "diagram.mjs", "widgets.mjs", "panels.mjs", "workbench.mjs"]
     bundle = []
     for module in modules:
         source = (assets / module).read_text(encoding="utf-8-sig")

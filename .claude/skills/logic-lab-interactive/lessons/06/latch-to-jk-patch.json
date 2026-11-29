@@ -160,38 +160,39 @@
             "id": "enable",
             "target": "E",
             "label": "공통 E",
-            "hint": "E=0이면 S와 R의 값과 관계없이 앞단 두 NAND가 1을 냅니다."
+            "hint": "E=0이면 S·R 값에 관계없이 앞단 두 NAND의 출력은 1입니다."
           },
           {
             "id": "active-low",
             "target": "Sin",
             "label": "저장부 S̅",
-            "hint": "앞단 뒤의 기본 NAND 래치는 S̅ 또는 R̅이 0이면 해당 명령이 활성입니다."
+            "hint": "저장부는 S̅=0일 때 Set, R̅=0일 때 Reset이 활성화됩니다."
           },
           {
             "id": "data",
             "target": "S",
             "label": "바깥 S",
-            "hint": "이 단자는 앞단 NAND로 들어갑니다. E와 안쪽 입력의 극성도 확인하세요."
+            "hint": "S는 앞단 NAND의 입력입니다. 저장부의 극성은 앞단 출력을 보세요."
           }
         ]
       },
       "phase1": {
-        "prompt": "바깥 명령을 여는 E와 저장부의 Low 활성 Set 단자를 찾으세요.",
+        "prompt": "공통 E와 저장부에서 0으로 활성화되는 Set 단자를 찾으세요.",
         "required_cues": [
           "enable",
           "active-low"
         ],
-        "start_prompt": "시작 전에 Set을 걸어 Q=1, Q′=0으로 만들었습니다. E=0인 첫 행은 어떻게 읽을까요?",
+        "start_prompt": "Set 직후 Q=1, Q′=0입니다. 첫 행에서 E=0이면?",
         "start_options": [
-          "S와 R의 실제 값을 0으로 가정한다.",
-          "안쪽 S̅와 R̅이 모두 1이므로 두 출력을 유지한다.",
-          "바깥 두 X를 금지 입력으로 읽는다."
+          "바깥 S=R=0으로 가정한다.",
+          "안쪽 S̅=R̅=1이므로 두 출력을 유지한다.",
+          "바깥의 X 두 개를 금지 입력으로 읽는다."
         ],
         "start_answer": 1
       },
       "phase2": {
-        "prompt": "초기 Q=1, Q′=0입니다. 행마다 앞단 NAND 출력 S̅·R̅을 먼저 적고 기본 NAND 래치의 Q·Q′를 채우세요. 마지막 행은 금지 입력이 걸려 있는 동안의 값입니다.",
+        "prompt": "행마다 앞단의 S̅·R̅을 구한 뒤 저장부의 Q·Q′를 채우세요.",
+        "detail": "초기 Q=1, Q′=0입니다. 마지막 행은 금지 입력이 걸려 있는 동안의 출력입니다.",
         "evaluator": {
           "kind": "rule-table",
           "rules": [
@@ -465,29 +466,29 @@
             "id": "invert",
             "target": "Dbar",
             "label": "인버터 출력",
-            "hint": "입력 D가 0이면 이 단자에는 1이 나옵니다."
+            "hint": "D=0이면 인버터 출력은 1입니다."
           },
           {
             "id": "reset",
             "target": "R",
             "label": "SR의 R 입력",
-            "hint": "E=1에서 R만 1이면 Q가 0으로 돌아갑니다."
+            "hint": "E=1에서 R만 1이면 Q=0입니다."
           },
           {
             "id": "hold",
             "target": "E",
             "label": "Enable",
-            "hint": "E는 열고 닫는 조건입니다. R에 들어갈 데이터의 극성은 인버터에서 확인하세요."
+            "hint": "E는 래치를 엽니다. R에 넣을 값은 인버터 출력을 살펴보세요."
           }
         ]
       },
       "phase1": {
-        "prompt": "D=0일 때도 Reset을 만들 수 있는 인버터 출력과 SR의 Reset 단자를 찾으세요.",
+        "prompt": "인버터 출력과 SR의 Reset 단자를 찾으세요.",
         "required_cues": [
           "invert",
           "reset"
         ],
-        "start_prompt": "E=1, D=0에서 Q를 0으로 만들려면 어떤 명령을 넣어야 할까요?",
+        "start_prompt": "E=1, D=0에서 Q를 0으로 만드는 S·R은?",
         "start_options": [
           "S=1, R=0",
           "S=0, R=0",
@@ -496,7 +497,8 @@
         "start_answer": 2
       },
       "phase2": {
-        "prompt": "D와 인버터 출력에서 S·R로 두 선을 이으세요. E=1에서는 Q가 D를 따르고 E=0에서는 마지막 Q가 남아야 합니다.",
+        "prompt": "D와 인버터 출력을 S·R에 연결하세요.",
+        "detail": "E=1이면 Q가 D를 따르고, E=0이면 직전 Q를 유지해야 합니다.",
         "candidate_ports": {
           "sources": [
             "D",
@@ -821,38 +823,39 @@
             "id": "last",
             "target": "old",
             "label": "직전 Q와 Q′",
-            "hint": "한 번의 전이를 계산하려고 직전의 두 보수 출력을 고정해 두었습니다."
+            "hint": "한 번의 전이 동안 직전 Q·Q′를 고정합니다."
           },
           {
             "id": "jfeedback",
             "target": "J_FB",
             "label": "J쪽 세 번째 입력",
-            "hint": "J는 Set 요청입니다. 직전 Q=0일 때 이 NAND가 열려야 합니다."
+            "hint": "J는 Set 입력입니다. 직전 Q=0이면 J쪽 NAND가 열려야 합니다."
           },
           {
             "id": "live",
             "target": "Q",
             "label": "다음 Q",
-            "hint": "다음 Q는 갱신 결과입니다. 이를 바로 앞단으로 돌리고 E=1을 오래 유지하면 반복 반전할 수 있습니다."
+            "hint": "다음 Q를 바로 되먹이면 E=J=K=1에서 반복 반전할 수 있습니다."
           }
         ]
       },
       "phase1": {
-        "prompt": "한 번의 갱신에 쓸 직전 상태 블록과 J쪽 되먹임 입력을 찾으세요.",
+        "prompt": "직전 상태 블록과 J쪽 되먹임 입력을 찾으세요.",
         "required_cues": [
           "last",
           "jfeedback"
         ],
-        "start_prompt": "E=J=K=1이고 직전 Q=0입니다. Q를 한 번 뒤집으려면 어느 쪽이 먼저 열려야 할까요?",
+        "start_prompt": "E=J=K=1, 직전 Q=0입니다. Q를 한 번 반전시키려면?",
         "start_options": [
-          "J쪽만 열려 Set 요청을 낸다.",
-          "K쪽만 열려 Reset 요청을 낸다.",
-          "두 쪽을 함께 열어 Set과 Reset을 동시에 낸다."
+          "J쪽만 열어 Set",
+          "K쪽만 열어 Reset",
+          "양쪽을 열어 Set과 Reset"
         ],
         "start_answer": 0
       },
       "phase2": {
-        "prompt": "직전 Q·Q′에서 두 3입력 NAND로 한 선씩 이으세요. 짧은 E 펄스의 한 번 갱신을 계산하므로 직전 상태를 고정합니다. 다음 출력을 곧장 되먹여 E=J=K=1을 유지하면 반복 반전할 수 있습니다.",
+        "prompt": "직전 Q·Q′를 J쪽과 K쪽 NAND에 한 선씩 연결하세요.",
+        "detail": "짧은 E 펄스 동안 직전 상태를 고정해 한 번만 갱신합니다. 새 출력을 바로 되먹이고 E=J=K=1을 유지하면 반복 반전할 수 있습니다.",
         "candidate_ports": {
           "sources": [
             "Qold",
@@ -1145,29 +1148,29 @@
             "id": "clock",
             "target": "CLK",
             "label": "버블이 붙은 CLK 삼각형",
-            "hint": "원과 삼각형이 붙은 CLK는 1→0 경계에서 J·K를 읽습니다."
+            "hint": "버블과 삼각형은 하강 엣지(CLK↓)를 뜻합니다."
           },
           {
             "id": "drive",
             "target": "T",
             "label": "공통 입력 T",
-            "hint": "T=0에서는 유지, T=1에서는 반전시킬 두 JK 행을 찾아보세요."
+            "hint": "T=0은 유지, T=1은 반전입니다."
           },
           {
             "id": "pr",
             "target": "PR",
             "label": "비동기 Preset",
-            "hint": "보통 PR과 CLR을 모두 1로 둡니다. PR만 0이면 클록 없이 Q=1입니다."
+            "hint": "PR=0, CLR=1이면 클록과 관계없이 Q=1입니다."
           }
         ]
       },
       "phase1": {
-        "prompt": "J·K를 읽는 클록 단자와 유지·반전을 고르는 입력을 찾으세요.",
+        "prompt": "유효 엣지를 표시한 CLK와 유지·반전을 정하는 입력을 찾으세요.",
         "required_cues": [
           "clock",
           "drive"
         ],
-        "start_prompt": "PR=CLR=1에서 T=0일 때는 유지하고 T=1일 때는 반전하려면 JK의 어떤 두 행이 필요할까요?",
+        "start_prompt": "PR=CLR=1일 때 T=0은 유지, T=1은 반전입니다. 해당하는 JK 두 행은?",
         "start_options": [
           "01과 10",
           "00과 11",
@@ -1176,7 +1179,8 @@
         "start_answer": 1
       },
       "phase2": {
-        "prompt": "T에서 J와 K로 선을 이으세요. PR=CLR=1일 때 CLK↓에서만 Q를 갱신합니다. PR만 0이면 즉시 Set, CLR만 0이면 즉시 Reset입니다.",
+        "prompt": "T를 J와 K에 각각 연결하세요.",
+        "detail": "PR=CLR=1이면 CLK↓에서만 갱신합니다. PR만 0이면 즉시 Set, CLR만 0이면 즉시 Reset입니다.",
         "candidate_ports": {
           "sources": [
             "T",

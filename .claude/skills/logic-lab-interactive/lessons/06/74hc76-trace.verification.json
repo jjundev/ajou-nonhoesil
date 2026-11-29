@@ -1,8 +1,8 @@
 {
   "basis": {
     "topic_id": "t-74hc76",
-    "html_sha256": "e61cd535fb313100ba5cb012f401980df4d0603bc9267a98adeebcd60411de3f",
-    "lesson_sha256": "e6b23a22201d7e81a8b05ba11e45b6c7f5ddfdc6d7eebed51e72b6a69eb5d4b1",
+    "html_sha256": "7ba594d3891c6fe43b62d7adb04b3687427d28bafdf0a09b2a5fee7ce4921467",
+    "lesson_sha256": "f2a89cd5e0a1203de42915184cef153d4607e59b0f7e14651330d57595bab5bc",
     "sources": [
       {
         "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
@@ -81,17 +81,29 @@
     },
     "visual": {
       "status": "pass",
-      "observed": "표의 CLK 유지·상승·하강과 행별 Q, 비동기 파형의 사건 표시와 수평 구간을 대조했다. 두 테마에서 선택한 마지막 칸과 재도전 완료 문구를 확인했다. t0 PR의 왼쪽에서 y=8→28인 하강선이 1px 안쪽에 보였고, 사전값이 없는 J·K는 수평이었다.",
-      "layout": "네 조합에서 페이지 가로 넘침과 점검한 활성 조작 요소의 44×44px 미달은 0건이었다.",
+      "observed": "실습 단계와 시작 답은 왼쪽, 회로와 풀이 도구는 중앙, 풀이 조건·첫 반례·문항 링크는 오른쪽에서 확인했다.",
+      "layout": "1280·1024·1023·375px의 밝은·어두운 테마에서 생명과학 원본과 상단 바 63px, 좌우 패널 및 중앙 영역의 경계와 패딩을 대조했다. 드래그·방향키 조절, 너비 복원, 좁은 화면의 단일 서랍과 닫기를 확인했다.",
       "capture_sha256": {
-        "1440-light/74hc76-trace-trace-8step-bonus.png": "d1278fd781af29b0313e3db230c3bc4ecaa40f0543326d59408d9e6dd77aed91",
-        "1440-light/74hc76-trace-input-t0.png": "0bae914b783e7d92604fccc8bbd70dc85b86d4c134332d5be857957837ee73a1",
-        "1440-dark/74hc76-trace-trace-8step-bonus.png": "5ee69d3586db908dae694548d17bf0b9dcf3ae0dbf99254ccf33c8b7b712d3e6",
-        "1440-dark/74hc76-trace-input-t0.png": "40c0aae6702db300dff968d85fb3b1d1301a75f97ab8caa79c42d5c20ecb3636",
-        "375-light/74hc76-trace-trace-8step-bonus.png": "0572eb1b68ec8b47059c536fc4d505ff7bf301e08b46b7809e21bad242ddbcf1",
-        "375-light/74hc76-trace-input-t0.png": "b34beaef3da8254af7238f4924d68eddca64e5d39e46656e351f62b627562987",
-        "375-dark/74hc76-trace-trace-8step-bonus.png": "b2097b70cecaf57db22099b26db20768d5910d18dd5a227e6971b1ff41fa30d8",
-        "375-dark/74hc76-trace-input-t0.png": "ab08e8d9c4e36b9f857dfc6a0921cadc672d22734edfee8b91e99e6e1253263d"
+        "1440-dark/74hc76-trace-async-edge-wave-counterexample.png": "f7ce0f1c31af6086c031c179d19d1e008e066496779de8d8fcf9fd94d9a56e39",
+        "1440-dark/74hc76-trace-async-edge-wave-work.png": "ce929c56693b5b916fdc9b288311c40c8819faa01a018aa16f2f05ca9cef0691",
+        "1440-dark/74hc76-trace-trace-8step-bonus.png": "cd238177f8865158eb9d62ddd89015de9d1cbd67c6352b6eda5cdb1d50d659e9",
+        "1440-dark/74hc76-trace-trace-8step-counterexample.png": "c1dd69962024b61dd24fc0cfc8f791c250c63b2e104705b6d23ef2868cc8af64",
+        "1440-dark/74hc76-trace-trace-8step-work.png": "b04d506eca9f0d49f57c43056cb602562b365e7862e7d5bf390c177a69d7bab7",
+        "1440-light/74hc76-trace-async-edge-wave-counterexample.png": "c47e0970f4eb115a800747fb3da5954cae4cd56bd24ee702fef435b166429c7c",
+        "1440-light/74hc76-trace-async-edge-wave-work.png": "de23e70c9040dcc5618f85b93c4977d6f69d69f8d55e4ee5f9de7bb56dd4eee7",
+        "1440-light/74hc76-trace-trace-8step-bonus.png": "ecd2f76980b4b54b8e37e2a7d671f92841f62d875de3e7a696774e3e3ab91a2d",
+        "1440-light/74hc76-trace-trace-8step-counterexample.png": "7e214f6d731ebd69e91e01ca90bb0bef38aedc4057cca06463fad21038ba1ab3",
+        "1440-light/74hc76-trace-trace-8step-work.png": "851436140a0218d611de78eaa807420d0e676dfa46d6c3b5750001dfde5f98ae",
+        "375-dark/74hc76-trace-async-edge-wave-counterexample.png": "5ef81b760ad289830eb6adaabcb2f39a9a4c6e0f82fe07c6aae7419cf039dcf1",
+        "375-dark/74hc76-trace-async-edge-wave-work.png": "8658348e240f68f2c752c38b0b1bca265515c1ba8de5eee20f56abecf5dea900",
+        "375-dark/74hc76-trace-trace-8step-bonus.png": "835f4b40eed9f27ed9d29f63ca8aa80322f2943d89201ddeabeb88e117c8e44c",
+        "375-dark/74hc76-trace-trace-8step-counterexample.png": "bd55fa96f9bb63775a2d800b6c6a6caec8c6ddac0d51ed1a0e5f5aed249d7adf",
+        "375-dark/74hc76-trace-trace-8step-work.png": "f268f9f563821603f6d9954a96f694c6b9322a03219a039e7a3aab4615c439e9",
+        "375-light/74hc76-trace-async-edge-wave-counterexample.png": "7173a58281702a920d4c350cab486cd85afcee0befbf90d95477b7b0155cfbcc",
+        "375-light/74hc76-trace-async-edge-wave-work.png": "72c8b11eb211ef10236020f362a1f96457bf6687fe723f0cfabd22f821ad118a",
+        "375-light/74hc76-trace-trace-8step-bonus.png": "a8ec84a1e829b6b0d5e719a61939a2e7a2d6e92ff8bde858a58ed5e6d2b88c59",
+        "375-light/74hc76-trace-trace-8step-counterexample.png": "d8cf83db998112535cc306a52c89d8fa5c516e7df1227e22d2014580c668b3ac",
+        "375-light/74hc76-trace-trace-8step-work.png": "e64be0f29eaa9563ddcd9a0fded0b8c1ffa198d3b99e0e419e5824b5b04c8609"
       }
     }
   }

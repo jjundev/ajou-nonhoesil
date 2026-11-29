@@ -106,38 +106,39 @@
             "id": "pr",
             "target": "PR",
             "label": "PR의 버블",
-            "hint": "PR=0, CLR=1이면 클록 변화 없이 Q=1입니다."
+            "hint": "PR=0, CLR=1이면 클록과 관계없이 Q=1입니다."
           },
           {
             "id": "clk",
             "target": "CLK",
             "label": "CLK의 버블과 삼각형",
-            "hint": "PR=CLR=1일 때에는 1→0 경계에서만 JK를 읽습니다."
+            "hint": "PR=CLR=1이면 CLK↓에서 J·K를 읽습니다."
           },
           {
             "id": "j",
             "target": "J",
             "label": "J 데이터 입력",
-            "hint": "J가 1이어도 CLK↓가 없거나 비동기 제어가 활성이라면 J만 보고 Q를 정할 수 없습니다."
+            "hint": "J는 비동기 입력이 모두 1인 CLK↓에서 K와 함께 읽습니다."
           }
         ]
       },
       "phase1": {
-        "prompt": "첫 행의 Q를 강제하는 PR과 이후 JK를 읽는 클록 단자를 찾으세요.",
+        "prompt": "PR의 활성 극성과 CLK의 유효 엣지를 찾으세요.",
         "required_cues": [
           "pr",
           "clk"
         ],
-        "start_prompt": "첫 행은 PR=0, CLR=1이고 CLK=1을 유지합니다. 처음 Q가 미정이라면 어떤 값을 적을까요?",
+        "start_prompt": "초기 Q는 미정입니다. PR=0, CLR=1, CLK=1 유지일 때 첫 Q는?",
         "start_options": [
-          "다음 CLK↓까지 미정이다.",
-          "PR에 의해 즉시 1이다.",
-          "JK=00이므로 0이다."
+          "다음 CLK↓까지 미정",
+          "PR에 의해 즉시 1",
+          "JK=00이므로 0"
         ],
         "start_answer": 1
       },
       "phase2": {
-        "prompt": "처음 Q는 미정입니다. 한 행의 Q를 다음 행에 넘기며 8칸을 채우세요. 연속해서 표시된 ↓ 사이에는 표에서 생략한 ↑가 한 번씩 있습니다. 이 ↑에서 Q는 유지됩니다.",
+        "prompt": "직전 행의 Q를 이어받아 상태표를 채우세요.",
+        "detail": "초기 Q는 미정입니다. 연속된 ↓ 사이에는 ↑가 한 번씩 생략돼 있습니다. 이 ↑에서 Q는 유지됩니다.",
         "evaluator": {
           "kind": "rule-table",
           "rules": [
@@ -416,7 +417,8 @@
         ]
       },
       "phase3_variant": {
-        "prompt": "초기 Q=0, CLK=0에서 새 입력열을 시작합니다. 첫 행의 ↑, 중간의 비동기 Clear와 Preset을 차례로 적용해 8칸을 채우세요.",
+        "prompt": "새 입력열에서 각 행의 Q를 채우세요.",
+        "detail": "초기 Q=0, CLK=0입니다. 첫 행은 CLK↑이며 중간에 비동기 Clear와 Preset이 걸립니다.",
         "initial_inputs": {
           "CLK": 0
         },
@@ -627,29 +629,29 @@
             "id": "clear",
             "target": "CLR",
             "label": "CLR의 버블",
-            "hint": "CLR=0, PR=1이면 클록이 멈춰 있어도 Q가 즉시 0이 됩니다."
+            "hint": "CLR=0, PR=1이면 클록과 관계없이 Q=0입니다."
           },
           {
             "id": "edge",
             "target": "CLK",
             "label": "하강 엣지 CLK",
-            "hint": "두 비동기 입력을 해제한 구간에서는 CLK↓에서만 JK가 반영됩니다."
+            "hint": "PR=CLR=1이면 CLK↓에서 J·K를 읽습니다."
           },
           {
             "id": "k",
             "target": "K",
             "label": "K 데이터 입력",
-            "hint": "K의 값은 유효한 클록 엣지에서 J와 함께 읽습니다."
+            "hint": "K는 유효 엣지에서 J와 함께 읽습니다."
           }
         ]
       },
       "phase1": {
-        "prompt": "중간에 클록 없이 Q를 지울 단자와 정상 동작의 유효 엣지를 찾으세요.",
+        "prompt": "비동기 Clear 단자와 유효 클록 엣지를 찾으세요.",
         "required_cues": [
           "clear",
           "edge"
         ],
-        "start_prompt": "PR=1이고 CLK가 낮게 머무는 중 CLR이 1→0으로 바뀝니다. Q는 언제 0이 될까요?",
+        "start_prompt": "PR=1, CLK=0을 유지할 때 CLR이 1→0이 되면 Q는 언제 0이 될까요?",
         "start_options": [
           "CLR이 0이 되는 즉시",
           "다음 CLK↑에서",
@@ -658,7 +660,8 @@
         "start_answer": 0
       },
       "phase2": {
-        "prompt": "t0 직전 Q=0, CLK=0이며 PR=CLR=1입니다. 비동기 명령이 시작되는 경계와 두 비동기 입력이 1인 CLK↓에 마커를 찍으세요. Q가 그대로인 유효 엣지도 표시하고 구간별 Q를 그리세요.",
+        "prompt": "비동기 명령과 유효 엣지를 표시하고 Q 파형을 그리세요.",
+        "detail": "t0 직전 Q=CLK=0, PR=CLR=1입니다. PR이나 CLR이 0이 되는 시점과 PR=CLR=1인 CLK↓에 마커를 찍습니다. Q가 그대로인 CLK↓도 포함합니다.",
         "slots": 10,
         "inputs": [
           {

@@ -1,7 +1,7 @@
 {
   "topic_id": "t-edge",
-  "html_sha256": "f9725f467d40027811f3bf8acdd914d2dffae94ea67b4d2d6bb6802599ff766a",
-  "lesson_sha256": "ddf9c7b40f56567ca5a571eb10eb12b540953b774806759feb65a120a121ffea",
+  "html_sha256": "08ba9430c83c20b659dd04f068a6cb49ea17e475ee16a071b70061b1aa5c4c3d",
+  "lesson_sha256": "edeac60b37678890859985e35f1daa5befc49b4b44c56ac9793ad4688d45f53c",
   "sources": [
     {
       "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
@@ -71,13 +71,25 @@
     },
     "visual": {
       "status": "pass",
-      "observed": "공통 입력 두 Q의 다른 높이와 엣지 마커, 74HC574 저장 셀·버퍼 기호, t1에서 저장값 1과 핀 Z가 나란히 보이는 첫 차이 및 인과 사슬 세 칸을 확인했다.",
-      "layout": "네 조합에서 페이지 가로 넘침과 점검한 활성 조작 요소의 44×44px 미달은 0건이었다.",
+      "observed": "실습 단계와 시작 답은 왼쪽, 회로와 풀이 도구는 중앙, 풀이 조건·첫 반례·문항 링크는 오른쪽에서 확인했다.",
+      "layout": "1280·1024·1023·375px의 밝은·어두운 테마에서 생명과학 원본과 상단 바 63px, 좌우 패널 및 중앙 영역의 경계와 패딩을 대조했다. 드래그·방향키 조절, 너비 복원, 좁은 화면의 단일 서랍과 닫기를 확인했다.",
       "capture_sha256": {
-        "1440-light/level-edge-diff-hc574-cp-oe-diff-solved.png": "04865f1971f2322298db95c6c135d9232f57730ddcf44bfb0580be2d63ff739a",
-        "1440-dark/level-edge-diff-hc574-cp-oe-diff-solved.png": "9de55d0eb313eb85adbe5483d05958124327ca547a104783efd07cef0fc48b44",
-        "375-light/level-edge-diff-hc574-cp-oe-diff-solved.png": "fab948ab4972a3fb66880ac419a48312c6d6b2a0b8ad50664fac9179d1491d21",
-        "375-dark/level-edge-diff-hc574-cp-oe-diff-solved.png": "f57d0e4a211247931ad263baf88bc533fe399e1697160b1d10ae1a870aa122f0"
+        "1440-dark/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "474bb197273170a27222af1e682ce276b89abe7db881e18067f83e1f859ca131",
+        "1440-dark/level-edge-diff-hc574-cp-oe-diff-work.png": "44889481e10bb4de2fde237b4f06b41b6e990e59d95e13b41e00118a744cb88c",
+        "1440-dark/level-edge-diff-latch-vs-ff-wave-counterexample.png": "09c280f6abf2244855b34900df698ca013d0fbef0b72f568fff92f227968a485",
+        "1440-dark/level-edge-diff-latch-vs-ff-wave-work.png": "8020c8a804b0a5ab3e47e4e5af6d3fdfc6db3e6ec3575752e78255cfb4d38908",
+        "1440-light/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "34960a1776677f1ba3b90b3f4d48937e30e5b8c13e7add45d359110df416e2ba",
+        "1440-light/level-edge-diff-hc574-cp-oe-diff-work.png": "cf3643d35fab691172608586311e47a34192c0d7219c39ca1a40ca8da5db8071",
+        "1440-light/level-edge-diff-latch-vs-ff-wave-counterexample.png": "de870391163737ae9ad1c4262badd88a0133de1e96b5e732d24010c95f4b5209",
+        "1440-light/level-edge-diff-latch-vs-ff-wave-work.png": "70b1b579e9a08532669ec6f9b5aa8fbd2507f7ca278ab9bee35310f1f74dd05b",
+        "375-dark/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "b220658bd36b2a2886d108d3b18e0aca2271e3a45b52e69460f9a4b3d708e534",
+        "375-dark/level-edge-diff-hc574-cp-oe-diff-work.png": "b9385abd82f73c4c333d2d4133d2d3d62efaab871a777f38733a3ece5b4ebe8e",
+        "375-dark/level-edge-diff-latch-vs-ff-wave-counterexample.png": "136de7bfe75c4f3c7c0b48d7976a8b724976c8dab8a7f2b6169b39d10c1d1daf",
+        "375-dark/level-edge-diff-latch-vs-ff-wave-work.png": "a47ea8c99f5b1c63bb11776e1e28336946bd5d6a8481940f78620d91c437ba15",
+        "375-light/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "4d8dc4a9e7d8f5b9147b39f97d35fbf1445fb5f536b831624548c12199d677f0",
+        "375-light/level-edge-diff-hc574-cp-oe-diff-work.png": "1fb05ed3376b45b93160a522c8486c3ea24de57e4eeacb876808b666a59cd4b3",
+        "375-light/level-edge-diff-latch-vs-ff-wave-counterexample.png": "79e0a587d11890a1af34aa16421468e6a57b87c457af2d78736415709941b6d3",
+        "375-light/level-edge-diff-latch-vs-ff-wave-work.png": "646cc9f42d49a7d31b688280764faa05ca293ccc115a2073369b99bad9860914"
       }
     }
   }

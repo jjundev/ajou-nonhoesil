@@ -568,6 +568,84 @@ def test_render_v2_self_contained_and_escaped(workbench_lesson, tmp_path):
     assert any(attrs.get("id") == "t-edge" for _, attrs in tags)
 
 
+def choose_strategy(page, *, name=None, index=None):
+    opener = page.locator("#strategy-open")
+    if opener.is_visible():
+        opener.click()
+    choice = (page.get_by_role("radio", name=name, exact=True) if name is not None
+              else page.get_by_role("radio").nth(index))
+    choice.check()
+    page.keyboard.press("Escape")
+
+
+def choose_step(page, step_id):
+    toggle = page.locator("#toggle-left")
+    if toggle.get_attribute("aria-expanded") == "false":
+        toggle.click()
+    page.locator(f'[data-step-tab="{step_id}"]').click()
+
+
+def test_workbench_docked_widths_and_mobile_drawers(workbench_lesson, tmp_path):
+    pw = pytest.importorskip("playwright.sync_api")
+    path = render_workbench(workbench_lesson, tmp_path)
+    with pw.sync_playwright() as runner:
+        if not Path(runner.chromium.executable_path).exists():
+            pytest.skip("Chromium required")
+        with runner.chromium.launch() as browser:
+            page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+            page.goto(path.as_uri())
+            left, right = page.locator(".panel-left"), page.locator(".panel-right")
+            handle = left.get_by_role("separator")
+            def left_width():
+                return round(left.bounding_box()["width"])
+
+            assert left_width() == 288
+            handle.press("ArrowRight")
+            assert left_width() == 304
+            handle.press("Shift+ArrowRight")
+            assert left_width() == 368
+            page.reload()
+            assert left_width() == 368
+            handle.press("Home")
+            assert left_width() == 288
+            box = handle.bounding_box()
+            x, y = box["x"] + box["width"] / 2, box["y"] + 60
+            page.mouse.move(x, y)
+            page.mouse.down()
+            page.mouse.move(x + 50, y)
+            page.mouse.up()
+            assert left_width() == 338
+            handle.dblclick()
+            assert left_width() == 288
+            page.locator("#toggle-left").click()
+            pw.expect(left).to_be_hidden()
+            pw.expect(right).to_be_visible()
+            page.locator("#toggle-left").click()
+            page.set_viewport_size({"width": 1024, "height": 768})
+            pw.expect(left).to_be_visible()
+            pw.expect(right).to_be_visible()
+            page.set_viewport_size({"width": 1023, "height": 768})
+            pw.expect(left).to_be_hidden()
+            pw.expect(right).to_be_hidden()
+            page.set_viewport_size({"width": 640, "height": 768})
+            pw.expect(page.locator(".brand")).to_be_hidden()
+            pw.expect(page.get_by_role("heading", level=1)).to_have_accessible_name(workbench_lesson["title"])
+            assert page.locator(".topbar").bounding_box()["height"] == 63
+            page.locator("#toggle-right").click()
+            pw.expect(right).to_be_visible()
+            pw.expect(left).to_be_hidden()
+            page.keyboard.press("Escape")
+            pw.expect(page.locator("#toggle-right")).to_be_focused()
+            page.locator("#strategy-open").click()
+            page.get_by_role("radio").first.check()
+            page.locator(".scrim").click(position={"x": 500, "y": 400})
+            pw.expect(left).to_be_hidden()
+            page.locator("#toggle-left").click()
+            pw.expect(page.get_by_role("radio").first).to_be_checked()
+            left.locator("[data-close-panel]").first.click()
+            pw.expect(left).to_be_hidden()
+
+
 @pytest.mark.parametrize("width,theme", [(1440, "light"), (375, "dark")])
 def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, tmp_path, width, theme):
     pw = pytest.importorskip("playwright.sync_api")
@@ -594,7 +672,7 @@ def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, t
             root, submit = page.locator("#wb-root"), page.locator("#phase1-submit")
             expect(root).to_have_attribute("data-phase", "1")
             expect(page.locator("#phase2-pane")).to_be_hidden()
-            expect(page.get_by_role("link", name="실험설명으로")).to_have_attribute("href", "실험06_실험설명.html#t-edge")
+            expect(page.locator("#note-link")).to_have_attribute("href", "실험06_실험설명.html#t-edge")
             page.locator("#theme-toggle").click()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark" if theme == "light" else "light")
             expect(submit).to_be_disabled()
@@ -605,11 +683,11 @@ def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, t
                 box = target.bounding_box()
                 assert box["width"] >= 44 and box["height"] >= 44
                 target.press("Enter")
-            page.get_by_role("radio", name="클록의 상승을 기다린다").check()
+            choose_strategy(page, name="클록의 상승을 기다린다")
             submit.click()
             expect(root).to_have_attribute("data-phase", "1")
             expect(page.locator("#phase1-feedback")).to_contain_text("다시")
-            page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+            choose_strategy(page, name="PR=0이므로 즉시 1")
             submit.click()
             expect(root).to_have_attribute("data-phase", "2")
             expect(page.get_by_role("button", name="금지(1,1)", exact=True)).to_be_visible()
@@ -625,10 +703,11 @@ def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, t
             expect(banner).to_contain_text("상승 엣지")
             expect(banner).to_contain_text("2행")
             expect(page.locator('svg [data-net="Q"]').first).to_have_attribute("data-level", "1")
+            page.keyboard.press("Escape")
             cells.nth(1).press("1")
             check.click()
             expect(page.locator("#step-complete-bar")).to_be_visible()
-            expect(page.locator('#step-complete-bar a[href="실험06_문제설명.html#q-74hc76"]')).to_be_visible()
+            expect(page.locator('.panel-right a[href="실험06_문제설명.html#q-74hc76"]')).to_have_count(1)
             page.locator("[data-bonus-trigger]").click()
             expect(root).to_have_attribute("data-phase", "3")
             expect(page.locator("svg").filter(has_text="변형 회로")).to_be_visible()
@@ -638,16 +717,16 @@ def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, t
             check.click()
             expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
 
-            page.locator('[data-step-tab="s-wave"]').click()
+            choose_step(page, "s-wave")
             page.locator('[data-cue-id="cue-fall"]').press("Space")
-            page.get_by_role("radio", name="하강(↓)").check()
+            choose_strategy(page, name="하강(↓)")
             submit.click()
             markers = page.locator("[data-wave-marker]")
             markers.nth(2).press("Enter")
             page.locator('[data-wave-seg="2"]').first.press("Enter")
             check.click()
             expect(page.locator("#step-complete-bar")).to_be_visible()
-            page.locator('[data-step-tab="s-table"]').click()
+            choose_step(page, "s-table")
             expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
             assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth")
             assert errors == remote == []
@@ -676,7 +755,7 @@ def test_render_v2_repeated_target_and_path_only_wire_have_reachable_cues(workbe
                 box = control.bounding_box()
                 assert box["width"] >= 44 and box["height"] >= 44
                 control.click()
-            page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+            choose_strategy(page, name="PR=0이므로 즉시 1")
             page.locator("#phase1-submit").click()
             pw.expect(page.locator("#wb-root")).to_have_attribute("data-phase", "2")
 
@@ -774,7 +853,7 @@ def test_outside_wire_is_touch_reachable_inside_scroll_tray(workbench_lesson, mo
     right.press("Enter")
     expect(right).to_have_attribute("aria-pressed", "true")
     assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth")
-    page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+    choose_strategy(page, name="PR=0이므로 즉시 1")
     page.locator("#phase1-submit").click()
     # The same path outside the node region still belongs to the physical drawing after unlocking.
     assert page.locator(".logic-diagram").evaluate("svg => svg.viewBox.baseVal.x <= -110 && svg.viewBox.baseVal.y <= -100")
@@ -792,15 +871,16 @@ def test_prototype_named_table_column_is_empty_editable_and_restored(workbench_l
     page.goto(render_workbench(validated_workbench(workbench_lesson), tmp_path).as_uri())
     for cue in ("cue-pr", "cue-clk"):
         page.locator(f'[data-cue-id="{cue}"]').press("Enter")
-    page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+    choose_strategy(page, name="PR=0이므로 즉시 1")
     page.locator("#phase1-submit").click()
     cell = page.locator('[data-cell-col="__proto__"]')
     expect(cell).to_have_text("·", timeout=1500)
     page.locator("#check-answer").click()
     expect(page.locator("#counterexample-banner")).to_contain_text("빈칸")
+    page.keyboard.press("Escape")
     cell.press("1")
-    page.locator('[data-step-tab="s-wave"]').click()
-    page.locator('[data-step-tab="s-table"]').click()
+    choose_step(page, "s-wave")
+    choose_step(page, "s-table")
     expect(cell).to_have_text("1")
     page.locator("#check-answer").click()
     expect(page.locator("#step-complete-bar")).to_be_visible()
@@ -809,9 +889,9 @@ def test_prototype_named_table_column_is_empty_editable_and_restored(workbench_l
 def test_wave_t0_draws_edge_from_declared_initial_level(workbench_lesson, collision_wave, mobile_workspace, tmp_path):
     page, expect = mobile_workspace
     page.goto(render_workbench(workbench_lesson, tmp_path).as_uri())
-    page.locator('[data-step-tab="s-wave"]').click()
+    choose_step(page, "s-wave")
     page.locator('[data-cue-id="cue-fall"]').press("Enter")
-    page.get_by_role("radio", name="하강(↓)").check()
+    choose_strategy(page, name="하강(↓)")
     page.locator("#phase1-submit").click()
     cell = page.locator('[data-wave-seg="0"][data-channel="A"]')
     cell.tap()
@@ -932,7 +1012,7 @@ def patch_and_diff_lesson(base_lesson):
 
 def unlock_patch_or_diff(page):
     page.locator('[data-cue-id="c1"]').press("Enter")
-    page.get_by_role("radio", name="정답", exact=True).check()
+    choose_strategy(page, name="정답")
     page.locator("#phase1-submit").press("Enter")
 
 
@@ -959,6 +1039,7 @@ def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_l
     expect(page.locator('[data-port="J_FB"]')).to_have_attribute("data-level", "미연결")
     expect(page.locator('[data-patch-target="J_FB"]')).to_have_attribute("data-mismatch", "")
     expect(page.locator('[data-patch-target="K_FB"]')).not_to_have_attribute("data-mismatch", "")
+    page.keyboard.press("Escape")
     reset.press("Enter")
     connect("Qold", "J_FB", touch=True)
     connect("Qpold", "K_FB")
@@ -966,6 +1047,7 @@ def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_l
     check.press("Enter")
     expect(banner).to_contain_text("Q=0에서 J=K=1")
     expect(page.locator('[data-port="Q"]')).to_have_attribute("data-level", "0")
+    page.keyboard.press("Escape")
     connect("Qpold", "J_FB")
     check.press("Enter")
     expect(banner).to_contain_text("SHORT")
@@ -974,6 +1056,7 @@ def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_l
     expect(page.locator("#net-readings")).to_contain_text("open = Z")
     expect(page.locator('[data-port="J_FB"]')).to_have_attribute("data-level", "SHORT")
     assert page.locator(".patch-wires [data-conflict=short]").count() >= 2
+    page.keyboard.press("Escape")
     connect("Qpold", "J_FB")
     expect(wires).to_have_count(2)
     expect(banner).to_be_hidden()
@@ -984,6 +1067,7 @@ def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_l
     check.press("Enter")
     expect(banner).to_contain_text("OSCILLATION")
     assert page.locator(".patch-wires [data-conflict=oscillation]").count()
+    page.keyboard.press("Escape")
     reset.press("Enter")
     page.locator('[data-port="Qpold"]').tap()
     page.locator('[data-port="J_FB"]').tap()
@@ -1010,23 +1094,25 @@ def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_l
 def test_twin_diff_browser_displays_first_divergence_and_grades_chain(patch_and_diff_lesson, mobile_workspace, tmp_path):
     page, expect = mobile_workspace
     page.goto(render_workbench(patch_and_diff_lesson, tmp_path).as_uri())
-    page.locator('[data-step-tab="s-diff"]').tap()
+    choose_step(page, "s-diff")
     unlock_patch_or_diff(page)
     page.locator('[data-diff-scenario="same"]').tap()
     page.locator("#check-answer").press("Enter")
     expect(page.locator("#counterexample-banner")).to_contain_text("두 값이 같습니다")
+    page.keyboard.press("Escape")
     page.locator('[data-diff-scenario="split"]').press("Enter")
     result = page.locator("#diff-result")
-    for evidence in ("Diff", "t1", "stored = 1", "pin = Z"):
+    for evidence in ("첫 차이", "t1", "stored = 1", "pin = Z"):
         expect(result).to_contain_text(evidence)
     page.locator("#check-answer").press("Enter")
     expect(page.locator('[data-chain-slot="0"]')).to_have_attribute("data-mismatch", "")
+    page.keyboard.press("Escape")
     for index, option in enumerate(("0", "1", "0")):
         select = page.locator(f'[data-chain-slot="{index}"]')
         assert select.bounding_box()["height"] >= 44
         select.select_option(option)
-    page.locator('[data-step-tab="s-patch"]').tap()
-    page.locator('[data-step-tab="s-diff"]').tap()
+    choose_step(page, "s-patch")
+    choose_step(page, "s-diff")
     expect(result).to_contain_text("pin = Z")
     page.locator("#check-answer").press("Enter")
     expect(page.locator("#step-complete-bar")).to_be_visible()
@@ -1245,10 +1331,10 @@ def test_async_wave_draws_first_input_edge_only_for_declared_initial_values(mobi
     lesson = pilot_lesson("74hc76-trace")
     step = next(s for s in lesson["steps"] if s["id"] == "async-edge-wave")
     page.goto(render_workbench(lesson, tmp_path).as_uri())
-    page.locator('[data-step-tab="async-edge-wave"]').click()
+    choose_step(page, "async-edge-wave")
     for cue in step["phase1"]["required_cues"]:
         page.locator(f'[data-cue-id="{cue}"]').click()
-    page.get_by_role("radio").nth(step["phase1"]["start_answer"]).check()
+    choose_strategy(page, index=step["phase1"]["start_answer"])
     page.locator("#phase1-submit").click()
 
     def first_segment(pin):

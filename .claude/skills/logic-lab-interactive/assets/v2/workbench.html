@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>@@TITLE@@ · 논리회로실험</title>
   <script>
     let chosenTheme;
@@ -15,50 +15,82 @@
 </head>
 <body>
 @@ORIGINS@@
-<header class="topbar"><div class="topbar-inner">
-  <div class="course"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M1 17h8V6h11v11h11"/></svg>
-    <strong>논리회로실험</strong><span>실험 @@EXPERIMENT@@</span>
-  </div>
-  <div class="top-actions"><a id="note-link" href="@@NOTE@@">← 실험설명으로</a>
-    <button id="theme-toggle" type="button" aria-label="테마 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
-  </div>
-</div></header>
-<main id="wb-root" data-phase="1">
-  <div class="lesson-head"><h1>@@TITLE@@</h1></div>
-  <div class="lesson-links"><span>관련 기출</span><nav aria-label="관련 기출">@@LINKS@@</nav></div>
-  <nav id="step-tabs" aria-label="실습 스텝"></nav>
-  <section class="workspace" aria-labelledby="step-title">
-    <div class="step-heading"><h2 id="step-title"></h2><span id="step-progress"></span></div>
-    <div class="workspace-grid">
-      <section class="diagram-pane" aria-labelledby="diagram-title">
-        <div class="pane-head"><h3 id="diagram-title">회로도</h3><span id="cue-count"></span></div>
-        <p id="mobile-scan-prompt" aria-hidden="true"></p>
-        <p class="scroll-hint" id="diagram-scroll-hint" hidden>↔ 회로도를 좌우로 스크롤할 수 있습니다.</p>
-        <div id="diagram-tray" data-scroll-hint="diagram-scroll-hint"></div>
-        <p id="net-readings" hidden></p>
-      </section>
-      <div class="work-pane">
-        <section id="phase1-pane" aria-labelledby="scan-heading">
-          <p class="phase-label">단계 1 · 단서 스캔</p>
-          <h3 id="scan-heading"></h3>
-          <p id="cue-feedback" role="status" class="inline-feedback"></p>
-          <fieldset id="strategy"><legend></legend><div id="options"></div></fieldset>
-          <p id="phase1-feedback" role="status" class="inline-feedback"></p>
-          <button id="phase1-submit" type="button" class="primary">손풀이 시작 <span aria-hidden="true">→</span></button>
+<main class="app" id="wb-root" data-phase="1">
+  <header class="topbar">
+    <button class="text-btn panel-toggle" type="button" id="toggle-left" aria-label="조작 패널" aria-controls="panel-left" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      <span>조작</span>
+    </button>
+    <h1 class="page-title" aria-label="@@TITLE@@"><span class="brand">@@TITLE@@</span></h1>
+    <button class="text-btn theme-toggle" type="button" id="theme-toggle" aria-label="테마 전환">
+      <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+      <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="text-btn panel-toggle" type="button" id="toggle-right" aria-label="설명 패널" aria-controls="panel-right" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>
+      <span>설명</span>
+    </button>
+  </header>
+  <div class="layout">
+    <aside class="panel panel-left" id="panel-left" aria-label="조작">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="220" aria-valuemax="480" aria-valuenow="260" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head"><h2>조작</h2><button class="text-btn" type="button" data-close-panel>닫기</button></div>
+        <section class="sec">
+          <div class="sec-heading"><h2 class="sec-title">실습 단계</h2><span id="step-progress"></span></div>
+          <nav class="steps" id="step-tabs" aria-label="실습 단계"></nav>
         </section>
-        <section id="phase2-pane" hidden aria-labelledby="work-heading">
-          <p class="phase-label" id="work-phase"></p><h3 id="work-heading"></h3>
-          <div id="widget"></div>
-          <button id="check-answer" type="button" class="primary">답 확인</button>
-          <div id="counterexample-banner" role="status" hidden></div>
+        <section class="sec strategy-section">
+          <fieldset id="strategy"><legend class="sec-title"></legend><div id="options"></div></fieldset>
+          <button class="apply-strategy" type="button" data-close-panel>적용</button>
         </section>
       </div>
-    </div>
-    <section id="step-complete-bar" role="status" hidden>
-      <div><h3 id="complete-label"></h3><nav aria-label="풀어 볼 기출">@@LINKS@@</nav></div>
-      <button type="button" data-bonus-trigger>조건 바꿔 60초 백지 재도전</button>
+    </aside>
+    <section class="stage" id="stage" aria-label="실습">
+      <section id="phase1-pane" aria-labelledby="scan-heading">
+        <div class="scan-head">
+          <h2 id="scan-heading"></h2>
+          <span id="cue-count"></span>
+        </div>
+        <div class="diagram-pane">
+          <div id="diagram-tray" data-scroll-hint="diagram-scroll-hint"></div>
+          <p class="scroll-hint" id="diagram-scroll-hint" hidden>↔ 회로도 좌우 스크롤</p>
+        </div>
+        <div class="scan-actions">
+          <p id="cue-feedback" role="status" class="inline-feedback"></p>
+          <p id="phase1-feedback" role="status" class="inline-feedback"></p>
+          <div class="action-row">
+            <button type="button" id="strategy-open" aria-controls="panel-left">풀이 전략 선택</button>
+            <button id="phase1-submit" type="button" class="primary">손풀이 시작 <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+      <section id="phase2-pane" aria-labelledby="work-heading" hidden>
+        <h2 id="work-heading" tabindex="-1"></h2>
+        <div id="widget"></div>
+        <button id="check-answer" type="button" class="primary">답 확인</button>
+        <div id="step-complete-bar" role="status" hidden>
+          <h3 id="complete-label"></h3>
+          <button type="button" data-bonus-trigger>조건 바꿔 다시 풀기</button>
+        </div>
+      </section>
     </section>
-  </section>
+    <aside class="panel panel-right" id="panel-right" aria-label="설명">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="280" aria-valuemax="720" aria-valuenow="320" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head"><h2>설명</h2><button class="text-btn" type="button" data-close-panel>닫기</button></div>
+        <p id="phase-detail" class="detail" hidden></p>
+        <div id="counterexample-banner" role="status" hidden></div>
+        <p id="net-readings" hidden></p>
+        <section class="sec lesson-links">
+          <h2 class="sec-title">관련 기출</h2>
+          <nav aria-label="관련 기출">@@LINKS@@</nav>
+        </section>
+        <div class="sec"><a id="note-link" href="@@NOTE@@">← 실험설명으로</a></div>
+      </div>
+    </aside>
+    <div class="scrim" data-close-panel aria-hidden="true"></div>
+  </div>
 </main>
 <script id="lesson-data" type="application/json">@@LESSON@@</script>
 <script type="module">@@BUNDLE@@</script>
