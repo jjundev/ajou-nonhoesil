@@ -426,3 +426,55 @@ def test_boolean_matches_python_whitespace_boundaries():
     )
     assert [py_eval(expression) for expression in expressions] == [1, 1, 1, 1, 1, None, None]
     assert js == [1, 1, 1, 1, 1, None, None]
+
+@pytest.mark.parametrize(
+    ("location", "signal"),
+    [
+        ("model output", "A.Q"), ("secondary output", "B.Q"),
+        ("scenario input", "A.D"), ("initial state", "B.M"),
+        ("rule state", "A.M"), ("gate net", "B.R"),
+    ],
+)
+def test_twin_reserves_counterexample_signal_prefixes(base_lesson, location, signal):
+    lesson, manifest = base_lesson
+    step = lesson["steps"][0]
+    step["diagram"]["nodes"] = [
+        {"id": "left", "ports": [{"id": "a-q", "net": "A.Q"}]},
+        {"id": "right", "ports": [{"id": "b-q", "net": "B.Q"}]},
+    ]
+    left = {"kind": "boolean", "output": "L", "expressions": {"L": "D", "Q": "C"}}
+    right = {"kind": "boolean", "output": "R", "expressions": {"R": "C", "Q": "D"}}
+    inputs = {"D": 1, "C": 0}
+    step.update(template="twin-diff", phase2={
+        "modelA": left, "modelB": right,
+        "scenarios": [{"id": "split", "label": "다름", "inputs": [inputs],
+                       "expectedA": [1], "expectedB": [0], "differs": True}],
+        "chain_slots": [{"label": item, "options": ["예", "아니오"], "answer": 0} for item in ("입력", "경계", "결과")],
+    })
+    assert interactive_v2.load_lesson_v2(lesson, manifest) is lesson
+
+    if location == "model output":
+        left["output"] = signal
+        left["expressions"][signal] = left["expressions"].pop("L")
+    elif location == "secondary output":
+        left["expressions"][signal] = "C"
+    elif location == "scenario input":
+        inputs[signal] = 0
+    elif location == "initial state":
+        left["initial_state"] = {signal: 0}
+    elif location == "rule state":
+        left.clear()
+        left.update(kind="rule-table", output="L", rules=[
+            {"id": "remember", "when": {}, "when_state": {signal: "0"},
+             "outputs": {"L": "0"}, "reason": "유지"},
+            {"id": "pass", "when": {}, "outputs": {"L": "1"}, "reason": "설정"},
+        ])
+    elif location == "gate net":
+        left.clear()
+        left.update(kind="gate-net", output="L", net={
+            "inputs": ["D", "C"], "nets": [signal],
+            "gates": [{"id": "g", "kind": "BUF", "in": ["D"], "out": "L"}],
+        })
+
+    with pytest.raises(ValueError, match=rf"s1.*{signal.replace('.', '[.]')}"):
+        interactive_v2.load_lesson_v2(lesson, manifest)

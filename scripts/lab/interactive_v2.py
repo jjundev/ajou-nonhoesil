@@ -462,8 +462,31 @@ def _answer(options, index, field):
     return index
 
 
+def _twin_signal_names(names, field):
+    reserved = sorted(name for name in names if name.startswith(("A.", "B.")))
+    _require(not reserved, field, f"A.와 B. 접두사는 비교 결과 표시에 예약되어 있습니다. {', '.join(reserved)}")
+
+
+def _twin_model(phase, field):
+    model = _check_model(phase.get(field), field)
+    output = _text(model.get("output"), f"{field}.output")
+    state, inputs = _initial(model)
+    names = {output, *state, *inputs}
+    if model["kind"] == "boolean":
+        names.update(model["expressions"])
+    elif model["kind"] == "gate-net":
+        names.update(_net_names(model["net"]))
+    else:
+        for rule in model["rules"]:
+            names.update(rule["when"], rule.get("when_state", {}), rule["outputs"])
+            if "edge" in rule:
+                names.add(rule["edge"]["pin"])
+    _twin_signal_names(names, field)
+    return model, output, state, inputs
+
+
 def _validate_twin(phase):
-    models = [_check_model(phase.get(f"model{side}"), f"model{side}") for side in ("A", "B")]
+    models = [_twin_model(phase, f"model{side}") for side in ("A", "B")]
     scenarios = phase.get("scenarios")
     _unique_ids(scenarios, "scenarios")
     for scenario in scenarios:
@@ -471,12 +494,12 @@ def _validate_twin(phase):
         _text(scenario.get("label"), f"{field}.label")
         frames = [_values(inputs, f"{field}.inputs[{i}]", _bit)
                   for i, inputs in enumerate(_list(scenario.get("inputs"), f"{field}.inputs"))]
+        for i, inputs in enumerate(frames):
+            _twin_signal_names(inputs, f"{field}.inputs[{i}]")
         traces = []
-        for side, model in zip(("A", "B"), models):
-            output = _text(model.get("output"), f"model{side}.output")
+        for side, (model, output, state, before) in zip(("A", "B"), models):
             expected = _wave_levels(scenario.get(f"expected{side}"), len(frames), f"{field}.expected{side}",
                                     lambda v, f: _level(v, f, CELL_TOKENS))
-            state, before = _initial(model)
             trace = []
             for i, inputs in enumerate(frames):
                 location = f"{field}.expected{side}[{i}]"
