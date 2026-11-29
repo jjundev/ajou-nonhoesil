@@ -109,7 +109,8 @@ function gateValue(kind, levels) {
   if (!levels.every(isLogicBit)) return null;
   if (kind === 'XOR') return String(levels.filter(level => level === '1').length % 2);
   if (kind === 'NOT') return levels[0] === '1' ? '0' : '1';
-  return kind === 'NAND' ? '0' : '1';
+  // AND/NAND now have all ones; OR/NOR have all zeros.
+  return kind === 'AND' || kind === 'NOR' ? '1' : '0';
 }
 
 function unresolvedFeedback(dependencies) {

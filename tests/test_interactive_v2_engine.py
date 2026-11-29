@@ -1180,3 +1180,18 @@ def test_reviewed_problem_links_require_a_published_target(base_lesson, tmp_path
         errors = interactive.check_attachment(folder, manifest)
         assert errors and "문제설명" in errors[0]
     assert snapshot() == before
+
+
+@pytest.mark.parametrize("kind,expected", [
+    ("AND", "0001"), ("NAND", "1110"), ("OR", "0111"), ("NOR", "1000"),
+    ("XOR", "0110"), ("NOT", "10"), ("BUF", "01"),
+])
+def test_gate_truth_rows_in_both_evaluators(kind, expected):
+    # Rows are ordered 00, 01, 10, 11 for binary gates and 0, 1 for unary gates.
+    names = ["A"] if len(expected) == 2 else ["A", "B"]
+    net = {"inputs": names, "gates": [{"id": "gate", "kind": kind, "in": names, "out": "Y"}]}
+    rows = [{"A": n} if len(names) == 1 else {"A": n >> 1, "B": n & 1} for n in range(len(expected))]
+    py_levels = [interactive_v2.eval_gate_net_py(net, [], row)["nets"]["Y"] for row in rows]
+    js_levels = run_engine("console.log(JSON.stringify(args[1].map(row => "
+                           "engine.evalGateNet(args[0], [], row).nets.Y)));", net, rows)
+    assert (py_levels, js_levels) == (list(expected), list(expected))

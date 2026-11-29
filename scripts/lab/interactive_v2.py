@@ -174,7 +174,8 @@ def _gate_value(kind, levels):
         return str(levels.count("1") % 2)
     if kind == "NOT":
         return "0" if levels[0] == "1" else "1"
-    return "0" if kind == "NAND" else "1"
+    # With no controlling input, AND/NAND saw all ones and OR/NOR saw all zeros.
+    return "1" if kind in ("AND", "NOR") else "0"
 
 
 def _unresolved_feedback(dependencies):
