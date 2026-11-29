@@ -498,7 +498,8 @@ function solveGateNet(net, wires, inputs, prevState, maxIters, patchTargets) {
     while (parents.get(name) !== name) name = parents.get(name);
     return name;
   }
-  for (const [source, target] of [...(net.wires ?? []), ...wires]) {
+  const connections = [...(net.wires ?? []), ...wires];
+  for (const [source, target] of connections) {
     parents.set(root(target), root(source));
   }
   const groups = new Map([...names].map(name => [name, root(name)]));
@@ -527,10 +528,23 @@ function solveGateNet(net, wires, inputs, prevState, maxIters, patchTargets) {
       [name, snapshot.get(group) ?? (patchTargets ? '미정' : 'Z')]));
     const diagnostic = {status, nets, conflictNets, reason: GATE_REASONS[status]};
     if (patchTargets) {
-      diagnostic.missingTargets = patchTargets.filter(name => !constants.has(root(name)) && !driven.has(root(name)));
+      const connected = new Set(connections.filter(([a, b]) => a !== b).flat());
+      diagnostic.missingTargets = patchTargets.filter(name =>
+        !connected.has(name) && !constants.has(root(name)) && !driven.has(root(name)));
       for (const name of diagnostic.missingTargets) nets[name] = '미연결';
     }
     return diagnostic;
+  }
+  function settledResult() {
+    const forbidden = new Set();
+    for (const [a, b] of net.complement_pairs ?? []) {
+      const first = snapshot.get(groups.get(a));
+      if (isLogicBit(first) && first === snapshot.get(groups.get(b))) {
+        forbidden.add(a);
+        forbidden.add(b);
+      }
+    }
+    return forbidden.size ? result('forbidden', [...forbidden]) : result('ok');
   }
   const aliases = unstable => [...names].filter(name => unstable.has(groups.get(name)));
   const sameSnapshot = (a, b) => [...a].every(([name, level]) => b.get(name) === level);
@@ -565,15 +579,7 @@ function solveGateNet(net, wires, inputs, prevState, maxIters, patchTargets) {
     if (sameSnapshot(resolved, snapshot)) {
       const unresolved = unresolvedFeedback(dependencies, snapshot);
       if (unresolved.size) return result('oscillation', aliases(unresolved));
-      const forbidden = new Set();
-      for (const [a, b] of net.complement_pairs ?? []) {
-        const first = snapshot.get(groups.get(a));
-        if (isLogicBit(first) && first === snapshot.get(groups.get(b))) {
-          forbidden.add(a);
-          forbidden.add(b);
-        }
-      }
-      return forbidden.size ? result('forbidden', [...forbidden]) : result('ok');
+      return settledResult();
     }
     snapshot = resolved;
     history.push(snapshot);
@@ -587,16 +593,31 @@ function solveGateNet(net, wires, inputs, prevState, maxIters, patchTargets) {
   if (repeated >= 0) {
     // Only uncertainty reachable from undriven inputs can be attributed to an open connection.
     const open = new Set([...snapshot.keys()].filter(name => !driven.has(name) && !constants.has(name)));
+    const uncertain = gates.filter(gate => cycle.some(frame => frame.get(gate.out) === null));
     let before;
     do {
       before = open.size;
-      for (const gate of gates) if (gate.pins.some(pin => open.has(pin))) open.add(gate.out);
+      for (const gate of uncertain) if (gate.pins.some(pin => open.has(pin))) open.add(gate.out);
     } while (open.size !== before);
-    for (const name of [...unstable].filter(name => open.has(name))) {
+    const inferred = new Map();
+    for (const name of [...unstable]) {
       const readings = new Set(cycle.map(frame => frame.get(name)).filter(level => level !== null));
-      if (readings.size < 2) {
+      if (readings.size !== 1) continue;
+      if (open.has(name)) {
         snapshot.set(name, null);
         unstable.delete(name);
+      } else {
+        const prior = guesses.get(name), only = [...readings][0];
+        if (prior?.size === 1 && prior.has(only)) inferred.set(name, only);
+      }
+    }
+    if (open.size && unstable.size && inferred.size === unstable.size) {
+      // The sole observed bits may already form a legal hold state. Check one candidate, without iteration.
+      const candidate = new Map([...snapshot, ...inferred]);
+      if (gates.every(({kind, pins, out}) => (candidate.get(out) !== null || open.has(out)) &&
+          gateValue(kind, pins.map(pin => candidate.get(pin))) === candidate.get(out))) {
+        snapshot = candidate;
+        return settledResult();
       }
     }
   }
@@ -742,7 +763,6 @@ function gradePatch(phase, submission) {
     const result = solveGateNet(phase.net, wires, vector.inputs, vector.prev ?? {}, 8, requiredTargets);
     const {missingTargets} = result;
     if (missingTargets.length && result.status !== 'short' && result.status !== 'oscillation') {
-      // A later vector may expose opposing drivers even when this one leaves a terminal open.
       firstOpen ??= gradeResult('incorrect', {vectorIndex, missingTargets},
         `아직 연결되지 않은 도착 단자 ${missingTargets.join(', ')}에 선을 연결하세요. 미정은 출력값을 결정할 수 없다는 뜻입니다.`, result.nets);
       continue;

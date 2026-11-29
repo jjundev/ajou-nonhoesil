@@ -1,6 +1,6 @@
 {
   "topic_id": "t-sr-enable",
-  "html_sha256": "efa74eecfea493e936e0de7e89f1cf94e41d4068d437c192ebb4ddc6d566c056",
+  "html_sha256": "284c781fad68196260c1a62467a498fc3e4d5465ddb541fa57269d3ebd1b35e8",
   "lesson_sha256": "fce4b2f75d0096bcb04f721253e57785e449cd5c2ef9992faf4cb5b14411d446",
   "sources": [
     {
@@ -28,7 +28,7 @@
   "checks": {
     "logic": {
       "status": "pass",
-      "observed": "교안 7·8·10·11쪽 및 T1~T3에서 구한 식으로 외부 Enable SR 5행의 내부 두 입력과 출력 쌍, D 래치 4개·직전 상태 JK 6개·하강 엣지 T 9개 벡터를 검산했다. 금지 행은 내부 00, 출력 11이다. JK=11에서 직전 Q 양쪽을 모두 반전했다. D·JK·T에서 가능한 16·256·16개 결선을 전수 검사했다. 각 단계에 정답 결선이 하나였고, 1,744개 벡터와 결선 조합에서 두 평가기의 상태·넷·충돌 위치가 일치했다.",
+      "observed": "교안 7·8·10·11쪽 및 T1~T3에서 구한 식으로 외부 Enable SR 5행의 내부 두 입력과 출력 쌍, D 래치 4개·직전 상태 JK 6개·하강 엣지 T 9개 벡터를 검산했다. 금지 행은 내부 00, 출력 11이다. JK=11에서 직전 Q 양쪽을 모두 반전했다. D·JK·T에서 가능한 16·256·16개 결선을 전수 검사했다. 각 단계에 정답 결선이 하나였고, 1,744개 벡터와 결선 조합에서 두 평가기의 상태·넷·충돌 위치가 일치했다. OR의 다른 입력을 1로 고정한 폐회로 JK는 마스킹한 입력의 미결선/0 두 경우 모두 발진을 검출했다. 수동 고임피던스 단자끼리 이은 회로는 고정선과 학생 결선 모두 Z로 채점했다.",
       "regression": [
         "tests/test_interactive_v2_engine.py",
         "tests/test_logic_lab_interactive.py"
@@ -104,23 +104,23 @@
         "1440-dark/latch-to-jk-patch-t-empty.png": "0277b0d1249216fcfa55ad7c2963d0a378036f84a90530de0548f81c63095536",
         "1440-dark/latch-to-jk-patch-t-partial-short.png": "9edf7a8dd0468bba221c9fc9c12cb87e9b54250ddfb3af0a02dca1f7de037196",
         "375-light/latch-to-jk-patch-jk-feedback-patch-solved.png": "d68031165e2c8c794a0c99f70efdbbd666d083951fd1e3c83007233761d72b2f",
-        "375-light/latch-to-jk-patch-jk-empty.png": "cc037dc8fce44576eb657b3597fc33c590846990d2e41fbf64349a5c701454da",
-        "375-light/latch-to-jk-patch-jk-partial.png": "1d570360883d333378c518143ff14557b350287ab0b699bd25f132780b18ae94",
-        "375-light/latch-to-jk-patch-jk-open-uncertain-cycle.png": "21174a9181311712d572c7969c3c1f6ce11b2a446ee6025a1cf72f7b874cec2e",
-        "375-light/latch-to-jk-patch-jk-live-cycle.png": "f30498b3cd2a3efc847b1766e0e7676629a3cc6ee9620587a3d7167751b40791",
-        "375-light/latch-to-jk-patch-d-empty.png": "f923ecd67d6f40ce5c053a01db0a27058e86a2cc1c1a7cb626ed04d8b6155011",
-        "375-light/latch-to-jk-patch-d-partial.png": "73f21615cd00a13a0d99d1965d5e0d22d3410b3a328684b102d91df7a0452671",
-        "375-light/latch-to-jk-patch-d-open-uncertain-cycle.png": "8f30eb543cbdb385b54db06bf5b22804c6c1b20d6c57d17801898ede338ad9e0",
-        "375-light/latch-to-jk-patch-t-empty.png": "88414ff71ddd0b35de5be6be96c2a2cb9b786fa6340987a6b3017149ddcb8149",
-        "375-light/latch-to-jk-patch-t-partial-short.png": "b9926c0eaf2ff969b25dbddc5e992c83fdbe98aa8c7ed0221cdc24f1c46d6834",
+        "375-light/latch-to-jk-patch-jk-empty.png": "72fcff1ff76f7366cf0a84f993682efdcf26bebed8683263a36f1aace6aa28b0",
+        "375-light/latch-to-jk-patch-jk-partial.png": "5d422088f2bcd9a2c03613ea7791b1f6c96973c6f6a9cc7054f1aa232e65ca34",
+        "375-light/latch-to-jk-patch-jk-open-uncertain-cycle.png": "97e3e1f7b5bcaabdb71e59fc6ff0b75e932a71174476e50e787143317b9f5f92",
+        "375-light/latch-to-jk-patch-jk-live-cycle.png": "0ee07e107e40968c6ad41eea236049d18ddcd088c0774e587325c2672fa9fcff",
+        "375-light/latch-to-jk-patch-d-empty.png": "6444cb6111c2153d8d3ed83ad59abbd968bb03c0b88ca5d8690019e8435e88bc",
+        "375-light/latch-to-jk-patch-d-partial.png": "fcca0568708ae0d7215f9db6f6608085a8afa756b7a0c5bf8aa0fc25712b66e2",
+        "375-light/latch-to-jk-patch-d-open-uncertain-cycle.png": "7ae9eeba72bcd1dc12c83d58c1b0e68b8ad1f2c4321dd4ccd00f81fb67b5327b",
+        "375-light/latch-to-jk-patch-t-empty.png": "516b369778ba9d5ab2af8f1dd4eb02d5ac86f68664d9805631b47113c1a467f6",
+        "375-light/latch-to-jk-patch-t-partial-short.png": "5f9ff3a81dc6838d213f172f9702b705eaff1d2ab0516b272f04880ecc4108fd",
         "375-dark/latch-to-jk-patch-jk-feedback-patch-solved.png": "0fa4c98989b6df648c3df13e44f7169a56412e41a9ac50746b2adf5391af1879",
-        "375-dark/latch-to-jk-patch-jk-empty.png": "7bbe0463f8620b5b7508952c0259f6ae675ad6bf1223e55b2093213d816d9d41",
-        "375-dark/latch-to-jk-patch-jk-partial.png": "922800f91aa113b39d1ae16dc01f0fe3f51fd091b7018e61460ee28678bab3a6",
-        "375-dark/latch-to-jk-patch-jk-open-uncertain-cycle.png": "39cba4d0d34561b99edd532016bc9d1c643062fc2360de662a8f48c047d07a3d",
-        "375-dark/latch-to-jk-patch-jk-live-cycle.png": "58110f5474ba039172e88d4d1a0f98e4b93130d67e0ea3a7251d07d10f57207a",
-        "375-dark/latch-to-jk-patch-d-empty.png": "abac5e44246ea5f30a5354546251ddb44eff9dd7913d625ff687315ea23b8977",
+        "375-dark/latch-to-jk-patch-jk-empty.png": "cae95e4e0277ec89a14f7b918b0fa626467697923230ce50f28ca723c04d033a",
+        "375-dark/latch-to-jk-patch-jk-partial.png": "5e9dd0a58b3fb0d771eddc243d4a3c490ffa8759841437292bff41449eae1a59",
+        "375-dark/latch-to-jk-patch-jk-open-uncertain-cycle.png": "806aca35859276a0a2f4d90abdcb42e81148cdd1b6568c484744c08c1e2f64b1",
+        "375-dark/latch-to-jk-patch-jk-live-cycle.png": "4b37c2dfa076e2c9e2b0f2ab9fed09272885a89c2089ba586af730f67dcb4f58",
+        "375-dark/latch-to-jk-patch-d-empty.png": "dcb3be59cfed4b1ebb25ffc0aa1aac42615dc84f9a9bca3ccf7390fa5a4567e5",
         "375-dark/latch-to-jk-patch-d-partial.png": "e5f7cd17e21e313608ef4004251889d308bf7a13a8fba6474a781e9f2f715581",
-        "375-dark/latch-to-jk-patch-d-open-uncertain-cycle.png": "3f7556af5ff4302544a25cb807e8c55807719444605eb5794d42f058267c909d",
+        "375-dark/latch-to-jk-patch-d-open-uncertain-cycle.png": "e5f9cfcafe0c7ba6bf213d154f0a408b29152c4c555665528f936808319a7934",
         "375-dark/latch-to-jk-patch-t-empty.png": "0e2d839c88597ab031ef016963ba561bfbe6ba8bb2bb3e20f80ac9e88e99d518",
         "375-dark/latch-to-jk-patch-t-partial-short.png": "60d673e57958b0309dcb0dcbad7ea3199f8c83f24e896d6fb7ff09c6ee4a8ba2"
       }
