@@ -17,3 +17,11 @@ docs/learning-pack-source/**/evidence/question-bank.json -text
 .claude/skills/logic-lab-concept-check/assets/review-interaction.css -text
 .claude/skills/logic-lab-concept-check/assets/review-interaction.js -text
 .claude/skills/logic-lab-concept-check/assets/review-prompt.js -text
+# Interactive workbench receipt bases use raw SHA-256 bytes on every checkout.
+.claude/skills/logic-lab-interactive/lessons/06/*.json text eol=lf
+복습노트/실험06/실험06_인터랙티브_*.html text eol=lf
+복습노트/실험06/.pack/자료_인터랙티브/*/lesson.json text eol=lf
+보고서/실험06/체크리스트/명세.md text eol=lf
+docs/learning-pack-source/실험06/problems.py text eol=lf
+docs/learning-pack-source/실험06/explanations.py text eol=lf
+docs/learning-pack-source/실험06/quiz.py text eol=lf

@@ -1,0 +1,83 @@
+{
+  "topic_id": "t-sr-enable",
+  "html_sha256": "138e1b5ddba77a35aed1cd8be879d564f18c9b47f3d3eab58d4b1a672c583035",
+  "lesson_sha256": "fce4b2f75d0096bcb04f721253e57785e449cd5c2ef9992faf4cb5b14411d446",
+  "sources": [
+    {
+      "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
+      "section": "7쪽 실험 1과 8쪽 실험 2-1의 회로·표, 10쪽 실험 3-1의 3입력 NAND와 교차 되먹임, 11쪽 실험 3-2의 하강 엣지",
+      "sha256": "dbacbefa5f6ef60738f2749aabd7ccbaeaa55d9c87416dee368d5d231e52de37"
+    },
+    {
+      "path": "보고서/실험06/체크리스트/명세.md",
+      "section": "E6.P1/T1, E6.P2-1/T2, E6.P3-2/T3 및 금지 입력 설명",
+      "sha256": "149f56ee8708b0201e4f75b70abcca9d053295cfbb669bd80085db6be579c566"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/problems.py",
+      "section": "basic_step, sr_step, jk_step, jk_pulse, hc76의 검산",
+      "sha256": "b5bbc7f572493a41b37c3cc48dadecafe74dabef73a92090e5d005a318e57773"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/explanations.py",
+      "section": "q-sr-nand-00, q-rs-latch, q-dff-table, q-dff-design, q-rs-quiz, q-jkff-short, q-jkff-design, q-tff의 회로와 검산",
+      "sha256": "c30ccb69f3f7961eac72a0e29b313e843cb750057f34c736524cb11e1b65f699"
+    }
+  ],
+  "lesson_id": "latch-to-jk-patch",
+  "checks": {
+    "logic": {
+      "status": "pass",
+      "observed": "교안 7·8·10·11쪽 및 T1~T3에서 구한 식으로 외부 Enable SR 5행의 내부 두 입력과 출력 쌍, D 래치 4개·직전 상태 JK 6개·하강 엣지 T 9개 벡터를 검산했다. 금지 행은 내부 00, 출력 11이다. JK=11에서 직전 Q 양쪽을 모두 반전했다.",
+      "regression": [
+        "tests/test_interactive_v2_engine.py",
+        "tests/test_logic_lab_interactive.py"
+      ]
+    },
+    "browser": {
+      "status": "pass",
+      "runtime": "Chromium 153.0.8010.12, Playwright 1.63.0, offline file://",
+      "viewports": [
+        "1440×900 light",
+        "1440×900 dark",
+        "375×812 light",
+        "375×812 dark"
+      ],
+      "solved_after_counterexample_in_each": [
+        "sr-forbidden",
+        "d-latch-synth",
+        "jk-feedback-patch",
+        "t-from-jk-patch"
+      ],
+      "bonus_in_each": [],
+      "topic_round_trips_in_each": [
+        "t-sr-enable",
+        "t-sr-basic",
+        "t-d-latch",
+        "t-jk-latch"
+      ],
+      "problem_anchors_visited_in_each": [
+        "q-sr-nand-00",
+        "q-rs-latch",
+        "q-dff-table",
+        "q-dff-design",
+        "q-rs-quiz",
+        "q-jkff-short",
+        "q-jkff-design",
+        "q-tff"
+      ],
+      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다."
+    },
+    "visual": {
+      "status": "pass",
+      "observed": "세 결선 단계의 최종 선과 출발·도착 단자, JK의 교차 되먹임과 아래쪽 저장 블록, 첫 오류의 주황색 반례 및 SR 표의 마지막 11을 확인했다. 좁은 회로 창에는 좌우 스크롤 안내가 표시됐다.",
+      "layout": "네 조합에서 페이지 가로 넘침과 점검한 활성 조작 요소의 44×44px 미달은 0건이었다.",
+      "capture_sha256": {
+        "1440-light/latch-to-jk-patch-jk-feedback-patch-solved.png": "c39fa81da514bdcecc0069746804f86cd3aa8557642f4b6f6cd72f0a8bb6aa12",
+        "1440-dark/latch-to-jk-patch-jk-feedback-patch-solved.png": "7f171902eb6d052904eab41f53fea615e94d4681d46227f9dc4d61b17cd652ab",
+        "375-light/latch-to-jk-patch-jk-feedback-patch-solved.png": "d68031165e2c8c794a0c99f70efdbbd666d083951fd1e3c83007233761d72b2f",
+        "375-dark/latch-to-jk-patch-jk-feedback-patch-solved.png": "0fa4c98989b6df648c3df13e44f7169a56412e41a9ac50746b2adf5391af1879"
+      }
+    }
+  }
+}

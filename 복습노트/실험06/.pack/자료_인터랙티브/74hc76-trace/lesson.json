@@ -1,0 +1,882 @@
+{
+  "schema_version": 2,
+  "experiment": 6,
+  "title": "74HC76의 비동기 입력과 하강 엣지",
+  "link_label": "74HC76 상태표·파형 연습 열기",
+  "topic_id": "t-74hc76",
+  "extra_topic_ids": [],
+  "target_problems": [
+    {
+      "id": "q-74hc76",
+      "label": "PR·CLR 기능"
+    },
+    {
+      "id": "q-p-76-trace",
+      "label": "8단계 추적"
+    },
+    {
+      "id": "q-qp-e06-tf-03",
+      "label": "동작 엣지"
+    },
+    {
+      "id": "q-qp-e06-blank-03",
+      "label": "비동기 우선순위"
+    },
+    {
+      "id": "q-qp-e06-short-02",
+      "label": "비동기 제어 해제"
+    }
+  ],
+  "sources": [
+    {
+      "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
+      "section": "11쪽 실험 3-2의 Active Low SET·RESET, 하강 엣지 기호와 JK Truth Table"
+    },
+    {
+      "path": "보고서/실험06/체크리스트/명세.md",
+      "section": "E6.P3-2/T3의 비동기 두 행, CLK 유지와 1→0 네 행"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/problems.py",
+      "section": "hc76 및 TRACE/TRACE_Q의 8단계 입력열·검산값"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/explanations.py",
+      "section": "q-74hc76의 PR·CLR 극성과 q-p-76-trace의 단계 1–8, 생략된 상승 엣지"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/quiz.py",
+      "section": "q-qp-e06-tf-03, q-qp-e06-blank-03, q-qp-e06-short-02의 비동기 해제와 하강 엣지 조건"
+    }
+  ],
+  "steps": [
+    {
+      "id": "trace-8step",
+      "title": "8단계 상태표 추적",
+      "template": "table-trace",
+      "diagram": {
+        "nodes": [
+          {
+            "id": "ff",
+            "label": "74HC76",
+            "x": 95,
+            "y": 85,
+            "width": 175,
+            "height": 156,
+            "ports": [
+              {
+                "id": "J",
+                "side": "left"
+              },
+              {
+                "id": "CLK",
+                "side": "left",
+                "edge": "falling"
+              },
+              {
+                "id": "K",
+                "side": "left"
+              },
+              {
+                "id": "Q",
+                "side": "right"
+              },
+              {
+                "id": "Qbar",
+                "side": "right",
+                "label": "Q′",
+                "active_low": true
+              },
+              {
+                "id": "PR",
+                "side": "top",
+                "active_low": true
+              },
+              {
+                "id": "CLR",
+                "side": "top",
+                "active_low": true
+              }
+            ]
+          }
+        ],
+        "wires": [],
+        "cues": [
+          {
+            "id": "pr",
+            "target": "PR",
+            "label": "PR의 버블",
+            "hint": "PR=0, CLR=1이면 클록 변화 없이 Q=1입니다."
+          },
+          {
+            "id": "clk",
+            "target": "CLK",
+            "label": "CLK의 버블과 삼각형",
+            "hint": "PR=CLR=1일 때에는 1→0 경계에서만 JK를 읽습니다."
+          },
+          {
+            "id": "j",
+            "target": "J",
+            "label": "J 데이터 입력",
+            "hint": "J가 1이어도 CLK↓가 없거나 비동기 제어가 활성이라면 J만 보고 Q를 정할 수 없습니다."
+          }
+        ]
+      },
+      "phase1": {
+        "prompt": "첫 행의 Q를 강제하는 PR과 이후 JK를 읽는 클록 단자를 찾으세요.",
+        "required_cues": [
+          "pr",
+          "clk"
+        ],
+        "start_prompt": "첫 행은 PR=0, CLR=1이고 CLK=1을 유지합니다. 처음 Q가 미정이라면 어떤 값을 적을까요?",
+        "start_options": [
+          "다음 CLK↓까지 미정이다.",
+          "PR에 의해 즉시 1이다.",
+          "JK=00이므로 0이다."
+        ],
+        "start_answer": 1
+      },
+      "phase2": {
+        "prompt": "처음 Q는 미정입니다. 한 행의 Q를 다음 행에 넘기며 8칸을 채우세요. 연속해서 표시된 ↓ 사이에는 표에서 생략한 ↑가 한 번씩 있습니다. 이 ↑에서 Q는 유지됩니다.",
+        "evaluator": {
+          "kind": "rule-table",
+          "rules": [
+            {
+              "id": "preset",
+              "when": {
+                "PR": 0,
+                "CLR": 1
+              },
+              "outputs": {
+                "Q": 1
+              },
+              "reason": "PR만 0이면 CLK와 J·K에 관계없이 Q=1입니다.",
+              "mark": true
+            },
+            {
+              "id": "clear",
+              "when": {
+                "PR": 1,
+                "CLR": 0
+              },
+              "outputs": {
+                "Q": 0
+              },
+              "reason": "CLR만 0이면 CLK와 J·K에 관계없이 Q=0입니다.",
+              "mark": true
+            },
+            {
+              "id": "fall-00",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 0,
+                "K": 0
+              },
+              "outputs": {
+                "Q": "hold"
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=00이므로 직전 Q를 유지합니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "fall-01",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 0,
+                "K": 1
+              },
+              "outputs": {
+                "Q": 0
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=01은 Reset입니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "fall-10",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 1,
+                "K": 0
+              },
+              "outputs": {
+                "Q": 1
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=10은 Set입니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "fall-11",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 1,
+                "K": 1
+              },
+              "outputs": {
+                "Q": "toggle"
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=11은 직전 Q를 한 번 반전합니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "hold",
+              "when": {
+                "PR": 1,
+                "CLR": 1
+              },
+              "outputs": {
+                "Q": "hold"
+              },
+              "reason": "두 비동기 입력이 1입니다. CLK↓가 없으므로 J·K가 바뀌어도 Q는 유지됩니다."
+            }
+          ]
+        },
+        "columns": [
+          "PR",
+          "CLR",
+          "CLK",
+          "J",
+          "K",
+          "Q"
+        ],
+        "editable_cols": [
+          "Q"
+        ],
+        "allowed_tokens": [
+          "0",
+          "1"
+        ],
+        "initial_inputs": {
+          "CLK": 1
+        },
+        "rows": [
+          {
+            "inputs": {
+              "PR": 0,
+              "CLR": 1,
+              "CLK": 1,
+              "J": 0,
+              "K": 0
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "1 (유지)"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 0,
+              "K": 0
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 1,
+              "J": 0,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 0
+            },
+            "display": {
+              "CLK": "↑"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 0,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 0
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 1,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 1,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 0
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 1,
+              "K": 0
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 0,
+              "CLK": 0,
+              "J": 1,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 0
+            },
+            "display": {
+              "CLK": "0 (유지)"
+            },
+            "expected": {
+              "Q": 0
+            }
+          }
+        ]
+      },
+      "phase3_variant": {
+        "prompt": "초기 Q=0, CLK=0에서 새 입력열을 시작합니다. 첫 행의 ↑, 중간의 비동기 Clear와 Preset을 차례로 적용해 8칸을 채우세요.",
+        "initial_inputs": {
+          "CLK": 0
+        },
+        "initial_state": {
+          "Q": 0
+        },
+        "rows": [
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 1,
+              "J": 1,
+              "K": 0
+            },
+            "prev_inputs": {
+              "CLK": 0
+            },
+            "display": {
+              "CLK": "↑"
+            },
+            "expected": {
+              "Q": 0
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 1,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 0,
+              "CLK": 0,
+              "J": 1,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 0
+            },
+            "display": {
+              "CLK": "0 (유지)"
+            },
+            "expected": {
+              "Q": 0
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 1,
+              "J": 1,
+              "K": 0
+            },
+            "prev_inputs": {
+              "CLK": 0
+            },
+            "display": {
+              "CLK": "↑"
+            },
+            "expected": {
+              "Q": 0
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 1,
+              "K": 0
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 0,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 0,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 0
+            },
+            "display": {
+              "CLK": "0 (유지)"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 1,
+              "J": 0,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 0
+            },
+            "display": {
+              "CLK": "↑"
+            },
+            "expected": {
+              "Q": 1
+            }
+          },
+          {
+            "inputs": {
+              "PR": 1,
+              "CLR": 1,
+              "CLK": 0,
+              "J": 0,
+              "K": 1
+            },
+            "prev_inputs": {
+              "CLK": 1
+            },
+            "display": {
+              "CLK": "↓"
+            },
+            "expected": {
+              "Q": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "async-edge-wave",
+      "title": "비동기 입력과 엣지로 Q 그리기",
+      "template": "wave-draw",
+      "diagram": {
+        "nodes": [
+          {
+            "id": "ff",
+            "label": "74HC76",
+            "x": 95,
+            "y": 85,
+            "width": 175,
+            "height": 156,
+            "ports": [
+              {
+                "id": "J",
+                "side": "left"
+              },
+              {
+                "id": "CLK",
+                "side": "left",
+                "edge": "falling"
+              },
+              {
+                "id": "K",
+                "side": "left"
+              },
+              {
+                "id": "Q",
+                "side": "right"
+              },
+              {
+                "id": "Qbar",
+                "side": "right",
+                "label": "Q′",
+                "active_low": true
+              },
+              {
+                "id": "PR",
+                "side": "top",
+                "active_low": true
+              },
+              {
+                "id": "CLR",
+                "side": "top",
+                "active_low": true
+              }
+            ]
+          }
+        ],
+        "wires": [],
+        "cues": [
+          {
+            "id": "clear",
+            "target": "CLR",
+            "label": "CLR의 버블",
+            "hint": "CLR=0, PR=1이면 클록이 멈춰 있어도 Q가 즉시 0이 됩니다."
+          },
+          {
+            "id": "edge",
+            "target": "CLK",
+            "label": "하강 엣지 CLK",
+            "hint": "두 비동기 입력을 해제한 구간에서는 CLK↓에서만 JK가 반영됩니다."
+          },
+          {
+            "id": "k",
+            "target": "K",
+            "label": "K 데이터 입력",
+            "hint": "K의 값은 유효한 클록 엣지에서 J와 함께 읽습니다."
+          }
+        ]
+      },
+      "phase1": {
+        "prompt": "중간에 클록 없이 Q를 지울 단자와 정상 동작의 유효 엣지를 찾으세요.",
+        "required_cues": [
+          "clear",
+          "edge"
+        ],
+        "start_prompt": "PR=1이고 CLK가 낮게 머무는 중 CLR이 1→0으로 바뀝니다. Q는 언제 0이 될까요?",
+        "start_options": [
+          "CLR이 0이 되는 즉시",
+          "다음 CLK↑에서",
+          "다음 CLK↓에서"
+        ],
+        "start_answer": 0
+      },
+      "phase2": {
+        "prompt": "t0 직전 Q=0, CLK=0이며 PR=CLR=1입니다. 비동기 명령이 시작되는 경계와 두 비동기 입력이 1인 CLK↓에 마커를 찍으세요. Q가 그대로인 유효 엣지도 표시하고 구간별 Q를 그리세요.",
+        "slots": 10,
+        "inputs": [
+          {
+            "name": "PR",
+            "levels": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "CLR",
+            "levels": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "CLK",
+            "levels": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "J",
+            "levels": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "K",
+            "levels": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          }
+        ],
+        "evaluator": {
+          "kind": "rule-table",
+          "rules": [
+            {
+              "id": "preset",
+              "when": {
+                "PR": 0,
+                "CLR": 1
+              },
+              "outputs": {
+                "Q": 1
+              },
+              "reason": "PR만 0이면 CLK와 J·K에 관계없이 Q=1입니다.",
+              "mark": true
+            },
+            {
+              "id": "clear",
+              "when": {
+                "PR": 1,
+                "CLR": 0
+              },
+              "outputs": {
+                "Q": 0
+              },
+              "reason": "CLR만 0이면 CLK와 J·K에 관계없이 Q=0입니다.",
+              "mark": true
+            },
+            {
+              "id": "fall-00",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 0,
+                "K": 0
+              },
+              "outputs": {
+                "Q": "hold"
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=00이므로 직전 Q를 유지합니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "fall-01",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 0,
+                "K": 1
+              },
+              "outputs": {
+                "Q": 0
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=01은 Reset입니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "fall-10",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 1,
+                "K": 0
+              },
+              "outputs": {
+                "Q": 1
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=10은 Set입니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "fall-11",
+              "when": {
+                "PR": 1,
+                "CLR": 1,
+                "J": 1,
+                "K": 1
+              },
+              "outputs": {
+                "Q": "toggle"
+              },
+              "reason": "두 비동기 입력이 1이고 CLK↓입니다. JK=11은 직전 Q를 한 번 반전합니다.",
+              "edge": {
+                "pin": "CLK",
+                "dir": "falling"
+              },
+              "mark": true
+            },
+            {
+              "id": "hold",
+              "when": {
+                "PR": 1,
+                "CLR": 1
+              },
+              "outputs": {
+                "Q": "hold"
+              },
+              "reason": "두 비동기 입력이 1입니다. CLK↓가 없으므로 J·K가 바뀌어도 Q는 유지됩니다."
+            }
+          ]
+        },
+        "initial_inputs": {
+          "CLK": 0,
+          "PR": 1,
+          "CLR": 1
+        },
+        "output_name": "Q",
+        "initial_level": 0,
+        "expected_markers": [
+          0,
+          2,
+          4,
+          5,
+          7,
+          9
+        ],
+        "expected_segments": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

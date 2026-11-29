@@ -1,0 +1,76 @@
+{
+  "basis": {
+    "topic_id": "t-edge",
+    "html_sha256": "f28925a3bba93020954e84308b3cc3bd8283569a36e262d596d7bab02f0f8965",
+    "lesson_sha256": "ddf9c7b40f56567ca5a571eb10eb12b540953b774806759feb65a120a121ffea",
+    "sources": [
+      {
+        "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
+        "section": "8쪽 실험 2-1의 D 래치와 9쪽 실험 2-2의 74HC74 상승 엣지 기호·Truth Table",
+        "sha256": "dbacbefa5f6ef60738f2749aabd7ccbaeaa55d9c87416dee368d5d231e52de37"
+      },
+      {
+        "path": "보고서/실험06/체크리스트/명세.md",
+        "section": "E6.P2-1/T2의 Enable=0 유지 및 Enable=1 투과",
+        "sha256": "149f56ee8708b0201e4f75b70abcca9d053295cfbb669bd80085db6be579c566"
+      },
+      {
+        "path": "docs/learning-pack-source/실험06/explanations.py",
+        "section": "q-diff, q-ff 및 q-74hc574의 CP↑ 저장·OE 제어 검산과 Nexperia Rev. 10 1–4쪽 출처",
+        "sha256": "c30ccb69f3f7961eac72a0e29b313e843cb750057f34c736524cb11e1b65f699"
+      },
+      {
+        "path": "docs/learning-pack-source/실험06/quiz.py",
+        "section": "q-qp-e06-tf-02의 D 래치 안정 출력 조건",
+        "sha256": "320d2a09289c4ea11fc0bf5266917b219c430046742eadb39936422f27037e37"
+      }
+    ],
+    "lesson_id": "level-edge-diff"
+  },
+  "checks": {
+    "logic": {
+      "status": "pass",
+      "observed": "D 래치는 C=1에서 투과하고 FF는 C↑에서 D를 읽는 식으로 8칸 출력 00100011과 00000011, 마커 t1·t2·t3·t6을 검산했다. 74HC574 세 시나리오의 CP↑ 저장과 OE별 핀 값을 따로 계산했다. OE=1에서 쓴 경우 저장 0111, 핀 0ZZ1로 마지막에 저장값이 다시 보인다.",
+      "regression": [
+        "tests/test_interactive_v2_engine.py",
+        "tests/test_logic_lab_interactive.py"
+      ]
+    },
+    "browser": {
+      "status": "pass",
+      "runtime": "Chromium 153.0.8010.12, Playwright 1.63.0, offline file://",
+      "viewports": [
+        "1440×900 light",
+        "1440×900 dark",
+        "375×812 light",
+        "375×812 dark"
+      ],
+      "solved_after_counterexample_in_each": [
+        "latch-vs-ff-wave",
+        "hc574-cp-oe-diff"
+      ],
+      "bonus_in_each": [],
+      "topic_round_trips_in_each": [
+        "t-edge"
+      ],
+      "problem_anchors_visited_in_each": [
+        "q-diff",
+        "q-ff",
+        "q-74hc574",
+        "q-qp-e06-tf-02"
+      ],
+      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다."
+    },
+    "visual": {
+      "status": "pass",
+      "observed": "공통 입력 두 Q의 다른 높이와 엣지 마커, 74HC574 저장 셀·버퍼 기호, t1에서 저장값 1과 핀 Z가 나란히 보이는 첫 차이 및 인과 사슬 세 칸을 확인했다.",
+      "layout": "네 조합에서 페이지 가로 넘침과 점검한 활성 조작 요소의 44×44px 미달은 0건이었다.",
+      "capture_sha256": {
+        "1440-light/level-edge-diff-hc574-cp-oe-diff-solved.png": "04865f1971f2322298db95c6c135d9232f57730ddcf44bfb0580be2d63ff739a",
+        "1440-dark/level-edge-diff-hc574-cp-oe-diff-solved.png": "9de55d0eb313eb85adbe5483d05958124327ca547a104783efd07cef0fc48b44",
+        "375-light/level-edge-diff-hc574-cp-oe-diff-solved.png": "fab948ab4972a3fb66880ac419a48312c6d6b2a0b8ad50664fac9179d1491d21",
+        "375-dark/level-edge-diff-hc574-cp-oe-diff-solved.png": "f57d0e4a211247931ad263baf88bc533fe399e1697160b1d10ae1a870aa122f0"
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "topic_id": "t-74hc76",
+  "html_sha256": "3d0c2995bf0f91e6f206217b75636139308e2b54d452d6883296bbcf9b408081",
+  "lesson_sha256": "e6b23a22201d7e81a8b05ba11e45b6c7f5ddfdc6d7eebed51e72b6a69eb5d4b1",
+  "sources": [
+    {
+      "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
+      "section": "11쪽 실험 3-2의 Active Low SET·RESET, 하강 엣지 기호와 JK Truth Table",
+      "sha256": "dbacbefa5f6ef60738f2749aabd7ccbaeaa55d9c87416dee368d5d231e52de37"
+    },
+    {
+      "path": "보고서/실험06/체크리스트/명세.md",
+      "section": "E6.P3-2/T3의 비동기 두 행, CLK 유지와 1→0 네 행",
+      "sha256": "149f56ee8708b0201e4f75b70abcca9d053295cfbb669bd80085db6be579c566"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/problems.py",
+      "section": "hc76 및 TRACE/TRACE_Q의 8단계 입력열·검산값",
+      "sha256": "b5bbc7f572493a41b37c3cc48dadecafe74dabef73a92090e5d005a318e57773"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/explanations.py",
+      "section": "q-74hc76의 PR·CLR 극성과 q-p-76-trace의 단계 1–8, 생략된 상승 엣지",
+      "sha256": "c30ccb69f3f7961eac72a0e29b313e843cb750057f34c736524cb11e1b65f699"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/quiz.py",
+      "section": "q-qp-e06-tf-03, q-qp-e06-blank-03, q-qp-e06-short-02의 비동기 해제와 하강 엣지 조건",
+      "sha256": "320d2a09289c4ea11fc0bf5266917b219c430046742eadb39936422f27037e37"
+    }
+  ],
+  "lesson_id": "74hc76-trace",
+  "checks": {
+    "logic": {
+      "status": "pass",
+      "observed": "교안 11쪽과 T3의 비동기 우선순위·하강 엣지 JK식을 적용했다. 8행의 Q는 11101010, 초기 Q=0 재도전은 01001110이다. 파형 10칸은 1100100111이며 사건 시점은 t0, t2, t4, t5, t7, t9다. 마지막 하강 엣지에서 JK=00은 Q를 유지한다.",
+      "regression": [
+        "tests/test_interactive_v2_engine.py",
+        "tests/test_logic_lab_interactive.py"
+      ]
+    },
+    "browser": {
+      "status": "pass",
+      "runtime": "Chromium 153.0.8010.12, Playwright 1.63.0, offline file://",
+      "viewports": [
+        "1440×900 light",
+        "1440×900 dark",
+        "375×812 light",
+        "375×812 dark"
+      ],
+      "solved_after_counterexample_in_each": [
+        "trace-8step",
+        "async-edge-wave"
+      ],
+      "bonus_in_each": [
+        "trace-8step"
+      ],
+      "topic_round_trips_in_each": [
+        "t-74hc76"
+      ],
+      "problem_anchors_visited_in_each": [
+        "q-74hc76",
+        "q-p-76-trace",
+        "q-qp-e06-tf-03",
+        "q-qp-e06-blank-03",
+        "q-qp-e06-short-02"
+      ],
+      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다."
+    },
+    "visual": {
+      "status": "pass",
+      "observed": "표의 CLK 유지·상승·하강과 행별 Q, 비동기 파형의 사건 표시와 수평 구간을 대조했다. 두 테마에서 선택한 마지막 칸과 재도전 완료 문구를 확인했다.",
+      "layout": "네 조합에서 페이지 가로 넘침과 점검한 활성 조작 요소의 44×44px 미달은 0건이었다.",
+      "capture_sha256": {
+        "1440-light/74hc76-trace-trace-8step-bonus.png": "d1278fd781af29b0313e3db230c3bc4ecaa40f0543326d59408d9e6dd77aed91",
+        "1440-dark/74hc76-trace-trace-8step-bonus.png": "5ee69d3586db908dae694548d17bf0b9dcf3ae0dbf99254ccf33c8b7b712d3e6",
+        "375-light/74hc76-trace-trace-8step-bonus.png": "0572eb1b68ec8b47059c536fc4d505ff7bf301e08b46b7809e21bad242ddbcf1",
+        "375-dark/74hc76-trace-trace-8step-bonus.png": "b2097b70cecaf57db22099b26db20768d5910d18dd5a227e6971b1ff41fa30d8"
+      }
+    }
+  }
+}
