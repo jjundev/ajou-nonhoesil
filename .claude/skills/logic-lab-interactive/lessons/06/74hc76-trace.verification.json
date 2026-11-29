@@ -1,7 +1,7 @@
 {
   "basis": {
     "topic_id": "t-74hc76",
-    "html_sha256": "3d0c2995bf0f91e6f206217b75636139308e2b54d452d6883296bbcf9b408081",
+    "html_sha256": "c96078466df3789111f885318b98f17a9a38b07de408e48e1213625c2e36d875",
     "lesson_sha256": "e6b23a22201d7e81a8b05ba11e45b6c7f5ddfdc6d7eebed51e72b6a69eb5d4b1",
     "sources": [
       {
@@ -71,13 +71,17 @@
     },
     "visual": {
       "status": "pass",
-      "observed": "표의 CLK 유지·상승·하강과 행별 Q, 비동기 파형의 사건 표시와 수평 구간을 대조했다. 두 테마에서 선택한 마지막 칸과 재도전 완료 문구를 확인했다.",
+      "observed": "표의 CLK 유지·상승·하강과 행별 Q, 비동기 파형의 사건 표시와 수평 구간을 대조했다. 두 테마에서 선택한 마지막 칸과 재도전 완료 문구를 확인했다. t0 PR의 왼쪽에서 y=8→28인 하강선이 1px 안쪽에 보였고, 사전값이 없는 J·K는 수평이었다.",
       "layout": "네 조합에서 페이지 가로 넘침과 점검한 활성 조작 요소의 44×44px 미달은 0건이었다.",
       "capture_sha256": {
         "1440-light/74hc76-trace-trace-8step-bonus.png": "d1278fd781af29b0313e3db230c3bc4ecaa40f0543326d59408d9e6dd77aed91",
+        "1440-light/74hc76-trace-input-t0.png": "0bae914b783e7d92604fccc8bbd70dc85b86d4c134332d5be857957837ee73a1",
         "1440-dark/74hc76-trace-trace-8step-bonus.png": "5ee69d3586db908dae694548d17bf0b9dcf3ae0dbf99254ccf33c8b7b712d3e6",
+        "1440-dark/74hc76-trace-input-t0.png": "40c0aae6702db300dff968d85fb3b1d1301a75f97ab8caa79c42d5c20ecb3636",
         "375-light/74hc76-trace-trace-8step-bonus.png": "0572eb1b68ec8b47059c536fc4d505ff7bf301e08b46b7809e21bad242ddbcf1",
-        "375-dark/74hc76-trace-trace-8step-bonus.png": "b2097b70cecaf57db22099b26db20768d5910d18dd5a227e6971b1ff41fa30d8"
+        "375-light/74hc76-trace-input-t0.png": "b34beaef3da8254af7238f4924d68eddca64e5d39e46656e351f62b627562987",
+        "375-dark/74hc76-trace-trace-8step-bonus.png": "b2097b70cecaf57db22099b26db20768d5910d18dd5a227e6971b1ff41fa30d8",
+        "375-dark/74hc76-trace-input-t0.png": "ab08e8d9c4e36b9f857dfc6a0921cadc672d22734edfee8b91e99e6e1253263d"
       }
     }
   }
