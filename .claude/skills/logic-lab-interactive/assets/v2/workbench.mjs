@@ -34,10 +34,6 @@ byId('theme-toggle').addEventListener('click', () => {
 systemTheme.addEventListener('change', event => {
   if (followsSystem) applyTheme(event.matches ? 'dark' : 'light');
 });
-byId('quiz-open').addEventListener('click', () => {
-  panels.open('right', byId('options').querySelector('input'));
-});
-
 function changeStep(index) {
   panels.close();
   if (index === current) return;

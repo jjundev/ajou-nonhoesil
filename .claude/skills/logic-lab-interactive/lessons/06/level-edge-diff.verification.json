@@ -1,7 +1,7 @@
 {
   "basis": {
     "topic_id": "t-edge",
-    "html_sha256": "35b393b6cf8ebba991146d9cce2186a9105ee9bd7fc8645b5f591514728171df",
+    "html_sha256": "62a30d9722e34f1ff1fe62670325ec1aea8ea5b658bd63d521aafea6f7ff5911",
     "lesson_sha256": "7d7ab14072c817b9dd6ae9ae8ac86da5cedc77a1a7b4feccf66bd5e1c46073a6",
     "sources": [
       {
@@ -50,7 +50,7 @@
         "hc574-cp-oe-diff"
       ],
       "bonus_in_each": [],
-      "observed": "각 출발 토픽에서 실습을 열고 오른쪽 퀴즈의 오답을 수정한 뒤 손풀이로 이동했다. 모든 단계에서 첫 반례와 정답을 확인했다. 오른쪽 패널의 외부 이동 링크는 0개였다. 퀴즈 이동 버튼을 누르면 첫 보기에 포커스 테두리가 표시되는 것을 확인했다.",
+      "observed": "각 출발 토픽에서 실습을 열고 오른쪽 퀴즈의 오답을 수정한 뒤 손풀이로 이동했다. 모든 단계에서 첫 반례와 정답을 확인했다. 오른쪽 패널의 외부 이동 링크는 0개였다. 데스크톱에서 바로 답을 고르고 모바일에서 상단 퀴즈 버튼으로 패널을 열었다.",
       "measured_in_each_viewport_theme": {
         "completed_steps": 2,
         "solved_bonus": 0,
@@ -71,37 +71,37 @@
       "layout": "1440×900 및 375×812에서 밝은·어두운 테마별로 퀴즈, 풀이, 반례 화면을 캡처하고 페이지 넘침과 주요 조작 대상 크기를 확인했다.",
       "capture_sha256": {
         "1440-dark/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "95680ed42f43d41389a2010419a3ac86165435307aa3824826fd5a78076aad7b",
-        "1440-dark/level-edge-diff-hc574-cp-oe-diff-quiz.png": "471ef475383cbf85d308954b81f03a290f5f905d14c10e4d349a78f1c7e773b3",
-        "1440-dark/level-edge-diff-hc574-cp-oe-diff-scan.png": "3135f88cb7d0e0b776762248142c973346e703a642b4573e59960e5ca5a7c8cc",
+        "1440-dark/level-edge-diff-hc574-cp-oe-diff-quiz.png": "8c0b637a8e6293f23944c1ff9da71b885eb16ee66943c4c41abeb1e5b86fff29",
+        "1440-dark/level-edge-diff-hc574-cp-oe-diff-scan.png": "45f63e57b41021f103fd00359e0d85770bd2589f0a1e908a9888d74d5d35d3cf",
         "1440-dark/level-edge-diff-hc574-cp-oe-diff-work.png": "e2585b421a227fa8623136cf006933107cfc655809b1f5d60e8bbf6ec898ab69",
         "1440-dark/level-edge-diff-latch-vs-ff-wave-counterexample.png": "50a11b4c92d3ffa8a150735d87be7e3acbcb4fff75d6d7e238b7181e10b19ec0",
-        "1440-dark/level-edge-diff-latch-vs-ff-wave-quiz.png": "079f494ec370044caec978e7d3f427f889f825769a26b85734950daf21b142a3",
-        "1440-dark/level-edge-diff-latch-vs-ff-wave-scan.png": "7411166dfd10646202b956539e93d735e1f4e829ab3ab8a446d4d4d591620a2f",
+        "1440-dark/level-edge-diff-latch-vs-ff-wave-quiz.png": "47ed36180ed67c167d2b859977debe6494b9f10ddb79079938a8ef47196cb638",
+        "1440-dark/level-edge-diff-latch-vs-ff-wave-scan.png": "942c48b59c521feeb8b96bb637ae443ad9fc71d72f051c6cd5f943a91c1fef21",
         "1440-dark/level-edge-diff-latch-vs-ff-wave-work.png": "8d5fb1ac8ca1eb2f5d86a80ef739a43fa578939334ffa74a429f45e7560cb00d",
         "1440-light/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "c8a9612ff58441e338a64c686595d82f7525a187ecb7698f4e1638e27978abc0",
-        "1440-light/level-edge-diff-hc574-cp-oe-diff-quiz.png": "62cf0c8be0ba920ce8522cb9a383280628094c04c39657c22a1d855a2ebf01a5",
-        "1440-light/level-edge-diff-hc574-cp-oe-diff-scan.png": "a3dac5b518c528b362612a42d687f33af0306522fe042d0833294fb9d4b37a52",
+        "1440-light/level-edge-diff-hc574-cp-oe-diff-quiz.png": "a97f2c1e5337b22eaed9465d4bf972218032e7087c3c5dd2dc6c9fb8c08e24bc",
+        "1440-light/level-edge-diff-hc574-cp-oe-diff-scan.png": "92f8265bf93c487bd78210ef5b332d7cc894ee22a1de2c1ec19b5143966a4999",
         "1440-light/level-edge-diff-hc574-cp-oe-diff-work.png": "2d3ba9d496edd84ea390595cf32904f533fabd3068782139e201c07d93a4a4b6",
         "1440-light/level-edge-diff-latch-vs-ff-wave-counterexample.png": "92422016fa87cde457dec7dd8c3d7131633c92cf1e60c5e6366d2ff744f1a2a2",
-        "1440-light/level-edge-diff-latch-vs-ff-wave-quiz.png": "fb57e0a571be85680426ee73dd1495a25cad92e971824201b63b7232d3a4b3ff",
-        "1440-light/level-edge-diff-latch-vs-ff-wave-scan.png": "a630f33e86c2f7fe652574fd1fa895279d4bdba0469f4e56bb8c19b90e73472e",
+        "1440-light/level-edge-diff-latch-vs-ff-wave-quiz.png": "8ea5eb2c74bc0186e726f556b764d705c2029b46d3ef190509631529ed33b27b",
+        "1440-light/level-edge-diff-latch-vs-ff-wave-scan.png": "6256e589bed7e41617450768f4ed7d520170d0fa6f4b8c743c9f013f295e8f71",
         "1440-light/level-edge-diff-latch-vs-ff-wave-work.png": "64001df0d701d7f47910ee19dfb83d841f90c8c98199be37cf73c8289892339e",
-        "375-dark/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "dd1b1791b5f13392ee208a9f306600681035e1265c5d34033ab63ec63dddd494",
-        "375-dark/level-edge-diff-hc574-cp-oe-diff-quiz.png": "0f556b2da5aebb95673f7bcb2c25474d8205ef5b6871ba4d0c1d2c2b99eb3a29",
-        "375-dark/level-edge-diff-hc574-cp-oe-diff-scan.png": "e86d3b38e4bb6253c236484364c6becac0662640f24472df545cfc5798e29203",
-        "375-dark/level-edge-diff-hc574-cp-oe-diff-work.png": "b9385abd82f73c4c333d2d4133d2d3d62efaab871a777f38733a3ece5b4ebe8e",
+        "375-dark/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "bf148458a997b5ff17914e22be6dcb4d307e506462cd298594597f1e826364ed",
+        "375-dark/level-edge-diff-hc574-cp-oe-diff-quiz.png": "b4692576653ac29949b495575e5e13559a0c5333df8509a5f1a997e293a2cec9",
+        "375-dark/level-edge-diff-hc574-cp-oe-diff-scan.png": "fdb65477abdc04508e4e0ea499dd4d88dba934f0533f8700673bbc22af1a95ff",
+        "375-dark/level-edge-diff-hc574-cp-oe-diff-work.png": "d2e09c0fa6309ddb4b408ac7953ba1da2148de4a07ca040e9dca5909e235295b",
         "375-dark/level-edge-diff-latch-vs-ff-wave-counterexample.png": "07e5323633382aee3393a085d81f0513ec72fc5bc5bc1acc0daa268fef8d5f06",
-        "375-dark/level-edge-diff-latch-vs-ff-wave-quiz.png": "308d35992a1d9074cc85edf7470600952a785ab5897ede80cb5af73922cc22e8",
-        "375-dark/level-edge-diff-latch-vs-ff-wave-scan.png": "7f6203a4838bbfc4ccf008bcf54130726dbfcdcbe38f2d8d2eb8a48372adefc8",
-        "375-dark/level-edge-diff-latch-vs-ff-wave-work.png": "a47ea8c99f5b1c63bb11776e1e28336946bd5d6a8481940f78620d91c437ba15",
-        "375-light/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "1ea05d59dd5a420c91965205cc386c0c0d0cbd92626df2456aebb82b55ebb2f4",
-        "375-light/level-edge-diff-hc574-cp-oe-diff-quiz.png": "4d4a9952a5d5cde3aaf2af31aa352322855f085fcd053880de6ba897b0c53334",
-        "375-light/level-edge-diff-hc574-cp-oe-diff-scan.png": "cf310260184ed60051362bea086ca6adad67e0a8d2569bc8be55f2a6a0ca422c",
-        "375-light/level-edge-diff-hc574-cp-oe-diff-work.png": "1fb05ed3376b45b93160a522c8486c3ea24de57e4eeacb876808b666a59cd4b3",
+        "375-dark/level-edge-diff-latch-vs-ff-wave-quiz.png": "1e7911ac31a8944c1a2dbad06d4ac0b075ba985fe38d0ff16b63607750c087fc",
+        "375-dark/level-edge-diff-latch-vs-ff-wave-scan.png": "2fc424786ef7b9e8b874ed0455747ea6dcbe378448ce4f9bcc17290c659c8052",
+        "375-dark/level-edge-diff-latch-vs-ff-wave-work.png": "e42bf6944adc80701f46b4da18cb325691976c1fa505c5482f1f7fa539632f6c",
+        "375-light/level-edge-diff-hc574-cp-oe-diff-counterexample.png": "39507bf1e7295370f028ecd9726f18bfb04bd1c922df8c98c48759a6ff55b0e0",
+        "375-light/level-edge-diff-hc574-cp-oe-diff-quiz.png": "974488e441a40f9ce69276c536bda57b46f6a1f514c06d9372497ba9df285c24",
+        "375-light/level-edge-diff-hc574-cp-oe-diff-scan.png": "8f511b0ea13e39845cff63a92000ea4a575d7fcac4d378675d0496dd0f087c67",
+        "375-light/level-edge-diff-hc574-cp-oe-diff-work.png": "638095b38d32126345b47858099951855a36e60e69a08898e7e2b362fd7e02f3",
         "375-light/level-edge-diff-latch-vs-ff-wave-counterexample.png": "971a214aa8d2c1c9360e8ff15f4aeed358085eb07257bc40b58a26cedb6ab66a",
-        "375-light/level-edge-diff-latch-vs-ff-wave-quiz.png": "d7d9ea8c819268f59686ee231bb733f62bca614c25fbcd5cf082df0db241d77e",
-        "375-light/level-edge-diff-latch-vs-ff-wave-scan.png": "751b13802e795070e52c84e5d0b5a44e35eb0b8642a6768065bca250b70129aa",
-        "375-light/level-edge-diff-latch-vs-ff-wave-work.png": "646cc9f42d49a7d31b688280764faa05ca293ccc115a2073369b99bad9860914"
+        "375-light/level-edge-diff-latch-vs-ff-wave-quiz.png": "c1aedf00acbd310e3e3df0cc02593c5bf1bb941ebf48931e8fdd756fac5380f0",
+        "375-light/level-edge-diff-latch-vs-ff-wave-scan.png": "3fdbb2d3345ed2572c4f2f69c354c3094f19d02d7d6d1a87853ff200a7949ebe",
+        "375-light/level-edge-diff-latch-vs-ff-wave-work.png": "26cc2197ebea55ec20ae5ded5e0b302a5f97845c97e728c5afca44b3177d65d5"
       }
     }
   }

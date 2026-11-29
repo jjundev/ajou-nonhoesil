@@ -569,7 +569,8 @@ def test_render_v2_self_contained_and_escaped(workbench_lesson, tmp_path):
 
 
 def choose_quiz_answer(page, *, name=None, index=None):
-    page.locator("#quiz-open").click()
+    if page.locator("#toggle-right").get_attribute("aria-expanded") == "false":
+        page.locator("#toggle-right").click()
     quiz = page.locator("#quiz-section")
     choice = (quiz.get_by_role("radio", name=name, exact=True) if name is not None
               else quiz.get_by_role("radio").nth(index))
@@ -621,8 +622,8 @@ def test_workbench_docked_widths_and_mobile_drawers(workbench_lesson, tmp_path):
             page.locator("#toggle-left").click()
             page.locator("#toggle-right").click()
             pw.expect(right).to_be_hidden()
-            page.locator("#quiz-open").click()
-            pw.expect(right.locator("#options input").first).to_be_focused()
+            page.get_by_role("button", name="설명", exact=True).click()
+            pw.expect(right.locator("#options input").first).to_be_visible()
             page.set_viewport_size({"width": 1024, "height": 768})
             pw.expect(left).to_be_visible()
             pw.expect(right).to_be_visible()
@@ -638,10 +639,10 @@ def test_workbench_docked_widths_and_mobile_drawers(workbench_lesson, tmp_path):
             pw.expect(left).to_be_hidden()
             page.keyboard.press("Escape")
             pw.expect(page.locator("#toggle-right")).to_be_focused()
-            quiz, opener = right.locator("#quiz-section"), page.locator("#quiz-open")
+            quiz, opener = right.locator("#quiz-section"), page.get_by_role("button", name="퀴즈", exact=True)
             first_choice = quiz.get_by_role("radio").first
             opener.click()
-            pw.expect(first_choice).to_be_focused()
+            pw.expect(first_choice).to_be_visible()
             first_choice.check()
             pw.expect(quiz.locator("#phase1-submit")).to_be_disabled()
             page.locator(".scrim").click(position={"x": 30, "y": 400})
@@ -649,7 +650,7 @@ def test_workbench_docked_widths_and_mobile_drawers(workbench_lesson, tmp_path):
             pw.expect(opener).to_be_focused()
             opener.click()
             pw.expect(first_choice).to_be_checked()
-            pw.expect(first_choice).to_be_focused()
+            pw.expect(first_choice).to_be_visible()
             page.keyboard.press("Escape")
             page.locator("#toggle-left").click()
             pw.expect(left.get_by_role("radio")).to_have_count(0)
@@ -703,9 +704,6 @@ def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, t
             expect(root).to_have_attribute("data-phase", "1")
             expect(quiz.locator("#phase1-feedback")).to_contain_text("다시")
             expect(quiz).to_be_visible()
-            if width == 1440:
-                page.locator("#quiz-open").click()
-                expect(quiz.get_by_role("radio").first).to_be_focused()
             quiz.get_by_role("radio", name="PR=0이므로 즉시 1").check()
             submit.click()
             expect(root).to_have_attribute("data-phase", "2")
@@ -776,7 +774,7 @@ def test_render_v2_repeated_target_and_path_only_wire_have_reachable_cues(workbe
         with runner.chromium.launch() as browser:
             page = browser.new_page(viewport={"width": 375, "height": 812})
             page.goto(path.as_uri() + "#unknown-origin")
-            pw.expect(page.locator("#quiz-open")).to_be_visible()
+            pw.expect(page.get_by_role("button", name="퀴즈", exact=True)).to_be_visible()
             for cue in ("wire-1", "wire-2"):
                 control = page.locator(f'[data-cue-id="{cue}"]')
                 box = control.bounding_box()

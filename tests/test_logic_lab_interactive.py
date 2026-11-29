@@ -700,11 +700,14 @@ def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors
                             target.tap()
                         else:
                             target.press('Enter')
-                    page.get_by_role('button', name='오른쪽 퀴즈로 이동').click()
+                    assert page.locator('#quiz-open').count() == 0
+                    if width == 375:
+                        toggle = page.get_by_role('button', name='퀴즈', exact=True)
+                        assert toggle.inner_text().strip() == '퀴즈'
+                        assert toggle.get_attribute('aria-expanded') == 'false'
+                        toggle.tap()
                     quiz = page.locator('.panel-right #quiz-section')
-                    assert quiz.locator('#options input').first.evaluate('el => el === document.activeElement')
-                    first_option = quiz.locator('#options label').first
-                    assert first_option.evaluate('el => getComputedStyle(el).outlineStyle') == 'solid'
+                    assert quiz.is_visible()
                     assert not quiz.get_by_role('radio', checked=True).count()
                     quiz.locator(f'#options input[value="{scan["start_answer"]}"]').check()
                     check_layout()
