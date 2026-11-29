@@ -37,6 +37,8 @@ description: 논리회로실험 복습노트에 오프라인 조작 실습을 �
 | 출발·도착 포트를 골라 결선하기 | `block-patch` | 회로에 실제로 그린 `candidate_ports`, 게이트와 신호를 정의한 `net`, `expected_wires`, 기대 출력과 반례 힌트를 담은 `testbench`. 직전 상태가 다른 경우를 검산한다. |
 | 두 회로의 출력이 갈라지는 입력과 원인 찾기 | `twin-diff` | `modelA`와 `modelB`에 같은 입력열을 넣는다. `scenarios`마다 출력열 `expectedA`·`expectedB`와 차이 여부 `differs`를 적고, 세 칸의 `chain_slots`로 원인을 묻는다. |
 
+상태표의 모든 답을 0 또는 1로 입력하는 경우 `allowed_tokens`를 `["0", "1"]`로 지정한다. 공통 템플릿이 행 수와 열 이름에 관계없이 각 편집 칸에 두 버튼을 표시한다. 다른 값을 누르면 그 칸의 답이 바뀌고, 숫자 키로 입력하면 왼쪽에서 오른쪽으로 다음 편집 칸에 이동한다. X·Z·직전 상태처럼 다른 기호도 답으로 쓰는 표는 허용 기호를 숫자판에 함께 표시한다.
+
 **Phase 3 선택형 재도전.** 시작 상태나 입력열을 바꿔 다시 생각할 이유가 있을 때 `phase3_variant`를 붙인다. 새 `prompt`와 달라지는 Phase 2 필드를 적는다. 기본 단계와 재도전 모두 검산한다. 학생은 기본 단계를 푼 뒤 재도전으로 들어간다.
 
 실험06의 실제 원고는 [Enable SR에서 T FF까지 결선하기](lessons/06/latch-to-jk-patch.json), [레벨·엣지·출력 허용 비교](lessons/06/level-edge-diff.json), [74HC76 상태표와 파형](lessons/06/74hc76-trace.json)이다. 마지막 원고의 첫 단계에는 다른 초기값에서 시작하는 8행 재도전이 있다.

@@ -303,14 +303,18 @@ thead th,tbody th {color:var(--muted);font-size:.85rem}
 thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
 .trace-table th,.trace-table td {white-space:nowrap}
 .trace-table tbody th {width:45px}
-.trace-table-inline-q tbody th {width:auto}
-.trace-table-inline-q th,.trace-table-inline-q td {padding-inline:3px}
-.q-choices {display:inline-flex;gap:4px}
-.q-choices button {padding:0;font-weight:600}
-.app .trace-table-inline-q .q-choices button[aria-pressed=true] {
+.binary-table tbody th {width:auto}
+.binary-table th,.binary-table td {padding-inline:3px}
+.bit-choices {display:inline-flex;gap:4px}
+.bit-choices button {padding:0;font-weight:600}
+.app .binary-table .bit-choices button[aria-pressed=true] {
   border-color:var(--btn-bg);background:var(--btn-bg);color:var(--on-btn)
 }
-.q-choices[data-mismatch] {border-radius:var(--radius)}
+.widget-scroll:has(.binary-table) {container-type:inline-size}
+@container (max-width:520px) {
+  .binary-table:not([data-editable-columns="1"]) .bit-choices {flex-direction:column}
+}
+.bit-choices[data-mismatch] {border-radius:var(--radius)}
 .scroll-hint {margin:6px 0;color:var(--muted);font-size:.83rem}
 .diagram-pane .scroll-hint {padding-inline:16px}
 .answer-cell {min-width:52px;background:var(--inset);font-weight:600}
@@ -1134,72 +1138,10 @@ function applyNetHighlights(svgEl, highlightNets = {}, conflicts = [], status = 
 
 
 
-const Q_VALUES = ['0', '1'];
-
-function inlineQCell(row) {
-  return `<td><div class="q-choices" role="group" aria-label="${row + 1}행 Q" data-q-answer-row="${row}">
-    ${Q_VALUES.map(value => `<button type="button" data-q-row="${row}" data-q-value="${value}"
-      aria-label="${row + 1}행 Q = ${value}" aria-pressed="false">${value}</button>`).join('')}
-    </div></td>`;
-}
-
-function bindInlineQ(container, callbacks, answers) {
-  const groups = [...container.querySelectorAll('[data-q-answer-row]')];
-  const buttons = groups.map(group => [...group.querySelectorAll('button')]);
-  function paint(row) {
-    buttons[row].forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.qValue === answers[row].Q));
-    });
-  }
-  function setAnswer(row, value) {
-    answers[row].Q = value;
-    paint(row);
-    callbacks.onChange?.();
-  }
-  function focusRow(row) {
-    const choices = buttons[row];
-    if (choices) (choices.find(button => button.getAttribute('aria-pressed') === 'true') ?? choices[0]).focus();
-  }
-  buttons.forEach((choices, row) => {
-    paint(row);
-    choices.forEach(button => button.addEventListener('click', () => setAnswer(row, button.dataset.qValue)));
-    groups[row].addEventListener('keydown', event => {
-      if (event.ctrlKey || event.altKey || event.metaKey) return;
-      if (Q_VALUES.includes(event.key)) {
-        event.preventDefault();
-        setAnswer(row, event.key);
-        if (row + 1 < groups.length) focusRow(row + 1);
-        else focusRow(row);
-      } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        focusRow(row + (event.key === 'ArrowDown' ? 1 : -1));
-      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault();
-        choices[event.key === 'ArrowRight' ? 1 : 0].focus();
-      }
-    });
-  });
-  return {
-    getSubmission: () => ({rows: answers}),
-    showFeedback(result) {
-      const mismatch = result?.firstMismatch;
-      groups.forEach((group, row) => group.toggleAttribute('data-mismatch',
-        mismatch?.rowIndex === row && mismatch?.col === 'Q'));
-    },
-    reset() {
-      answers.forEach((_, row) => {
-        answers[row] = Object.create(null);
-        paint(row);
-      });
-      this.showFeedback(null);
-    },
-  };
-}
-
 function traceWidget(container, phase, callbacks, saved) {
   const tokens = phase.allowed_tokens ?? CELL_TOKENS;
-  const inlineQ = phase.rows.length === 8 && phase.editable_cols.length === 1 && phase.editable_cols[0] === 'Q'
-    && tokens.length === Q_VALUES.length && Q_VALUES.every(value => tokens.includes(value));
+  const binary = tokens.length === 2 && tokens.includes('0') && tokens.includes('1');
+  const editableColumns = phase.columns.filter(col => phase.editable_cols.includes(col));
   const answers = phase.rows.map((_, i) => Object.assign(Object.create(null), saved?.rows?.[i]));
   const head = phase.columns.map(col => `<th scope="col">${escapeMarkup(col)}</th>`).join('');
   const rows = phase.rows.map((row, i) => {
@@ -1208,19 +1150,24 @@ function traceWidget(container, phase, callbacks, saved) {
         const source = row.display && Object.hasOwn(row.display, col) ? row.display : row.inputs;
         return `<td>${escapeMarkup(Object.hasOwn(source, col) ? source[col] : '—')}</td>`;
       }
-      if (inlineQ) return inlineQCell(i);
-      return `<td><button type="button" class="answer-cell" data-cell-row="${i}" data-cell-col="${escapeMarkup(col)}"></button></td>`;
+      const address = `data-cell-row="${i}" data-cell-col="${escapeMarkup(col)}"`;
+      if (binary) {
+        const label = `${i + 1}행 ${escapeMarkup(col)}`;
+        const choices = ['0', '1'].map(bit => `<button type="button" data-bit="${bit}"
+          aria-label="${label} = ${bit}" aria-pressed="false">${bit}</button>`).join('');
+        return `<td><div class="bit-choices" role="group" aria-label="${label}" ${address}>${choices}</div></td>`;
+      }
+      return `<td><button type="button" class="answer-cell" ${address}></button></td>`;
     }).join('');
     return `<tr><th scope="row">${i + 1}</th>${cells}</tr>`;
   }).join('');
-  const controls = inlineQ ? '<p class="widget-instruction">각 행에서 0 또는 1을 고르세요. 숫자 키를 누르면 다음 행으로 이동합니다.</p>'
+  const controls = binary ? '<p class="widget-instruction">숫자 키를 누르면 다음 칸으로 이동합니다.</p>'
     : `<div class="keypad" role="group" aria-label="셀 입력">${tokens.map(token =>
       `<button type="button" data-token="${escapeMarkup(token)}">${escapeMarkup(token)}</button>`).join('')}</div>
     <p class="widget-instruction">방향키로 칸을 옮길 수 있습니다.</p>`;
   container.innerHTML = `<p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 표 좌우 스크롤</p>
-    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table${inlineQ ? ' trace-table-inline-q' : ''}"><thead><tr><th scope="col">행</th>${head}</tr></thead>
+    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table${binary ? ' binary-table' : ''}" data-editable-columns="${editableColumns.length}"><thead><tr><th scope="col">행</th>${head}</tr></thead>
     <tbody>${rows}</tbody></table></div>${controls}`;
-  if (inlineQ) return bindInlineQ(container, callbacks, answers);
   const cells = [...container.querySelectorAll('[data-cell-row]')];
   let active;
   function select(el) {
@@ -1231,40 +1178,57 @@ function traceWidget(container, phase, callbacks, saved) {
   function paint(el) {
     const {cellRow, cellCol} = el.dataset;
     const value = answers[cellRow][cellCol];
+    if (binary) {
+      for (const button of el.querySelectorAll('[data-bit]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.bit === value));
+      }
+      return;
+    }
     el.textContent = value ?? '·';
     el.setAttribute('aria-label', `${Number(cellRow) + 1}행 ${cellCol}, ${value ?? '빈칸'}`);
   }
-  function setAnswer(token) {
-    if (!tokens.includes(token)) return;
-    answers[active.dataset.cellRow][active.dataset.cellCol] = token;
-    paint(active);
+  function setAnswer(cell, token) {
+    answers[cell.dataset.cellRow][cell.dataset.cellCol] = token;
+    paint(cell);
     callbacks.onChange?.();
   }
   const shortcuts = {'0': '0', '1': '1', q: 'Q(t−1)', n: 'Q′(t−1)', x: 'X', z: 'Z'};
   const moves = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]};
-  const visibleCols = phase.columns.filter(col => phase.editable_cols.includes(col));
+  function focusCell(cell) {
+    if (!cell) return;
+    const target = binary ? cell.querySelector('[aria-pressed="true"]') ?? cell.querySelector('button') : cell;
+    target.focus();
+  }
   for (const cell of cells) {
     paint(cell);
-    cell.addEventListener('focus', () => select(cell));
-    cell.addEventListener('click', () => select(cell));
+    cell.addEventListener('focusin', () => select(cell));
+    cell.addEventListener('click', event => {
+      select(cell);
+      if (event.target.matches('[data-bit]')) setAnswer(cell, event.target.dataset.bit);
+    });
     cell.addEventListener('keydown', event => {
       if (event.ctrlKey || event.altKey || event.metaKey) return;
       const token = shortcuts[event.key.toLowerCase()];
-      if (token) {
+      if (token && tokens.includes(token)) {
         event.preventDefault();
-        setAnswer(token);
+        setAnswer(cell, token);
+        if (binary) focusCell(cells[cells.indexOf(cell) + 1] ?? cell);
       } else if (Object.hasOwn(moves, event.key)) {
         event.preventDefault();
+        if (binary && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+          cell.querySelector(`[data-bit="${event.key === 'ArrowRight' ? '1' : '0'}"]`).focus();
+          return;
+        }
         const [dr, dc] = moves[event.key];
         const row = Number(cell.dataset.cellRow) + dr;
-        const col = visibleCols[visibleCols.indexOf(cell.dataset.cellCol) + dc];
-        cells.find(el => Number(el.dataset.cellRow) === row && el.dataset.cellCol === col)?.focus();
+        const col = editableColumns[editableColumns.indexOf(cell.dataset.cellCol) + dc];
+        focusCell(cells.find(el => Number(el.dataset.cellRow) === row && el.dataset.cellCol === col));
       }
     });
   }
   select(cells[0]);
   for (const key of container.querySelectorAll('[data-token]')) {
-    key.addEventListener('click', () => { setAnswer(key.dataset.token); active.focus(); });
+    key.addEventListener('click', () => { setAnswer(active, key.dataset.token); active.focus(); });
   }
   return {
     getSubmission: () => ({rows: answers}),

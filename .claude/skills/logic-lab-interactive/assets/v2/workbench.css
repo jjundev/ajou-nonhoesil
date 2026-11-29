@@ -191,14 +191,18 @@ thead th,tbody th {color:var(--muted);font-size:.85rem}
 thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
 .trace-table th,.trace-table td {white-space:nowrap}
 .trace-table tbody th {width:45px}
-.trace-table-inline-q tbody th {width:auto}
-.trace-table-inline-q th,.trace-table-inline-q td {padding-inline:3px}
-.q-choices {display:inline-flex;gap:4px}
-.q-choices button {padding:0;font-weight:600}
-.app .trace-table-inline-q .q-choices button[aria-pressed=true] {
+.binary-table tbody th {width:auto}
+.binary-table th,.binary-table td {padding-inline:3px}
+.bit-choices {display:inline-flex;gap:4px}
+.bit-choices button {padding:0;font-weight:600}
+.app .binary-table .bit-choices button[aria-pressed=true] {
   border-color:var(--btn-bg);background:var(--btn-bg);color:var(--on-btn)
 }
-.q-choices[data-mismatch] {border-radius:var(--radius)}
+.widget-scroll:has(.binary-table) {container-type:inline-size}
+@container (max-width:520px) {
+  .binary-table:not([data-editable-columns="1"]) .bit-choices {flex-direction:column}
+}
+.bit-choices[data-mismatch] {border-radius:var(--radius)}
 .scroll-hint {margin:6px 0;color:var(--muted);font-size:.83rem}
 .diagram-pane .scroll-hint {padding-inline:16px}
 .answer-cell {min-width:52px;background:var(--inset);font-weight:600}

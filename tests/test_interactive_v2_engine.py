@@ -713,7 +713,7 @@ def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, t
             if width == 375:
                 expect(page.locator(".panel-right")).to_be_hidden()
             expect(page.get_by_role("button", name="금지(1,1)", exact=True)).to_be_visible()
-            expect(page.locator("[data-q-row]")).to_have_count(0)
+            expect(page.locator("[data-bit]")).to_have_count(0)
             cells = page.locator("[data-cell-row]")
             cells.nth(0).click()
             page.locator(".keypad [data-token='1']").click()
@@ -738,8 +738,9 @@ def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, t
             expect(page.locator("svg").filter(has_text="변형 회로")).to_be_visible()
             expect(page.locator("[data-cue-id]")).to_have_count(0)
             expect(page.get_by_role("button", name="금지(1,1)", exact=True)).to_have_count(0)
-            cells.first.press("1")
-            cells.nth(1).press("0")
+            cells.first.get_by_role("button").first.press("1")
+            expect(cells.nth(1).get_by_role("button").first).to_be_focused()
+            page.keyboard.press("0")
             check.click()
             expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
 
@@ -1324,9 +1325,10 @@ def pilot_lesson(name):
     return json.loads((ROOT / ".claude/skills/logic-lab-interactive/lessons/06" / f"{name}.json").read_bytes())
 
 
-def test_74hc76_inline_q_choices_grade_and_restore_both_tables(mobile_workspace, tmp_path):
+@pytest.mark.parametrize("lesson_id", ["74hc76-trace", "latch-to-jk-patch"])
+def test_binary_trace_choices_grade_and_restore_each_cell(mobile_workspace, tmp_path, lesson_id):
     page, expect = mobile_workspace
-    lesson = pilot_lesson("74hc76-trace")
+    lesson = pilot_lesson(lesson_id)
     step = lesson["steps"][0]
     page.goto(render_workbench(lesson, tmp_path).as_uri())
     for cue in step["phase1"]["required_cues"]:
@@ -1334,23 +1336,27 @@ def test_74hc76_inline_q_choices_grade_and_restore_both_tables(mobile_workspace,
     choose_quiz_answer(page, index=step["phase1"]["start_answer"])
     page.locator("#phase1-submit").tap()
 
-    def choice(row, bit):
-        return page.locator(f'[data-q-row="{row}"][data-q-value="{bit}"]')
+    def choice(index, bit):
+        return groups.nth(index).get_by_role("button", name=f" = {bit}", exact=False)
 
     check = page.locator("#check-answer")
     banner = page.locator("#counterexample-banner")
-    groups = page.locator("[data-q-answer-row]")
-    for phase_no, phase in enumerate((step["phase2"], step["phase3_variant"]), start=2):
+    groups = page.locator(".bit-choices")
+    phases = [step["phase2"]]
+    if "phase3_variant" in step:
+        phases.append({**step["phase2"], **step["phase3_variant"]})
+    for phase_no, phase in enumerate(phases, start=2):
+        answers = [str(row["expected"][col]) for row in phase["rows"]
+                   for col in phase["columns"] if col in phase["editable_cols"]]
         expect(page.locator("#wb-root")).to_have_attribute("data-phase", str(phase_no))
-        expect(groups).to_have_count(8)
-        expect(page.locator("[data-q-value]")).to_have_count(16)
-        expect(page.locator(".keypad, [data-q-value][aria-pressed=true]")).to_have_count(0)
+        expect(groups).to_have_count(len(answers))
+        expect(page.locator("[data-bit]")).to_have_count(2 * len(answers))
+        expect(page.locator(".keypad, [data-bit][aria-pressed=true]")).to_have_count(0)
         check.tap()
         expect(banner).to_contain_text("빈칸")
         expect(groups.first).to_have_attribute("data-mismatch", "")
         page.keyboard.press("Escape")
 
-        answers = [str(row["expected"]["Q"]) for row in phase["rows"]]
         first = answers[0]
         wrong = str(1 - int(first))
         choice(0, wrong).tap()
@@ -1361,21 +1367,22 @@ def test_74hc76_inline_q_choices_grade_and_restore_both_tables(mobile_workspace,
         choice(0, first).tap()
         expect(choice(0, first)).to_have_attribute("aria-pressed", "true")
         expect(choice(0, wrong)).to_have_attribute("aria-pressed", "false")
-        choose_step(page, "async-edge-wave")
+        choose_step(page, lesson["steps"][1]["id"])
         choose_step(page, step["id"])
         expect(choice(0, first)).to_have_attribute("aria-pressed", "true")
-        expect(page.locator("[data-q-value][aria-pressed=true]")).to_have_count(1)
+        expect(page.locator("[data-bit][aria-pressed=true]")).to_have_count(1)
 
         choice(1, "0").focus()
-        for row, bit in enumerate(answers[1:], start=1):
+        for index, bit in enumerate(answers[1:], start=1):
             page.keyboard.press(bit)
-            expect(choice(row, bit)).to_have_attribute("aria-pressed", "true")
-            expect(choice(row + 1, "0") if row < 7 else choice(row, bit)).to_be_focused()
+            expect(choice(index, bit)).to_have_attribute("aria-pressed", "true")
+            expect(choice(index + 1, "0") if index + 1 < len(answers) else choice(index, bit)).to_be_focused()
         check.tap()
         expect(page.locator("#step-complete-bar")).to_be_visible()
-        if phase_no == 2:
+        if phase_no == 2 and len(phases) > 1:
             page.locator("[data-bonus-trigger]").tap()
-    expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
+    if len(phases) > 1:
+        expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
 
 
 @pytest.mark.parametrize("step_id,wires,missing", [
