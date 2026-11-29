@@ -296,6 +296,22 @@ function waveFrames(phase) {
   });
 }
 
+function waveReadings(frame, channel) {
+  if (channel) return {...channel.nets, ...frame.nets};
+  // An extra marker has no triggering model. Show an internal signal only if all
+  // models exposing that name agree; inputs and observed outputs remain authoritative.
+  const internal = new Map();
+  for (const output of Object.values(frame.outputs)) {
+    for (const [name, level] of Object.entries(output.nets)) {
+      if (Object.hasOwn(frame.nets, name)) continue;
+      if (!internal.has(name)) internal.set(name, level);
+      else if (internal.get(name) !== level) internal.set(name, null);
+    }
+  }
+  const known = Object.fromEntries([...internal].filter(([, level]) => level !== null));
+  return {...known, ...frame.nets};
+}
+
 function gradeWave(phase, submission) {
   const frames = waveFrames(phase);
   const markers = new Set(Array.isArray(submission.markers) ? submission.markers : []);
@@ -306,7 +322,7 @@ function gradeWave(phase, submission) {
       const channel = marker ? frame.outputs[frame.markedChannel] : null;
       const reason = phase.slot_reasons?.[slotIndex] || channel?.reason ||
         (marker ? '이 시점에 유효한 전이가 있습니다.' : '이 시점에는 유효한 전이가 없습니다.');
-      return gradeResult('incorrect', {slotIndex, expected: marker, got: gotMarker}, reason, {...frame.nets, ...channel?.nets});
+      return gradeResult('incorrect', {slotIndex, expected: marker, got: gotMarker}, reason, waveReadings(frame, channel));
     }
     for (const [col, channel] of Object.entries(frame.outputs)) {
       const values = phase.outputs ?
@@ -315,7 +331,7 @@ function gradeWave(phase, submission) {
       const got = value == null ? null : String(value);
       if (channel.level !== got) {
         return gradeResult('incorrect', {slotIndex, col, expected: channel.level, got},
-          phase.slot_reasons?.[slotIndex] || channel.reason || '이 구간의 출력 레벨을 확인하세요.', {...frame.nets, ...channel.nets});
+          phase.slot_reasons?.[slotIndex] || channel.reason || '이 구간의 출력 레벨을 확인하세요.', waveReadings(frame, channel));
       }
     }
   }

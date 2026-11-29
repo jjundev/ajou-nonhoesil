@@ -823,3 +823,38 @@ def test_wave_t0_draws_edge_from_declared_initial_level(workbench_lesson, collis
     assert geom["height"] > 0 and 0 < geom["edge"] < 4
     assert page.locator(".widget-scroll").evaluate("tray => tray.scrollWidth <= tray.clientWidth")
     expect(page.locator('[data-wave-seg="0"][data-channel="B"]')).to_have_attribute("aria-label", "B t0, 레벨 0")
+
+
+def test_wave_observable_readings_win_over_secondary_outputs(workbench_lesson, collision_wave):
+    phase = collision_wave["phase2"]
+    phase["evaluators"]["A"]["expressions"].update({"B": "D", "D": "D'"})
+    validated_workbench(workbench_lesson)
+    results = run_engine(
+        "console.log(JSON.stringify(args[1].map(answer=>engine.gradeStep(args[0],answer))));", collision_wave,
+        [{"markers": [0, 2], "segments": {"A": [0, 1, 0], "B": [0, 0, 1]}},
+         {"markers": [2], "segments": phase["expected_segments"]}],
+    )
+    assert [result["firstMismatch"].get("col") for result in results] == ["A", None]
+    for result in results:
+        assert result["highlightNets"] == {"D": "1", "A": "1", "B": "0", "S": "1"}
+
+
+@pytest.mark.parametrize("single_channel", [True, False], ids=["single", "multiple"])
+def test_wave_extra_marker_keeps_unambiguous_internal_signals(workbench_lesson, collision_wave, single_channel):
+    phase = collision_wave["phase2"]
+    phase["evaluators"]["A"]["expressions"]["T"] = "D"
+    if single_channel:
+        phase.update(evaluator=phase.pop("evaluators")["A"], output_name="A", initial_level=0,
+                     expected_segments=phase["expected_segments"]["A"])
+        del phase["outputs"]
+    else:
+        phase["evaluators"]["B"]["expressions"]["U"] = "D'"
+    validated_workbench(workbench_lesson)
+    result = run_engine(
+        "console.log(JSON.stringify(engine.gradeStep(args[0],args[1])));", collision_wave,
+        {"markers": [0, 1, 2], "segments": phase["expected_segments"]},
+    )
+    assert result["firstMismatch"] == {"slotIndex": 1, "expected": False, "got": True}
+    expected = {"D": "1", "A": "1", "T": "1"}
+    expected.update({"S": "1"} if single_channel else {"B": "0", "U": "0"})
+    assert result["highlightNets"] == expected
