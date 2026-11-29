@@ -478,3 +478,224 @@ def test_twin_reserves_counterexample_signal_prefixes(base_lesson, location, sig
 
     with pytest.raises(ValueError, match=rf"s1.*{signal.replace('.', '[.]')}"):
         interactive_v2.load_lesson_v2(lesson, manifest)
+
+
+@pytest.fixture
+def workbench_lesson(base_lesson):
+    lesson, manifest = base_lesson
+    lesson.update(title="74HC76의 상태 추적", extra_topic_ids=["t-edge"])
+    manifest["topics"].append({"id": "t-edge"})
+    table = lesson["steps"][0]
+    table.update(id="s-table", title="상태표 완성")
+    diagram = {
+        "width": 360, "height": 210,
+        "nodes": [{"id": "ff", "kind": "FF", "label": "74HC76", "x": 115, "y": 68,
+                   "ports": [{"id": "PR", "side": "top", "active_low": True},
+                             {"id": "CLK", "side": "left", "edge": "falling"},
+                             {"id": "Q", "side": "right"}]}],
+        "wires": [],
+        "cues": [{"id": "cue-pr", "target": "PR", "label": "PR의 버블"},
+                 {"id": "cue-clk", "target": "CLK", "label": "클록 단자"},
+                 {"id": "cue-q", "target": "Q", "label": "Q 출력", "hint": "Q는 저장된 출력입니다."}],
+    }
+    table["diagram"] = diagram
+    table["phase1"] = {
+        "prompt": "비동기 입력과 클록의 활성 조건을 회로에서 찾으세요.",
+        "required_cues": ["cue-pr", "cue-clk"],
+        "start_prompt": "첫 행에서 Q를 어떻게 결정하나요?",
+        "start_options": ["클록의 상승을 기다린다", "PR=0이므로 즉시 1"], "start_answer": 1,
+    }
+    table["phase2"] = {
+        "evaluator": {"kind": "rule-table", "rules": [
+            {"id": "pr", "when": {"PR": 0}, "outputs": {"Q": "1"}, "reason": "PR=0 비동기 세트"},
+            {"id": "rise", "when": {}, "edge": {"pin": "CLK", "dir": "rising"},
+             "outputs": {"Q": "hold"}, "reason": "상승 엣지에서는 유지"},
+        ]},
+        "columns": ["PR", "CLK", "Q"], "editable_cols": ["Q"],
+        "rows": [{"inputs": {"PR": 0, "CLK": 0}, "expected": {"Q": "1"}},
+                 {"inputs": {"PR": 1, "CLK": 1}, "display": {"CLK": "↑"}, "expected": {"Q": "1"}}],
+    }
+    variant = deepcopy(diagram)
+    variant["nodes"][0]["label"] = "변형 회로"
+    table["phase3_variant"] = {
+        "prompt": "변형 회로의 첫 행을 완성하세요.", "diagram": variant,
+        "allowed_tokens": ["0", "1"], "rows": table["phase2"]["rows"][:1],
+    }
+    wave = {
+        "id": "s-wave", "title": "클록과 출력 파형", "template": "wave-draw",
+        "diagram": {"nodes": [], "wires": [], "cues": [{"id": "cue-fall", "label": "하강 엣지"}]},
+        "phase1": {"prompt": "유효한 전이를 고르세요.", "required_cues": ["cue-fall"],
+                   "start_prompt": "언제 Q가 바뀌나요?", "start_options": ["상승(↑)", "하강(↓)"], "start_answer": 1},
+        "phase2": {"slots": 3, "inputs": [{"name": "CLK", "levels": [0, 1, 0]}],
+                   "output_name": "Q", "initial_level": 0, "expected_markers": [2], "expected_segments": [0, 0, 1],
+                   "evaluator": {"kind": "rule-table", "rules": [
+                       {"id": "fall", "when": {}, "edge": {"pin": "CLK", "dir": "falling"}, "mark": True,
+                        "outputs": {"Q": "toggle"}, "reason": "하강 엣지 반전"},
+                       {"id": "hold", "when": {}, "outputs": {"Q": "hold"}, "reason": "유지"},
+                   ]}},
+    }
+    lesson["steps"].append(wave)
+    return interactive_v2.load_lesson_v2(lesson, manifest)
+
+
+def render_workbench(lesson, folder):
+    from scripts.lab import interactive
+
+    doc = interactive_v2.render_v2(
+        lesson, ROOT / interactive.SKILL / "assets", "실험06_실험설명.html", "실험06_문제설명.html",
+        ROOT / interactive.FONT_VENDOR, interactive.embedded_fonts,
+    )
+    out = folder / "실험06_인터랙티브_test.html"
+    out.write_text(doc, encoding="utf-8")
+    return out
+
+
+def test_render_v2_self_contained_and_escaped(workbench_lesson, tmp_path):
+    from html.parser import HTMLParser
+
+    class Structure(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            tags.append((tag, dict(attrs)))
+
+    workbench_lesson["title"] += "</script><img src=x>"
+    doc = render_workbench(workbench_lesson, tmp_path).read_text(encoding="utf-8")
+    tags = []
+    Structure().feed(doc)
+    assert ("img", {"src": "x"}) not in tags
+    assert r"\u003c/script>" in doc
+    assert not any(tag == "script" and "src" in attrs or tag == "link" and "href" in attrs for tag, attrs in tags)
+    assert sum(tag == "script" and attrs.get("type") == "module" for tag, attrs in tags) == 1
+    assert any(attrs.get("id") == "t-edge" for _, attrs in tags)
+
+
+@pytest.mark.parametrize("width,theme", [(1440, "light"), (375, "dark")])
+def test_render_v2_offline_grades_widgets_and_optional_bonus(workbench_lesson, tmp_path, width, theme):
+    pw = pytest.importorskip("playwright.sync_api")
+    if width == 375:
+        wave = workbench_lesson["steps"][1]["phase2"]
+        wave.update(outputs=[{"name": "Q", "initial_level": 0}, {"name": "Y", "initial_level": 0}],
+                    expected_segments={"Q": [0, 0, 1], "Y": [0, 0, 0]},
+                    evaluators={"Q": wave.pop("evaluator"), "Y": {"kind": "boolean", "expressions": {"Y": "CLK·CLK'"}}})
+    path = render_workbench(workbench_lesson, tmp_path)
+    with pw.sync_playwright() as runner:
+        if not Path(runner.chromium.executable_path).exists():
+            pytest.skip("Chromium required")
+        with runner.chromium.launch() as browser:
+            ctx = browser.new_context(offline=True, viewport={"width": width, "height": 900}, color_scheme=theme)
+            ctx.add_init_script("""Object.defineProperty(window, 'localStorage', {
+                get() { throw new DOMException('Blocked', 'SecurityError'); }
+            });""")
+            page = ctx.new_page()
+            errors, remote = [], []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.on("request", lambda req: remote.append(req.url) if req.url.startswith(("http:", "https:")) else None)
+            page.goto(path.as_uri() + "#t-edge")
+            expect = pw.expect
+            root, submit = page.locator("#wb-root"), page.locator("#phase1-submit")
+            expect(root).to_have_attribute("data-phase", "1")
+            expect(page.locator("#phase2-pane")).to_be_hidden()
+            expect(page.get_by_role("link", name="실험설명으로")).to_have_attribute("href", "실험06_실험설명.html#t-edge")
+            page.locator("#theme-toggle").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", "dark" if theme == "light" else "light")
+            expect(submit).to_be_disabled()
+            page.locator('svg [data-cue-id="cue-q"]').click()
+            expect(page.get_by_role("status").filter(has_text="저장된 출력")).to_be_visible()
+            for cue in ("cue-pr", "cue-clk"):
+                target = page.locator(f'svg [data-cue-id="{cue}"]')
+                box = target.bounding_box()
+                assert box["width"] >= 44 and box["height"] >= 44
+                target.press("Enter")
+            page.get_by_role("radio", name="클록의 상승을 기다린다").check()
+            submit.click()
+            expect(root).to_have_attribute("data-phase", "1")
+            expect(page.locator("#phase1-feedback")).to_contain_text("다시")
+            page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+            submit.click()
+            expect(root).to_have_attribute("data-phase", "2")
+            expect(page.get_by_role("button", name="금지(1,1)", exact=True)).to_be_visible()
+            cells = page.locator("[data-cell-row]")
+            cells.nth(0).click()
+            page.get_by_role("button", name="1", exact=True).click()
+            cells.nth(0).press("ArrowDown")
+            expect(cells.nth(1)).to_be_focused()
+            cells.nth(1).press("0")
+            check = page.locator("#check-answer")
+            check.click()
+            banner = page.locator("#counterexample-banner")
+            expect(banner).to_contain_text("상승 엣지")
+            expect(banner).to_contain_text("2행")
+            expect(page.locator('svg [data-net="Q"]').first).to_have_attribute("data-level", "1")
+            cells.nth(1).press("1")
+            check.click()
+            expect(page.locator("#step-complete-bar")).to_be_visible()
+            expect(page.locator('#step-complete-bar a[href="실험06_문제설명.html#q-74hc76"]')).to_be_visible()
+            page.locator("[data-bonus-trigger]").click()
+            expect(root).to_have_attribute("data-phase", "3")
+            expect(page.locator("svg").filter(has_text="변형 회로")).to_be_visible()
+            expect(page.locator("[data-cue-id]")).to_have_count(0)
+            expect(page.get_by_role("button", name="금지(1,1)", exact=True)).to_have_count(0)
+            cells.first.press("1")
+            check.click()
+            expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
+
+            page.locator('[data-step-tab="s-wave"]').click()
+            page.locator('[data-cue-id="cue-fall"]').press("Space")
+            page.get_by_role("radio", name="하강(↓)").check()
+            submit.click()
+            markers = page.locator("[data-wave-marker]")
+            markers.nth(2).press("Enter")
+            page.locator('[data-wave-seg="2"]').first.press("Enter")
+            check.click()
+            expect(page.locator("#step-complete-bar")).to_be_visible()
+            page.locator('[data-step-tab="s-table"]').click()
+            expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
+            assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth")
+            assert errors == remote == []
+
+
+
+def test_render_v2_repeated_target_and_path_only_wire_have_reachable_cues(workbench_lesson, tmp_path):
+    pw = pytest.importorskip("playwright.sync_api")
+    step = workbench_lesson["steps"][0]
+    step["diagram"]["wires"] = [{"id": "wire", "net": "D", "d": "M 45 27 H 55"}]
+    step["diagram"]["cues"] += [
+        {"id": "wire-1", "target": "wire", "label": "데이터선"},
+        {"id": "wire-2", "target": "wire", "label": "공통 데이터선"},
+    ]
+    step["phase1"]["required_cues"] = ["wire-1", "wire-2"]
+    path = render_workbench(workbench_lesson, tmp_path)
+    with pw.sync_playwright() as runner:
+        if not Path(runner.chromium.executable_path).exists():
+            pytest.skip("Chromium required")
+        with runner.chromium.launch() as browser:
+            page = browser.new_page(viewport={"width": 375, "height": 812})
+            page.goto(path.as_uri() + "#unknown-origin")
+            pw.expect(page.locator("#note-link")).to_have_attribute("href", "실험06_실험설명.html#t-74hc76")
+            for cue in ("wire-1", "wire-2"):
+                control = page.locator(f'[data-cue-id="{cue}"]')
+                box = control.bounding_box()
+                assert box["width"] >= 44 and box["height"] >= 44
+                control.click()
+            page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+            page.locator("#phase1-submit").click()
+            pw.expect(page.locator("#wb-root")).to_have_attribute("data-phase", "2")
+
+
+
+@pytest.mark.parametrize("node_fields,wire", [
+    ({"x": '0" onload="bad'}, None),
+    ({"w": -4}, None),
+    ({}, {"from": "PR", "to": "missing"}),
+    ({}, {"points": [[0, 1], {"x": 2, "y": "3"}]}),
+    ({}, {"points": [[0, 0], "misspelled-port"]}),
+])
+def test_render_v2_rejects_unrenderable_geometry(workbench_lesson, node_fields, wire):
+    step = workbench_lesson["steps"][0]
+    diagram = step["diagram"]
+    diagram["nodes"][0].update(node_fields)
+    if wire is not None:
+        diagram["wires"].append(wire)
+    manifest = {"experiment": 6, "topics": [{"id": "t-edge"}, {"id": "t-74hc76"}],
+                "problems": [{"id": "q-74hc76", "status": "included"}]}
+    with pytest.raises(ValueError, match=r"s-table.*diagram\.(nodes|wires)"):
+        interactive_v2.load_lesson_v2(workbench_lesson, manifest)

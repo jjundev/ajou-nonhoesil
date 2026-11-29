@@ -1,6 +1,10 @@
 """Executable lesson contracts for the offline digital logic workbench."""
 
+import html
+import json
+import math
 import re
+from pathlib import Path
 
 from .boolexpr import eval_boolean
 from .review_pack.manifest import safe_relative
@@ -532,23 +536,54 @@ def _validate_twin(phase):
         _expect(expected_chain, authored, "expected_chain")
 
 
+def _coordinate(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _wire_point(point, field, ports):
+    if isinstance(point, str):
+        _require(point in ports, field, f"회로에 없는 포트 {point}")
+        return
+    if isinstance(point, dict):
+        point = [point.get("x"), point.get("y")]
+    _require(isinstance(point, list) and len(point) == 2 and all(_coordinate(n) for n in point),
+             field, "포트 ID 또는 유한한 (x, y) 좌표가 필요합니다.")
+
+
 def _diagram_ids(diagram):
     diagram = _object(diagram, "diagram")
     for dim in ("width", "height"):
         if dim in diagram:
             _require(type(diagram[dim]) is int and diagram[dim] > 0, f"diagram.{dim}", "양의 정수가 필요합니다.")
     nodes = _unique_ids(diagram.get("nodes"), "diagram.nodes", nonempty=False)
+    for node in diagram["nodes"]:
+        for key in ("x", "y", "w", "h", "width", "height"):
+            if key in node:
+                value = node[key]
+                _require(_coordinate(value) and (key in ("x", "y") or value > 0),
+                         f"diagram.nodes.{node['id']}.{key}", "좌표와 양의 크기를 확인하세요.")
     ports = [port for node in diagram["nodes"] for port in _list(node.get("ports", []), "diagram.nodes.ports", nonempty=False)]
     port_ids = _unique_ids(ports, "diagram.nodes.ports", nonempty=False)
     for port in ports:
         if "side" in port:
             _require(port["side"] in ("top", "right", "bottom", "left"), f"diagram.port.{port['id']}.side", "포트 방향을 확인하세요.")
     wire_names = []
-    for wire in _list(diagram.get("wires"), "diagram.wires", nonempty=False):
-        wire = _object(wire, "diagram.wires")
-        for field in ("id", "net"):
-            if field in wire:
-                wire_names.append(_text(wire[field], f"diagram.wires.{field}"))
+    for index, wire in enumerate(_list(diagram.get("wires"), "diagram.wires", nonempty=False)):
+        field = f"diagram.wires[{index}]"
+        wire = _object(wire, field)
+        for key in ("id", "net"):
+            if key in wire:
+                wire_names.append(_text(wire[key], f"{field}.{key}"))
+        if "d" in wire:
+            _text(wire["d"], field + ".d")
+        if "points" in wire:
+            points = _list(wire["points"], field + ".points")
+            _require(len(points) >= 2, field + ".points", "시작점과 끝점이 필요합니다.")
+            for point in points:
+                _wire_point(point, field + ".points", port_ids)
+        if "from" in wire or "to" in wire:
+            for key in ("from", "to"):
+                _wire_point(wire.get(key), f"{field}.{key}", port_ids)
     cues = _unique_ids(diagram.get("cues"), "diagram.cues", nonempty=False)
     for cue in diagram["cues"]:
         _text(cue.get("label"), f"diagram.cues.{cue['id']}.label")
@@ -634,3 +669,34 @@ def load_lesson_v2(lesson: dict, manifest: dict) -> dict:
             raise ValueError(f"{step['id']}: {exc}") from exc
         validate_step_solution_py(step)
     return lesson
+
+
+def render_v2(lesson: dict, assets_root: Path, note_name: str, explanation_name: str,
+              vendor: Path, embedded_fonts_fn) -> str:
+    """Inline the workbench and its local ES module dependencies for file:// use."""
+    assets = assets_root / "v2"
+    modules = ["engine.mjs", "diagram.mjs", "widgets.mjs", "workbench.mjs"]
+    bundle = []
+    for module in modules:
+        source = (assets / module).read_text(encoding="utf-8-sig")
+        # These source modules use top-level named imports without aliasing.
+        source = re.sub(r"^import\s*\{[\w,\s]*\}\s*from\s*['\"]\./[\w.-]+['\"];?[ \t]*$", "", source, flags=re.M)
+        bundle.append(re.sub(r"^export (?=(?:function|const|let|class)\s)", "", source, flags=re.M))
+    links = [
+        f'<a href="{html.escape(explanation_name + "#" + item["id"])}">{html.escape(item["label"])}</a>'
+        for item in lesson["target_problems"]
+    ]
+    values = {
+        "TITLE": html.escape(lesson["title"]),
+        "EXPERIMENT": f'{lesson["experiment"]:02d}',
+        "NOTE": html.escape(note_name + "#" + lesson["topic_id"]),
+        "ORIGINS": "\n".join(f'<span id="{html.escape(origin)}" hidden></span>'
+                             for origin in lesson.get("extra_topic_ids", [])),
+        "LINKS": "\n".join(links),
+        "FONTS": embedded_fonts_fn(vendor),
+        "CSS": (assets / "workbench.css").read_text(encoding="utf-8-sig"),
+        "LESSON": json.dumps(lesson, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c"),
+        "BUNDLE": "\n".join(bundle),
+    }
+    template = (assets / "workbench.html").read_text(encoding="utf-8-sig")
+    return re.sub(r"@@([A-Z_]+)@@", lambda match: values[match[1]], template)

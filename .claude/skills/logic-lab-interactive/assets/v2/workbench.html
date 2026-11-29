@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@@TITLE@@ · 논리회로실험</title>
+  <script>
+    let chosenTheme;
+    try { chosenTheme = localStorage.getItem('od-theme'); } catch (_) {}
+    document.documentElement.dataset.theme = ['dark', 'light'].includes(chosenTheme)
+      ? chosenTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  </script>
+  <style>@@FONTS@@
+@@CSS@@</style>
+</head>
+<body>
+@@ORIGINS@@
+<header class="topbar"><div class="topbar-inner">
+  <div class="course"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M1 17h8V6h11v11h11"/></svg>
+    <strong>논리회로실험</strong><span>실험 @@EXPERIMENT@@</span>
+  </div>
+  <div class="top-actions"><a id="note-link" href="@@NOTE@@">← 실험설명으로</a>
+    <button id="theme-toggle" type="button" aria-label="테마 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
+  </div>
+</div></header>
+<main id="wb-root" data-phase="1">
+  <div class="lesson-head"><h1>@@TITLE@@</h1></div>
+  <div class="lesson-links"><span>관련 기출</span><nav aria-label="관련 기출">@@LINKS@@</nav></div>
+  <nav id="step-tabs" aria-label="실습 스텝"></nav>
+  <section class="workspace" aria-labelledby="step-title">
+    <div class="step-heading"><h2 id="step-title"></h2><span id="step-progress"></span></div>
+    <div class="workspace-grid">
+      <section class="diagram-pane" aria-labelledby="diagram-title">
+        <div class="pane-head"><h3 id="diagram-title">회로도</h3><span id="cue-count"></span></div>
+        <p id="mobile-scan-prompt" aria-hidden="true"></p>
+        <div id="diagram-tray"></div>
+        <p id="net-readings" hidden></p>
+      </section>
+      <div class="work-pane">
+        <section id="phase1-pane" aria-labelledby="scan-heading">
+          <p class="phase-label">단계 1 · 단서 스캔</p>
+          <h3 id="scan-heading"></h3>
+          <p id="cue-feedback" role="status" class="inline-feedback"></p>
+          <fieldset id="strategy"><legend></legend><div id="options"></div></fieldset>
+          <p id="phase1-feedback" role="status" class="inline-feedback"></p>
+          <button id="phase1-submit" type="button" class="primary">손풀이 시작 <span aria-hidden="true">→</span></button>
+        </section>
+        <section id="phase2-pane" hidden aria-labelledby="work-heading">
+          <p class="phase-label" id="work-phase"></p><h3 id="work-heading"></h3>
+          <div id="widget"></div>
+          <button id="check-answer" type="button" class="primary">답 확인</button>
+          <div id="counterexample-banner" role="status" hidden></div>
+        </section>
+      </div>
+    </div>
+    <section id="step-complete-bar" role="status" hidden>
+      <div><h3 id="complete-label"></h3><nav aria-label="풀어 볼 기출">@@LINKS@@</nav></div>
+      <button type="button" data-bonus-trigger>조건 바꿔 60초 백지 재도전</button>
+    </section>
+  </section>
+</main>
+<script id="lesson-data" type="application/json">@@LESSON@@</script>
+<script type="module">@@BUNDLE@@</script>
+</body>
+</html>
