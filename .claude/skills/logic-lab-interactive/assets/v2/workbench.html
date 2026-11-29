@@ -17,9 +17,9 @@
 @@ORIGINS@@
 <main class="app" id="wb-root" data-phase="1">
   <header class="topbar">
-    <button class="text-btn panel-toggle" type="button" id="toggle-left" aria-label="조작 패널" aria-controls="panel-left" aria-expanded="false">
+    <button class="text-btn panel-toggle" type="button" id="toggle-left" aria-label="실습 단계 패널" aria-controls="panel-left" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
-      <span>조작</span>
+      <span>실습 단계</span>
     </button>
     <h1 class="page-title" aria-label="@@TITLE@@"><span class="brand">@@TITLE@@</span></h1>
     <button class="text-btn theme-toggle" type="button" id="theme-toggle" aria-label="테마 전환">
@@ -32,17 +32,13 @@
     </button>
   </header>
   <div class="layout">
-    <aside class="panel panel-left" id="panel-left" aria-label="조작">
+    <aside class="panel panel-left" id="panel-left" aria-label="실습 단계">
       <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="220" aria-valuemax="480" aria-valuenow="260" tabindex="0"></div>
       <div class="panel-inner">
-        <div class="panel-head"><h2>조작</h2><button class="text-btn" type="button" data-close-panel>닫기</button></div>
+        <div class="panel-head"><button class="text-btn" type="button" data-close-panel>닫기</button></div>
         <section class="sec">
           <div class="sec-heading"><h2 class="sec-title">실습 단계</h2><span id="step-progress"></span></div>
           <nav class="steps" id="step-tabs" aria-label="실습 단계"></nav>
-        </section>
-        <section class="sec strategy-section">
-          <fieldset id="strategy"><legend class="sec-title"></legend><div id="options"></div></fieldset>
-          <button class="apply-strategy" type="button" data-close-panel>적용</button>
         </section>
       </div>
     </aside>
@@ -58,10 +54,8 @@
         </div>
         <div class="scan-actions">
           <p id="cue-feedback" role="status" class="inline-feedback"></p>
-          <p id="phase1-feedback" role="status" class="inline-feedback"></p>
           <div class="action-row">
-            <button type="button" id="strategy-open" aria-controls="panel-left">풀이 전략 선택</button>
-            <button id="phase1-submit" type="button" class="primary">손풀이 시작 <span aria-hidden="true">→</span></button>
+            <button type="button" id="quiz-open" class="primary" aria-controls="panel-right" aria-expanded="false">퀴즈 풀기</button>
           </div>
         </div>
       </section>
@@ -79,14 +73,15 @@
       <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="280" aria-valuemax="720" aria-valuenow="320" tabindex="0"></div>
       <div class="panel-inner">
         <div class="panel-head"><h2>설명</h2><button class="text-btn" type="button" data-close-panel>닫기</button></div>
+        <section class="sec" id="quiz-section">
+          <fieldset id="strategy"><legend class="sec-title"></legend><div id="options"></div></fieldset>
+          <p id="quiz-cue-gate" class="sub" role="status"></p>
+          <button id="phase1-submit" type="button" class="primary">손풀이 시작 <span aria-hidden="true">→</span></button>
+          <p id="phase1-feedback" role="status" class="inline-feedback"></p>
+        </section>
         <p id="phase-detail" class="detail" hidden></p>
         <div id="counterexample-banner" role="status" hidden></div>
         <p id="net-readings" hidden></p>
-        <section class="sec lesson-links">
-          <h2 class="sec-title">관련 기출</h2>
-          <nav aria-label="관련 기출">@@LINKS@@</nav>
-        </section>
-        <div class="sec"><a id="note-link" href="@@NOTE@@">← 실험설명으로</a></div>
       </div>
     </aside>
     <div class="scrim" data-close-panel aria-hidden="true"></div>

@@ -1,8 +1,72 @@
 import {CELL_TOKENS, phaseForStep} from './engine.mjs';
 import {drawPatchWires, escapeMarkup} from './diagram.mjs';
 
+const Q_VALUES = ['0', '1'];
+
+function inlineQCell(row) {
+  return `<td><div class="q-choices" role="group" aria-label="${row + 1}행 Q" data-q-answer-row="${row}">
+    ${Q_VALUES.map(value => `<button type="button" data-q-row="${row}" data-q-value="${value}"
+      aria-label="${row + 1}행 Q = ${value}" aria-pressed="false">${value}</button>`).join('')}
+    </div></td>`;
+}
+
+function bindInlineQ(container, callbacks, answers) {
+  const groups = [...container.querySelectorAll('[data-q-answer-row]')];
+  const buttons = groups.map(group => [...group.querySelectorAll('button')]);
+  function paint(row) {
+    buttons[row].forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.qValue === answers[row].Q));
+    });
+  }
+  function setAnswer(row, value) {
+    answers[row].Q = value;
+    paint(row);
+    callbacks.onChange?.();
+  }
+  function focusRow(row) {
+    const choices = buttons[row];
+    if (choices) (choices.find(button => button.getAttribute('aria-pressed') === 'true') ?? choices[0]).focus();
+  }
+  buttons.forEach((choices, row) => {
+    paint(row);
+    choices.forEach(button => button.addEventListener('click', () => setAnswer(row, button.dataset.qValue)));
+    groups[row].addEventListener('keydown', event => {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      if (Q_VALUES.includes(event.key)) {
+        event.preventDefault();
+        setAnswer(row, event.key);
+        if (row + 1 < groups.length) focusRow(row + 1);
+        else focusRow(row);
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        focusRow(row + (event.key === 'ArrowDown' ? 1 : -1));
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        choices[event.key === 'ArrowRight' ? 1 : 0].focus();
+      }
+    });
+  });
+  return {
+    getSubmission: () => ({rows: answers}),
+    showFeedback(result) {
+      const mismatch = result?.firstMismatch;
+      groups.forEach((group, row) => group.toggleAttribute('data-mismatch',
+        mismatch?.rowIndex === row && mismatch?.col === 'Q'));
+    },
+    reset() {
+      answers.forEach((_, row) => {
+        answers[row] = Object.create(null);
+        paint(row);
+      });
+      this.showFeedback(null);
+    },
+  };
+}
+
 function traceWidget(container, phase, callbacks, saved) {
   const tokens = phase.allowed_tokens ?? CELL_TOKENS;
+  const inlineQ = phase.rows.length === 8 && phase.editable_cols.length === 1 && phase.editable_cols[0] === 'Q'
+    && tokens.length === Q_VALUES.length && Q_VALUES.every(value => tokens.includes(value));
   const answers = phase.rows.map((_, i) => Object.assign(Object.create(null), saved?.rows?.[i]));
   const head = phase.columns.map(col => `<th scope="col">${escapeMarkup(col)}</th>`).join('');
   const rows = phase.rows.map((row, i) => {
@@ -11,16 +75,19 @@ function traceWidget(container, phase, callbacks, saved) {
         const source = row.display && Object.hasOwn(row.display, col) ? row.display : row.inputs;
         return `<td>${escapeMarkup(Object.hasOwn(source, col) ? source[col] : '—')}</td>`;
       }
+      if (inlineQ) return inlineQCell(i);
       return `<td><button type="button" class="answer-cell" data-cell-row="${i}" data-cell-col="${escapeMarkup(col)}"></button></td>`;
     }).join('');
     return `<tr><th scope="row">${i + 1}</th>${cells}</tr>`;
   }).join('');
-  container.innerHTML = `<p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 표 좌우 스크롤</p>
-    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table"><thead><tr><th scope="col">행</th>${head}</tr></thead>
-    <tbody>${rows}</tbody></table></div>
-    <div class="keypad" role="group" aria-label="셀 입력">${tokens.map(token =>
+  const controls = inlineQ ? '<p class="widget-instruction">각 행에서 0 또는 1을 고르세요. 숫자 키를 누르면 다음 행으로 이동합니다.</p>'
+    : `<div class="keypad" role="group" aria-label="셀 입력">${tokens.map(token =>
       `<button type="button" data-token="${escapeMarkup(token)}">${escapeMarkup(token)}</button>`).join('')}</div>
     <p class="widget-instruction">방향키로 칸을 옮길 수 있습니다.</p>`;
+  container.innerHTML = `<p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 표 좌우 스크롤</p>
+    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table${inlineQ ? ' trace-table-inline-q' : ''}"><thead><tr><th scope="col">행</th>${head}</tr></thead>
+    <tbody>${rows}</tbody></table></div>${controls}`;
+  if (inlineQ) return bindInlineQ(container, callbacks, answers);
   const cells = [...container.querySelectorAll('[data-cell-row]')];
   let active;
   function select(el) {

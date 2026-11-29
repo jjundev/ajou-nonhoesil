@@ -177,7 +177,7 @@
         ]
       },
       "phase1": {
-        "prompt": "공통 E와 저장부에서 0으로 활성화되는 Set 단자를 찾으세요.",
+        "prompt": "회로도에서 공통 E와 저장부의 S̅를 누른 뒤 오른쪽 퀴즈에서 두 출력이 어떻게 되는지 고르세요.",
         "required_cues": [
           "enable",
           "active-low"

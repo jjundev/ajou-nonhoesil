@@ -1,7 +1,7 @@
 {
   "topic_id": "t-74hc76",
-  "html_sha256": "7ba594d3891c6fe43b62d7adb04b3687427d28bafdf0a09b2a5fee7ce4921467",
-  "lesson_sha256": "f2a89cd5e0a1203de42915184cef153d4607e59b0f7e14651330d57595bab5bc",
+  "html_sha256": "478b5c806799fd97e83eacd179ff363e1b1553c6181811f9033b528d628accb0",
+  "lesson_sha256": "d9e0e5863988f3a1381b1eb93d57451d4cbd15a768709234f40f26927b46dac8",
   "sources": [
     {
       "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
@@ -55,53 +55,62 @@
       "bonus_in_each": [
         "trace-8step"
       ],
-      "topic_round_trips_in_each": [
-        "t-74hc76"
-      ],
-      "problem_anchors_visited_in_each": [
-        "q-74hc76",
-        "q-p-76-trace",
-        "q-qp-e06-tf-03",
-        "q-qp-e06-blank-03",
-        "q-qp-e06-short-02"
-      ],
-      "observed": "데스크톱 키보드와 모바일 탭·선택으로 단서, 반례, 정답 및 완료를 확인했다. 각 조합에서 외부 요청과 페이지 실행 오류는 0건이었다.",
+      "observed": "각 출발 토픽에서 실습을 열고 오른쪽 퀴즈의 오답을 수정한 뒤 손풀이로 이동했다. 모든 단계에서 첫 반례와 정답을 확인했다. 오른쪽 패널의 외부 이동 링크는 0개였다. 기본 및 재도전 상태표에서 행별 0·1 버튼을 눌러 답을 채웠다.",
       "measured_in_each_viewport_theme": {
         "completed_steps": 2,
         "solved_bonus": 1,
-        "topic_round_trips": 1,
-        "target_problem_visits": 5,
         "external_requests": 0,
         "page_errors": 0,
         "page_overflow": 0,
-        "undersized_checked_controls": 0
-      }
+        "undersized_checked_controls": 0,
+        "topic_entries": 1,
+        "outgoing_panel_links": 0
+      },
+      "topic_entries_in_each": [
+        "t-74hc76"
+      ]
     },
     "visual": {
       "status": "pass",
-      "observed": "실습 단계와 시작 답은 왼쪽, 회로와 풀이 도구는 중앙, 풀이 조건·첫 반례·문항 링크는 오른쪽에서 확인했다.",
-      "layout": "1280·1024·1023·375px의 밝은·어두운 테마에서 생명과학 원본과 상단 바 63px, 좌우 패널 및 중앙 영역의 경계와 패딩을 대조했다. 드래그·방향키 조절, 너비 복원, 좁은 화면의 단일 서랍과 닫기를 확인했다.",
+      "observed": "첫 안내 한 문장과 회로도는 중앙에, 단계 목록은 왼쪽에, 질문·선택지·손풀이 시작은 오른쪽에 표시된다.",
+      "layout": "1440×900 및 375×812에서 밝은·어두운 테마별로 퀴즈, 풀이, 반례 화면을 캡처하고 페이지 넘침과 주요 조작 대상 크기를 확인했다.",
       "capture_sha256": {
-        "1440-dark/74hc76-trace-async-edge-wave-counterexample.png": "f7ce0f1c31af6086c031c179d19d1e008e066496779de8d8fcf9fd94d9a56e39",
-        "1440-dark/74hc76-trace-async-edge-wave-work.png": "ce929c56693b5b916fdc9b288311c40c8819faa01a018aa16f2f05ca9cef0691",
-        "1440-dark/74hc76-trace-trace-8step-bonus.png": "cd238177f8865158eb9d62ddd89015de9d1cbd67c6352b6eda5cdb1d50d659e9",
-        "1440-dark/74hc76-trace-trace-8step-counterexample.png": "c1dd69962024b61dd24fc0cfc8f791c250c63b2e104705b6d23ef2868cc8af64",
-        "1440-dark/74hc76-trace-trace-8step-work.png": "b04d506eca9f0d49f57c43056cb602562b365e7862e7d5bf390c177a69d7bab7",
-        "1440-light/74hc76-trace-async-edge-wave-counterexample.png": "c47e0970f4eb115a800747fb3da5954cae4cd56bd24ee702fef435b166429c7c",
-        "1440-light/74hc76-trace-async-edge-wave-work.png": "de23e70c9040dcc5618f85b93c4977d6f69d69f8d55e4ee5f9de7bb56dd4eee7",
-        "1440-light/74hc76-trace-trace-8step-bonus.png": "ecd2f76980b4b54b8e37e2a7d671f92841f62d875de3e7a696774e3e3ab91a2d",
-        "1440-light/74hc76-trace-trace-8step-counterexample.png": "7e214f6d731ebd69e91e01ca90bb0bef38aedc4057cca06463fad21038ba1ab3",
-        "1440-light/74hc76-trace-trace-8step-work.png": "851436140a0218d611de78eaa807420d0e676dfa46d6c3b5750001dfde5f98ae",
-        "375-dark/74hc76-trace-async-edge-wave-counterexample.png": "5ef81b760ad289830eb6adaabcb2f39a9a4c6e0f82fe07c6aae7419cf039dcf1",
+        "1440-dark/74hc76-trace-async-edge-wave-counterexample.png": "1547450516d51744203f6e6197e28dbedec97030b1b76df1a0ecd3ab4d0c1294",
+        "1440-dark/74hc76-trace-async-edge-wave-quiz.png": "d7673eb52c120f2f59ee9731ccd00243dde928b4e31aa3449eb2fec7443eb80a",
+        "1440-dark/74hc76-trace-async-edge-wave-scan.png": "ba75f9ce34e769e10e4a52cf57f93e76a5a0e26980a1b6e300be14377aad4869",
+        "1440-dark/74hc76-trace-async-edge-wave-work.png": "c314eacc73316f9ad145c660c136d6b655a6bfdf4a1b441d8e2a1a8215719607",
+        "1440-dark/74hc76-trace-trace-8step-bonus.png": "0b6bdb1de24f485a9bd7d399d42d62459e752501ebb6c4968c3dfc73e9b9b41d",
+        "1440-dark/74hc76-trace-trace-8step-counterexample.png": "fa8e9170c6d83573e90eb204993c6ff01c61bf6a135caa29fbd0d3a04ca0804b",
+        "1440-dark/74hc76-trace-trace-8step-quiz.png": "4d76690e90de0370e946b37f22b1164473902a311112606297b28bb792c33eda",
+        "1440-dark/74hc76-trace-trace-8step-scan.png": "a061d598873446f5f7393dc9f6c1666105e3d46d2b06d5bc20d8176e5a3c0353",
+        "1440-dark/74hc76-trace-trace-8step-work.png": "20cc27cebe67f858a892dc14431942bbe5c6df194bf8d55b31aa31691936b877",
+        "1440-light/74hc76-trace-async-edge-wave-counterexample.png": "f9d1bb31e0c8ac33593011b8d021da16b74e8807ac7835e551e05eeb00cda4bb",
+        "1440-light/74hc76-trace-async-edge-wave-quiz.png": "497e7986a8e55fdfa68db6ec3930cff486a5b173aeb8adc58096de7ed64a9ca9",
+        "1440-light/74hc76-trace-async-edge-wave-scan.png": "448849ccae44b594b24692b55d28ee2dbdf9afae1ce8729b36c29874c62d4086",
+        "1440-light/74hc76-trace-async-edge-wave-work.png": "3669595c9b9edef0ccf929f268850d8bcc0b93d2db9c424c1d18b353f9af5d03",
+        "1440-light/74hc76-trace-trace-8step-bonus.png": "e7e36558f081b36142c3589f5e3e546e3d3bc326a44ef436695296519f6b23cd",
+        "1440-light/74hc76-trace-trace-8step-counterexample.png": "16b6492a45aa899a297db4460fca015a93e03cc7bcc0084e437c322fb04f102b",
+        "1440-light/74hc76-trace-trace-8step-quiz.png": "5830f86d76777adc1002722a112f8142fa292727079ca9d9b81fa51c4e8000fe",
+        "1440-light/74hc76-trace-trace-8step-scan.png": "9c6d0899667a7a47420a7c6b5a8b1c8177bb71071608a43db2a308f8ed6215ef",
+        "1440-light/74hc76-trace-trace-8step-work.png": "99b977134323abede20069159a8d3273a93c64e56c99263602d7f2f752a0a169",
+        "375-dark/74hc76-trace-async-edge-wave-counterexample.png": "5b6443e2147de15abc9bb923b50b7bef562f5c114522818ce3c92d2bf0b87948",
+        "375-dark/74hc76-trace-async-edge-wave-quiz.png": "d2244d1f973af4acb57b729f5e972a08b9b32ce3342039c0553d8e115f3b9659",
+        "375-dark/74hc76-trace-async-edge-wave-scan.png": "17f60271b64fe84129657027f50469db07c6971c8a6e64ba64740f33abf23f63",
         "375-dark/74hc76-trace-async-edge-wave-work.png": "8658348e240f68f2c752c38b0b1bca265515c1ba8de5eee20f56abecf5dea900",
-        "375-dark/74hc76-trace-trace-8step-bonus.png": "835f4b40eed9f27ed9d29f63ca8aa80322f2943d89201ddeabeb88e117c8e44c",
-        "375-dark/74hc76-trace-trace-8step-counterexample.png": "bd55fa96f9bb63775a2d800b6c6a6caec8c6ddac0d51ed1a0e5f5aed249d7adf",
-        "375-dark/74hc76-trace-trace-8step-work.png": "f268f9f563821603f6d9954a96f694c6b9322a03219a039e7a3aab4615c439e9",
-        "375-light/74hc76-trace-async-edge-wave-counterexample.png": "7173a58281702a920d4c350cab486cd85afcee0befbf90d95477b7b0155cfbcc",
+        "375-dark/74hc76-trace-trace-8step-bonus.png": "13d8dd2913b9468fe1e76cd81dec4c0c91c83756ff9f096f260d4b3c83a18e15",
+        "375-dark/74hc76-trace-trace-8step-counterexample.png": "b47f485ead826bafc485946bf4c4bd52bbc2ea97fe40af72f38669be0a9a179c",
+        "375-dark/74hc76-trace-trace-8step-quiz.png": "29cc5db74122b94d8e037d6f69e60c75d5876bc49489194e430cb4103446e003",
+        "375-dark/74hc76-trace-trace-8step-scan.png": "cb7d789fc85db6eb8b5dfa4854a22c727dbb8e504223116b37e56dc3be2a092a",
+        "375-dark/74hc76-trace-trace-8step-work.png": "1be53e3065259dd3a3bead900f7c690567a7898259531a39b139bfac867c4682",
+        "375-light/74hc76-trace-async-edge-wave-counterexample.png": "58dd9f990ebd24367bb9dc76aa0cdd157854e4d9b6c7e363f8cdc7c3296db3f9",
+        "375-light/74hc76-trace-async-edge-wave-quiz.png": "3072652a692f34e6c99786a58808df8f6ecb57820ce2158040a7752344332e4d",
+        "375-light/74hc76-trace-async-edge-wave-scan.png": "934fa8af2c20e7087df7e2797817b5eb45d90503127592b1908baf248708bc13",
         "375-light/74hc76-trace-async-edge-wave-work.png": "72c8b11eb211ef10236020f362a1f96457bf6687fe723f0cfabd22f821ad118a",
-        "375-light/74hc76-trace-trace-8step-bonus.png": "a8ec84a1e829b6b0d5e719a61939a2e7a2d6e92ff8bde858a58ed5e6d2b88c59",
-        "375-light/74hc76-trace-trace-8step-counterexample.png": "d8cf83db998112535cc306a52c89d8fa5c516e7df1227e22d2014580c668b3ac",
-        "375-light/74hc76-trace-trace-8step-work.png": "e64be0f29eaa9563ddcd9a0fded0b8c1ffa198d3b99e0e419e5824b5b04c8609"
+        "375-light/74hc76-trace-trace-8step-bonus.png": "19d5e42237f9f90c736b9943a6c104c18872c31e2f05b560f13309bc6dddc5bb",
+        "375-light/74hc76-trace-trace-8step-counterexample.png": "11be72b0b5264f26741b39dcaa1b76790992a689d18d5486d8412fb835236f5a",
+        "375-light/74hc76-trace-trace-8step-quiz.png": "38a0ccf9bd0db5f91c6b659075522b6933e4c8412cafd216d4bdb3dac22eac1c",
+        "375-light/74hc76-trace-trace-8step-scan.png": "798b816d7b98e901108c7974c048b0d4d802accb97eb88330acb88af53f891d8",
+        "375-light/74hc76-trace-trace-8step-work.png": "2da0d94648d0405a3645a4039857e1f3cc138017397ab6cb36ec5250b52874f3"
       }
     }
   }

@@ -7,21 +7,11 @@ const lesson = JSON.parse(document.getElementById('lesson-data').textContent);
 const byId = id => document.getElementById(id);
 const panels = setupPanels();
 const states = lesson.steps.map(() => ({
-  phase: 1, cues: new Set(), strategy: null, complete: false, bonusComplete: false,
-  submission: null, feedback: null, cueMessage: '', strategyMessage: '',
+  phase: 1, cues: new Set(), quizAnswer: null, complete: false, bonusComplete: false,
+  submission: null, feedback: null, cueMessage: '', quizMessage: '',
 }));
 let current = 0, widget = null;
 const templates = {'table-trace': '상태표 작성', 'wave-draw': '파형 작도', 'block-patch': '회로 결선', 'twin-diff': '두 회로의 출력 비교'};
-
-function updateReturnLink() {
-  const link = byId('note-link');
-  let topic = lesson.topic_id;
-  try {
-    const origin = decodeURIComponent(location.hash.slice(1));
-    if (lesson.extra_topic_ids?.includes(origin)) topic = origin;
-  } catch (_) { /* An invalid URL fragment opens the primary topic. */ }
-  link.setAttribute('href', link.getAttribute('href').split('#')[0] + '#' + topic);
-}
 
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(theme) {
@@ -44,12 +34,9 @@ byId('theme-toggle').addEventListener('click', () => {
 systemTheme.addEventListener('change', event => {
   if (followsSystem) applyTheme(event.matches ? 'dark' : 'light');
 });
-byId('strategy-open').addEventListener('click', () => {
-  const options = byId('options');
-  panels.open('left', options.querySelector('input:checked') ?? options.querySelector('input'));
+byId('quiz-open').addEventListener('click', () => {
+  panels.open('right', byId('options').querySelector('input'));
 });
-window.addEventListener('hashchange', updateReturnLink);
-updateReturnLink();
 
 function changeStep(index) {
   panels.close();
@@ -73,18 +60,28 @@ const tabs = lesson.steps.map((step, index) => {
 function renderScan(step, state) {
   const phase = step.phase1;
   byId('scan-heading').textContent = phase.prompt;
-  byId('strategy').querySelector('legend').textContent = phase.start_prompt;
+  byId('quiz-section').querySelector('legend').textContent = phase.start_prompt;
   byId('options').innerHTML = phase.start_options.map((option, i) =>
-    `<label><input type="radio" name="start" value="${i}" ${state.strategy === i ? 'checked' : ''}>
+    `<label><input type="radio" name="start" value="${i}" ${state.quizAnswer === i ? 'checked' : ''}>
     <span>${escapeMarkup(option)}</span></label>`).join('');
+  updateCueFeedback(phase, state);
+  byId('phase1-feedback').textContent = state.quizMessage;
+}
+
+function updateCueFeedback(phase, state) {
   byId('cue-count').textContent = `${state.cues.size} / ${phase.required_cues.length}`;
-  byId('strategy-open').textContent = state.strategy === null ? '시작 답 고르기' : '선택 바꾸기';
   for (const el of byId('diagram-tray').querySelectorAll('[data-cue-id]')) {
     el.setAttribute('aria-pressed', String(state.cues.has(el.dataset.cueId)));
   }
   byId('cue-feedback').textContent = state.cueMessage;
-  byId('phase1-feedback').textContent = state.strategyMessage;
-  byId('phase1-submit').disabled = state.cues.size !== phase.required_cues.length || state.strategy === null;
+  updateQuizGate(phase, state);
+}
+
+function updateQuizGate(phase, state) {
+  const cuesComplete = state.cues.size === phase.required_cues.length;
+  byId('quiz-cue-gate').textContent = !cuesComplete && state.quizAnswer !== null
+    ? '회로 단서를 먼저 선택하세요.' : '';
+  byId('phase1-submit').disabled = !cuesComplete || state.quizAnswer === null;
 }
 
 function pickPart(part) {
@@ -97,7 +94,7 @@ function pickPart(part) {
   } else {
     state.cueMessage = cue?.hint ?? `${cue?.label ?? part.dataset.part}의 값만으로는 첫 동작을 결정할 수 없습니다. 입력 조건을 다시 살펴보세요.`;
   }
-  renderScan(step, state);
+  updateCueFeedback(step.phase1, state);
 }
 const tray = byId('diagram-tray');
 tray.addEventListener('click', event => pickPart(event.target.closest('[data-part]')));
@@ -108,23 +105,25 @@ tray.addEventListener('keydown', event => {
 });
 byId('options').addEventListener('change', event => {
   const state = states[current];
-  state.strategy = Number(event.target.value);
-  state.strategyMessage = '';
-  byId('strategy-open').textContent = '선택 바꾸기';
+  state.quizAnswer = Number(event.target.value);
+  state.quizMessage = '';
   byId('phase1-feedback').textContent = '';
-  byId('phase1-submit').disabled = state.cues.size !== lesson.steps[current].phase1.required_cues.length;
+  updateQuizGate(lesson.steps[current].phase1, state);
 });
 byId('phase1-submit').addEventListener('click', () => {
   const state = states[current], step = lesson.steps[current];
-  if (state.strategy !== step.phase1.start_answer) {
+  if (state.quizAnswer !== step.phase1.start_answer) {
     const labels = step.diagram.cues.filter(c => state.cues.has(c.id)).map(c => c.label);
-    state.strategyMessage = `${labels.join(' · ')} 조건을 첫 입력에 적용해 다시 골라 보세요.`;
-    byId('phase1-feedback').textContent = state.strategyMessage;
+    state.quizMessage = labels.length
+      ? `${labels.join(' · ')} 조건을 첫 입력에 적용해 다시 골라 보세요.`
+      : '첫 입력에서 회로가 어떻게 동작하는지 다시 살펴보세요.';
+    byId('phase1-feedback').textContent = state.quizMessage;
+    byId('phase1-feedback').scrollIntoView({block: 'nearest'});
     return;
   }
   state.phase = 2;
   renderWorkbench();
-  byId('work-heading').focus();
+  panels.close(byId('work-heading'));
 });
 
 function showCounterexample(result) {
@@ -207,7 +206,7 @@ function renderWorkbench() {
   const phase = phaseForStep(step, bonus);
   byId('wb-root').dataset.phase = state.phase;
   byId('wb-root').dataset.template = step.template;
-  byId('strategy').hidden = !scan;
+  byId('quiz-section').hidden = !scan;
   const detail = scan ? step.phase1.detail : phase.detail;
   byId('phase-detail').textContent = detail ?? '';
   byId('phase-detail').hidden = !detail;

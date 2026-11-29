@@ -706,8 +706,7 @@ def load_lesson_v2(lesson: dict, manifest: dict) -> dict:
     return lesson
 
 
-def render_v2(lesson: dict, assets_root: Path, note_name: str, explanation_name: str,
-              vendor: Path, embedded_fonts_fn) -> str:
+def render_v2(lesson: dict, assets_root: Path, vendor: Path, embedded_fonts_fn) -> str:
     """Inline the workbench and its local ES module dependencies for file:// use."""
     assets = assets_root / "v2"
     modules = ["engine.mjs", "diagram.mjs", "widgets.mjs", "panels.mjs", "workbench.mjs"]
@@ -717,17 +716,10 @@ def render_v2(lesson: dict, assets_root: Path, note_name: str, explanation_name:
         # These source modules use top-level named imports without aliasing.
         source = re.sub(r"^import\s*\{[\w,\s]*\}\s*from\s*['\"]\./[\w.-]+['\"];?[ \t]*$", "", source, flags=re.M)
         bundle.append(re.sub(r"^export (?=(?:function|const|let|class)\s)", "", source, flags=re.M))
-    links = [
-        f'<a href="{html.escape(explanation_name + "#" + item["id"])}">{html.escape(item["label"])}</a>'
-        for item in lesson["target_problems"]
-    ]
     values = {
         "TITLE": html.escape(lesson["title"]),
-        "EXPERIMENT": f'{lesson["experiment"]:02d}',
-        "NOTE": html.escape(note_name + "#" + lesson["topic_id"]),
         "ORIGINS": "\n".join(f'<span id="{html.escape(origin)}" hidden></span>'
                              for origin in lesson.get("extra_topic_ids", [])),
-        "LINKS": "\n".join(links),
         "FONTS": embedded_fonts_fn(vendor),
         "CSS": (assets / "workbench.css").read_text(encoding="utf-8-sig"),
         "LESSON": json.dumps(lesson, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c"),

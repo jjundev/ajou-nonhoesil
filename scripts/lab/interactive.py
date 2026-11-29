@@ -249,9 +249,7 @@ def build_attachment(root, skill, note_name, author, attachment, *, reviewed_onl
         sources.append({**source, 'sha256': digest(candidate)})
 
     if lesson.get('schema_version') == 2:
-        names = output_names(lesson['experiment'], problem_explanation_version=2)
-        document = render_v2(lesson, skill / 'assets', note_name, names['explanation_html'],
-                             root / FONT_VENDOR, embedded_fonts)
+        document = render_v2(lesson, skill / 'assets', root / FONT_VENDOR, embedded_fonts)
     else:
         document = render(lesson, skill / 'assets', note_name, root / FONT_VENDOR)
     evidence = {

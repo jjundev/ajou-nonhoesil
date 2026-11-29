@@ -171,6 +171,7 @@ body{margin:0}
 @supports (scrollbar-color:auto){.panel-inner{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}}
 .panel-head{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s2)}
 .panel-head h2{flex:1 1 0;min-width:0;margin:0;font-size:22px;line-height:1.4}
+.panel-head button{margin-inline-start:auto}
 .stage{grid-column:2;position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
 .scrim{display:none}
 .panel-resize{display:none}
@@ -235,8 +236,10 @@ body{margin:0}
 #step-tabs button[data-complete]::before {content:"✓";background:var(--btn-bg);color:var(--on-btn);border-color:var(--btn-bg)}
 #options label {font-size:14px}
 #options input {flex:none;margin:0;width:16px;height:16px;accent-color:var(--accent)}
-#wb-root:not([data-phase="1"]) .strategy-section {display:none}
-.apply-strategy {display:none}
+#options label:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:2px}
+#quiz-cue-gate:empty {margin:0}
+#phase1-submit {width:100%;margin-top:var(--s3)}
+#quiz-section:not([hidden]) + .detail {margin-top:var(--s4)}
 .detail,#net-readings,#counterexample-banner {
   padding:var(--s4);border-radius:var(--radius);background:var(--surface);font-size:15px;line-height:1.7;
 }
@@ -246,12 +249,6 @@ body{margin:0}
 #counterexample-banner {background:var(--error-bg);border-inline-start:3px solid var(--warn)}
 #counterexample-banner strong {color:var(--warn)}
 #counterexample-banner p {margin-top:var(--s1)}
-.panel-head ~ [hidden] + .lesson-links:first-of-type {margin:0;padding:0;border:0}
-.panel-inner:has(#phase-detail:not([hidden]),#counterexample-banner:not([hidden]),#net-readings:not([hidden])) .lesson-links {
-  margin-top:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line);
-}
-.lesson-links nav {display:flex;flex-wrap:wrap;gap:0 var(--s3)}
-.lesson-links a,#note-link {display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
 .stage {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
 #phase1-pane,#phase2-pane {
   width:100%;max-width:1100px;min-width:0;margin-inline:auto;padding:var(--s3);display:flex;flex-direction:column;gap:var(--s4);
@@ -271,11 +268,10 @@ body{margin:0}
   background:var(--bg);font-size:14px;
 }
 .action-row {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--s2)}
-.action-row button,#check-answer,.apply-strategy,[data-bonus-trigger] {min-height:44px;font-size:14px;font-weight:700}
+.action-row button,#check-answer,#phase1-submit,[data-bonus-trigger] {min-height:44px;font-size:14px;font-weight:700}
 .app .primary {background:var(--btn-bg);color:var(--on-btn);border-color:transparent}
-#phase1-feedback:not(:empty),#cue-feedback:not(:empty) {margin:var(--s1) 0 var(--s2)}
-#phase1-feedback:not(:empty) {color:var(--warn)}
-.layout:has(.panel-left.is-open) #strategy-open {display:none}
+#cue-feedback:not(:empty) {margin:var(--s1) 0 var(--s2)}
+#phase1-feedback:not(:empty) {margin-top:var(--s2);color:var(--warn);font-size:14px}
 #phase2-pane {padding:var(--s4);gap:var(--s3)}
 #phase2-pane #widget {min-width:0;width:100%}
 #phase2-pane .diagram-pane {padding-block:var(--s2)}
@@ -307,6 +303,14 @@ thead th,tbody th {color:var(--muted);font-size:.85rem}
 thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
 .trace-table th,.trace-table td {white-space:nowrap}
 .trace-table tbody th {width:45px}
+.trace-table-inline-q tbody th {width:auto}
+.trace-table-inline-q th,.trace-table-inline-q td {padding-inline:3px}
+.q-choices {display:inline-flex;gap:4px}
+.q-choices button {padding:0;font-weight:600}
+.app .trace-table-inline-q .q-choices button[aria-pressed=true] {
+  border-color:var(--btn-bg);background:var(--btn-bg);color:var(--on-btn)
+}
+.q-choices[data-mismatch] {border-radius:var(--radius)}
 .scroll-hint {margin:6px 0;color:var(--muted);font-size:.83rem}
 .diagram-pane .scroll-hint {padding-inline:16px}
 .answer-cell {min-width:52px;background:var(--inset);font-weight:600}
@@ -359,9 +363,6 @@ thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
   .text-btn:hover,button:not(:disabled):not(.primary):hover,#options label:hover {background:var(--surface)}
   button.primary:not(:disabled):hover {filter:brightness(.94)}
 }
-@media (max-width:1023.98px) {
-  .apply-strategy {display:block;width:100%;margin-top:var(--s3)}
-}
 @media (max-width:640px) {
   .brand {display:none}
   .topbar {justify-content:space-between}
@@ -382,9 +383,9 @@ thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
 <span id="t-jk-latch" hidden></span>
 <main class="app" id="wb-root" data-phase="1">
   <header class="topbar">
-    <button class="text-btn panel-toggle" type="button" id="toggle-left" aria-label="조작 패널" aria-controls="panel-left" aria-expanded="false">
+    <button class="text-btn panel-toggle" type="button" id="toggle-left" aria-label="실습 단계 패널" aria-controls="panel-left" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
-      <span>조작</span>
+      <span>실습 단계</span>
     </button>
     <h1 class="page-title" aria-label="SR에서 D·JK·T 회로 만들기"><span class="brand">SR에서 D·JK·T 회로 만들기</span></h1>
     <button class="text-btn theme-toggle" type="button" id="theme-toggle" aria-label="테마 전환">
@@ -397,17 +398,13 @@ thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
     </button>
   </header>
   <div class="layout">
-    <aside class="panel panel-left" id="panel-left" aria-label="조작">
+    <aside class="panel panel-left" id="panel-left" aria-label="실습 단계">
       <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="220" aria-valuemax="480" aria-valuenow="260" tabindex="0"></div>
       <div class="panel-inner">
-        <div class="panel-head"><h2>조작</h2><button class="text-btn" type="button" data-close-panel>닫기</button></div>
+        <div class="panel-head"><button class="text-btn" type="button" data-close-panel>닫기</button></div>
         <section class="sec">
           <div class="sec-heading"><h2 class="sec-title">실습 단계</h2><span id="step-progress"></span></div>
           <nav class="steps" id="step-tabs" aria-label="실습 단계"></nav>
-        </section>
-        <section class="sec strategy-section">
-          <fieldset id="strategy"><legend class="sec-title"></legend><div id="options"></div></fieldset>
-          <button class="apply-strategy" type="button" data-close-panel>적용</button>
         </section>
       </div>
     </aside>
@@ -423,10 +420,8 @@ thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
         </div>
         <div class="scan-actions">
           <p id="cue-feedback" role="status" class="inline-feedback"></p>
-          <p id="phase1-feedback" role="status" class="inline-feedback"></p>
           <div class="action-row">
-            <button type="button" id="strategy-open" aria-controls="panel-left">풀이 전략 선택</button>
-            <button id="phase1-submit" type="button" class="primary">손풀이 시작 <span aria-hidden="true">→</span></button>
+            <button type="button" id="quiz-open" class="primary" aria-controls="panel-right" aria-expanded="false">퀴즈 풀기</button>
           </div>
         </div>
       </section>
@@ -444,27 +439,21 @@ thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
       <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="280" aria-valuemax="720" aria-valuenow="320" tabindex="0"></div>
       <div class="panel-inner">
         <div class="panel-head"><h2>설명</h2><button class="text-btn" type="button" data-close-panel>닫기</button></div>
+        <section class="sec" id="quiz-section">
+          <fieldset id="strategy"><legend class="sec-title"></legend><div id="options"></div></fieldset>
+          <p id="quiz-cue-gate" class="sub" role="status"></p>
+          <button id="phase1-submit" type="button" class="primary">손풀이 시작 <span aria-hidden="true">→</span></button>
+          <p id="phase1-feedback" role="status" class="inline-feedback"></p>
+        </section>
         <p id="phase-detail" class="detail" hidden></p>
         <div id="counterexample-banner" role="status" hidden></div>
         <p id="net-readings" hidden></p>
-        <section class="sec lesson-links">
-          <h2 class="sec-title">관련 기출</h2>
-          <nav aria-label="관련 기출"><a href="실험06_문제설명.html#q-sr-nand-00">NAND SR의 00</a>
-<a href="실험06_문제설명.html#q-rs-latch">Enable SR 표</a>
-<a href="실험06_문제설명.html#q-dff-table">D 래치 표</a>
-<a href="실험06_문제설명.html#q-dff-design">D 래치 설계</a>
-<a href="실험06_문제설명.html#q-rs-quiz">SR을 JK로</a>
-<a href="실험06_문제설명.html#q-jkff-short">JK 래치 표</a>
-<a href="실험06_문제설명.html#q-jkff-design">JK 래치 설계</a>
-<a href="실험06_문제설명.html#q-tff">T FF 결선</a></nav>
-        </section>
-        <div class="sec"><a id="note-link" href="실험06_실험설명.html#t-sr-enable">← 실험설명으로</a></div>
       </div>
     </aside>
     <div class="scrim" data-close-panel aria-hidden="true"></div>
   </div>
 </main>
-<script id="lesson-data" type="application/json">{"schema_version":2,"experiment":6,"title":"SR에서 D·JK·T 회로 만들기","link_label":"SR·D·JK·T 결선 연습 열기","topic_id":"t-sr-enable","extra_topic_ids":["t-sr-basic","t-d-latch","t-jk-latch"],"target_problems":[{"id":"q-sr-nand-00","label":"NAND SR의 00"},{"id":"q-rs-latch","label":"Enable SR 표"},{"id":"q-dff-table","label":"D 래치 표"},{"id":"q-dff-design","label":"D 래치 설계"},{"id":"q-rs-quiz","label":"SR을 JK로"},{"id":"q-jkff-short","label":"JK 래치 표"},{"id":"q-jkff-design","label":"JK 래치 설계"},{"id":"q-tff","label":"T FF 결선"}],"sources":[{"path":"강의노트/실험6. Latch & Flip-Flop.pdf","section":"7쪽 실험 1과 8쪽 실험 2-1의 회로·표, 10쪽 실험 3-1의 3입력 NAND와 교차 되먹임, 11쪽 실험 3-2의 하강 엣지"},{"path":"보고서/실험06/체크리스트/명세.md","section":"E6.P1/T1, E6.P2-1/T2, E6.P3-2/T3 및 금지 입력 설명"},{"path":"docs/learning-pack-source/실험06/problems.py","section":"basic_step, sr_step, jk_step, jk_pulse, hc76의 검산"},{"path":"docs/learning-pack-source/실험06/explanations.py","section":"q-sr-nand-00, q-rs-latch, q-dff-table, q-dff-design, q-rs-quiz, q-jkff-short, q-jkff-design, q-tff의 회로와 검산"}],"steps":[{"id":"sr-forbidden","title":"금지 입력에서 두 출력 읽기","template":"table-trace","diagram":{"nodes":[{"id":"front","label":"NAND 앞단","x":70,"y":75,"width":136,"height":150,"ports":[{"id":"S","side":"left"},{"id":"E","side":"left"},{"id":"R","side":"left"},{"id":"Sn","side":"right","label":"S̅","net":"S̅"},{"id":"Rn","side":"right","label":"R̅","net":"R̅"}]},{"id":"store","label":"교차 NAND","x":307,"y":75,"width":136,"height":150,"ports":[{"id":"Sin","side":"left","label":"S̅","net":"S̅","active_low":true},{"id":"Rin","side":"left","label":"R̅","net":"R̅","active_low":true},{"id":"Q","side":"right"},{"id":"Qbar","side":"right","label":"Q′","net":"Q′"}]}],"wires":[{"id":"wire-Sn-Sin","net":"S̅","points":["Sn","Sin"]},{"id":"wire-Rn-Rin","net":"R̅","points":["Rn","Rin"]}],"cues":[{"id":"enable","target":"E","label":"공통 E","hint":"E=0이면 S·R 값에 관계없이 앞단 두 NAND의 출력은 1입니다."},{"id":"active-low","target":"Sin","label":"저장부 S̅","hint":"저장부는 S̅=0일 때 Set, R̅=0일 때 Reset이 활성화됩니다."},{"id":"data","target":"S","label":"바깥 S","hint":"S는 앞단 NAND의 입력입니다. 저장부의 극성은 앞단 출력을 보세요."}]},"phase1":{"prompt":"공통 E와 저장부에서 0으로 활성화되는 Set 단자를 찾으세요.","required_cues":["enable","active-low"],"start_prompt":"Set 직후 Q=1, Q′=0입니다. 첫 행에서 E=0이면?","start_options":["바깥 S=R=0으로 가정한다.","안쪽 S̅=R̅=1이므로 두 출력을 유지한다.","바깥의 X 두 개를 금지 입력으로 읽는다."],"start_answer":1},"phase2":{"prompt":"행마다 앞단의 S̅·R̅을 구한 뒤 저장부의 Q·Q′를 채우세요.","detail":"초기 Q=1, Q′=0입니다. 마지막 행은 금지 입력이 걸려 있는 동안의 출력입니다.","evaluator":{"kind":"rule-table","rules":[{"id":"closed","when":{"E":0},"outputs":{"S̅":1,"R̅":1,"Q":"hold","Q′":"hold"},"reason":"E=0이면 앞단 두 NAND가 1을 내므로 저장부가 직전 상태를 유지합니다."},{"id":"hold","when":{"S":0,"R":0},"outputs":{"S̅":1,"R̅":1,"Q":"hold","Q′":"hold"},"reason":"E=1에서 바깥 S=R=0이면 안쪽 두 입력은 모두 1입니다."},{"id":"reset","when":{"S":0,"R":1},"outputs":{"S̅":1,"R̅":0,"Q":0,"Q′":1},"reason":"R̅만 0이므로 Q′가 1로 강제되고 Q는 0이 됩니다."},{"id":"set","when":{"S":1,"R":0},"outputs":{"S̅":0,"R̅":1,"Q":1,"Q′":0},"reason":"S̅만 0이므로 Q가 1로 강제되고 Q′는 0이 됩니다."},{"id":"forbidden","when":{"S":1,"R":1},"outputs":{"S̅":0,"R̅":0,"Q":1,"Q′":1},"reason":"바깥 E=S=R=1은 안쪽 S̅=R̅=0을 만듭니다. 두 NAND가 모두 1을 내어 보수 관계가 깨집니다."}]},"initial_state":{"Q":1,"Q′":0},"columns":["E","S","R","S̅","R̅","Q","Q′"],"editable_cols":["S̅","R̅","Q","Q′"],"allowed_tokens":["0","1"],"rows":[{"inputs":{"E":0,"S":1,"R":1},"expected":{"S̅":1,"R̅":1,"Q":1,"Q′":0},"display":{"S":"X","R":"X"}},{"inputs":{"E":1,"S":0,"R":0},"expected":{"S̅":1,"R̅":1,"Q":1,"Q′":0}},{"inputs":{"E":1,"S":0,"R":1},"expected":{"S̅":1,"R̅":0,"Q":0,"Q′":1}},{"inputs":{"E":1,"S":1,"R":0},"expected":{"S̅":0,"R̅":1,"Q":1,"Q′":0}},{"inputs":{"E":1,"S":1,"R":1},"expected":{"S̅":0,"R̅":0,"Q":1,"Q′":1}}]}},{"id":"d-latch-synth","title":"D 하나로 Set과 Reset 만들기","template":"block-patch","diagram":{"nodes":[{"id":"data","label":"데이터","x":70,"y":55,"width":112,"ports":[{"id":"D","side":"right"}]},{"id":"inv","label":"인버터","x":70,"y":215,"width":112,"ports":[{"id":"invD","side":"left","label":"D","net":"D"},{"id":"Dbar","side":"right","label":"D′"}],"kind":"NOT"},{"id":"sr","label":"Enable SR","x":318,"y":90,"width":136,"height":150,"ports":[{"id":"S","side":"left"},{"id":"E","side":"left"},{"id":"R","side":"left"},{"id":"Q","side":"right"},{"id":"Qbar","side":"right","label":"Q′"}]}],"wires":[{"id":"wire-D-invD","net":"D","points":["D",[265,96],[265,162],[23,162],[23,256],"invD"]}],"cues":[{"id":"invert","target":"Dbar","label":"인버터 출력","hint":"D=0이면 인버터 출력은 1입니다."},{"id":"reset","target":"R","label":"SR의 R 입력","hint":"E=1에서 R만 1이면 Q=0입니다."},{"id":"hold","target":"E","label":"Enable","hint":"E는 래치를 엽니다. R에 넣을 값은 인버터 출력을 살펴보세요."}]},"phase1":{"prompt":"인버터 출력과 SR의 Reset 단자를 찾으세요.","required_cues":["invert","reset"],"start_prompt":"E=1, D=0에서 Q를 0으로 만드는 S·R은?","start_options":["S=1, R=0","S=0, R=0","S=0, R=1"],"start_answer":2},"phase2":{"prompt":"D와 인버터 출력을 S·R에 연결하세요.","detail":"E=1이면 Q가 D를 따르고, E=0이면 직전 Q를 유지해야 합니다.","candidate_ports":{"sources":["D","Dbar"],"targets":["S","R"]},"net":{"inputs":["D","E"],"gates":[{"id":"inverter","kind":"NOT","in":["D"],"out":"Dbar"},{"id":"set","kind":"NAND","in":["S","E"],"out":"Sn"},{"id":"reset","kind":"NAND","in":["R","E"],"out":"Rn"},{"id":"q","kind":"NAND","in":["Sn","Qbar"],"out":"Q"},{"id":"qb","kind":"NAND","in":["Rn","Q"],"out":"Qbar"}],"complement_pairs":[["Q","Qbar"]]},"expected_wires":[["D","S"],["Dbar","R"]],"testbench":[{"inputs":{"E":1,"D":1},"prev":{"Sn":1,"Rn":1,"Q":0,"Qbar":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"E=1이면 Q가 D를 따라야 합니다. D=1일 때 S와 R 중 어느 쪽이 1인지 확인하세요."},{"inputs":{"E":1,"D":0},"prev":{"Sn":1,"Rn":1,"Q":1,"Qbar":0},"expected":{"Q":0,"Qbar":1},"fail_hint":"E=1, D=0이면 S=0, R=1로 Reset해야 합니다. 인버터 출력이 R에 연결됐는지 확인하세요."},{"inputs":{"E":0,"D":1},"prev":{"Sn":1,"Rn":1,"Q":0,"Qbar":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"E=0에서 두 NAND의 출력은 1이고 직전 Q가 남아야 합니다."},{"inputs":{"E":0,"D":0},"prev":{"Sn":1,"Rn":1,"Q":1,"Qbar":0},"expected":{"Q":1,"Qbar":0},"fail_hint":"E=0에서 두 NAND의 출력은 1이고 직전 Q가 남아야 합니다."}]}},{"id":"jk-feedback-patch","title":"JK의 두 되먹임 잇기","template":"block-patch","diagram":{"nodes":[{"id":"old","label":"직전 상태","x":148,"y":48,"width":200,"height":72,"ports":[{"id":"Qold","side":"bottom","label":"직전 Q"},{"id":"Qpold","side":"bottom","label":"직전 Q′"}]},{"id":"j-gate","label":"J쪽 NAND","x":65,"y":232,"width":125,"height":98,"ports":[{"id":"J","side":"left"},{"id":"JE","side":"right","label":"E","net":"E","active_low":false},{"id":"J_FB","side":"top","label":"되먹임 J"},{"id":"Sn","side":"bottom","label":"S̅","active_low":true}],"kind":"NAND"},{"id":"k-gate","label":"K쪽 NAND","x":305,"y":232,"width":125,"height":98,"ports":[{"id":"K_FB","side":"top","label":"되먹임 K"},{"id":"KE","side":"left","label":"E","net":"E"},{"id":"K","side":"right","active_low":false},{"id":"Rn","side":"bottom","label":"R̅","active_low":true}],"kind":"NAND"},{"id":"latch","label":"교차 NAND 쌍","x":149,"y":450,"width":200,"height":74,"ports":[{"id":"set_in","side":"top","label":"S̅","net":"Sn","active_low":true},{"id":"reset_in","side":"top","label":"R̅","net":"Rn","active_low":true},{"id":"Q","side":"bottom","label":"다음 Q"},{"id":"Qbar","side":"bottom","label":"다음 Q′"}]}],"wires":[{"id":"wire-JE-KE","net":"E","points":["JE","KE"]},{"id":"wire-Sn-set_in","net":"Sn","points":["Sn",[127.5,390],[199,390],"set_in"]},{"id":"wire-Rn-reset_in","net":"Rn","points":["Rn",[367.5,390],[299,390],"reset_in"]}],"cues":[{"id":"last","target":"old","label":"직전 Q와 Q′","hint":"한 번의 전이 동안 직전 Q·Q′를 고정합니다."},{"id":"jfeedback","target":"J_FB","label":"J쪽 세 번째 입력","hint":"J는 Set 입력입니다. 직전 Q=0이면 J쪽 NAND가 열려야 합니다."},{"id":"live","target":"Q","label":"다음 Q","hint":"다음 Q를 바로 되먹이면 E=J=K=1에서 반복 반전할 수 있습니다."}]},"phase1":{"prompt":"직전 상태 블록과 J쪽 되먹임 입력을 찾으세요.","required_cues":["last","jfeedback"],"start_prompt":"E=J=K=1, 직전 Q=0입니다. Q를 한 번 반전시키려면?","start_options":["J쪽만 열어 Set","K쪽만 열어 Reset","양쪽을 열어 Set과 Reset"],"start_answer":0},"phase2":{"prompt":"직전 Q·Q′를 J쪽과 K쪽 NAND에 한 선씩 연결하세요.","detail":"짧은 E 펄스 동안 직전 상태를 고정해 한 번만 갱신합니다. 새 출력을 바로 되먹이고 E=J=K=1을 유지하면 반복 반전할 수 있습니다.","candidate_ports":{"sources":["Qold","Qpold","Q","Qbar"],"targets":["J_FB","K_FB"]},"net":{"inputs":["J","K","E","sample","sample_p"],"gates":[{"id":"q-old","kind":"BUF","in":["sample"],"out":"Qold"},{"id":"qb-old","kind":"BUF","in":["sample_p"],"out":"Qpold"},{"id":"j","kind":"NAND","in":["J","E","J_FB"],"out":"Sn"},{"id":"k","kind":"NAND","in":["K","E","K_FB"],"out":"Rn"},{"id":"q","kind":"NAND","in":["Sn","Qbar"],"out":"Q"},{"id":"qb","kind":"NAND","in":["Rn","Q"],"out":"Qbar"}],"complement_pairs":[["Q","Qbar"]]},"expected_wires":[["Qpold","J_FB"],["Qold","K_FB"]],"testbench":[{"inputs":{"J":1,"K":1,"E":1,"sample":0,"sample_p":1},"prev":{"Q":0,"Qbar":1,"Sn":1,"Rn":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"직전 Q=0, E=1, JK=11에서 한 번 갱신한 Q는 1입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":1,"K":1,"E":1,"sample":1,"sample_p":0},"prev":{"Q":1,"Qbar":0,"Sn":1,"Rn":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"직전 Q=1, E=1, JK=11에서 한 번 갱신한 Q는 0입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":0,"K":0,"E":1,"sample":1,"sample_p":0},"prev":{"Q":1,"Qbar":0,"Sn":1,"Rn":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"직전 Q=1, E=1, JK=00에서 한 번 갱신한 Q는 1입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":0,"K":1,"E":1,"sample":1,"sample_p":0},"prev":{"Q":1,"Qbar":0,"Sn":1,"Rn":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"직전 Q=1, E=1, JK=01에서 한 번 갱신한 Q는 0입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":1,"K":0,"E":1,"sample":0,"sample_p":1},"prev":{"Q":0,"Qbar":1,"Sn":1,"Rn":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"직전 Q=0, E=1, JK=10에서 한 번 갱신한 Q는 1입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":1,"K":1,"E":0,"sample":0,"sample_p":1},"prev":{"Q":0,"Qbar":1,"Sn":1,"Rn":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"직전 Q=0, E=0, JK=11에서 한 번 갱신한 Q는 0입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."}]}},{"id":"t-from-jk-patch","title":"74HC76을 T 플립플롭으로","template":"block-patch","diagram":{"nodes":[{"id":"driver","label":"입력","x":50,"y":116,"width":104,"height":135,"ports":[{"id":"T","side":"right"},{"id":"one","side":"right","label":"상수 1"}]},{"id":"ff","label":"74HC76","x":288,"y":115,"width":175,"height":156,"ports":[{"id":"J","side":"left"},{"id":"CLK","side":"left","edge":"falling"},{"id":"K","side":"left"},{"id":"Q","side":"right"},{"id":"Qbar","side":"right","label":"Q′","active_low":true},{"id":"PR","side":"top","active_low":true},{"id":"CLR","side":"top","active_low":true}]}],"wires":[],"cues":[{"id":"clock","target":"CLK","label":"버블이 붙은 CLK 삼각형","hint":"버블과 삼각형은 하강 엣지(CLK↓)를 뜻합니다."},{"id":"drive","target":"T","label":"공통 입력 T","hint":"T=0은 유지, T=1은 반전입니다."},{"id":"pr","target":"PR","label":"비동기 Preset","hint":"PR=0, CLR=1이면 클록과 관계없이 Q=1입니다."}]},"phase1":{"prompt":"유효 엣지를 표시한 CLK와 유지·반전을 정하는 입력을 찾으세요.","required_cues":["clock","drive"],"start_prompt":"PR=CLR=1일 때 T=0은 유지, T=1은 반전입니다. 해당하는 JK 두 행은?","start_options":["01과 10","00과 11","00과 10"],"start_answer":1},"phase2":{"prompt":"T를 J와 K에 각각 연결하세요.","detail":"PR=CLR=1이면 CLK↓에서만 갱신합니다. PR만 0이면 즉시 Set, CLR만 0이면 즉시 Reset입니다.","candidate_ports":{"sources":["T","one"],"targets":["J","K"]},"net":{"inputs":["T","one","CLKold","CLK","Qold","PR","CLR"],"gates":[{"id":"clock-low","kind":"NOT","in":["CLK"],"out":"clkLow"},{"id":"fall","kind":"AND","in":["CLKold","clkLow"],"out":"fall"},{"id":"qb","kind":"NOT","in":["Qold"],"out":"oldBar"},{"id":"set","kind":"AND","in":["fall","J","oldBar"],"out":"set"},{"id":"keep","kind":"NAND","in":["fall","K"],"out":"keep"},{"id":"retained","kind":"AND","in":["keep","Qold"],"out":"retained"},{"id":"update","kind":"OR","in":["retained","set"],"out":"normal"},{"id":"clear","kind":"AND","in":["CLR","normal"],"out":"clearGated"},{"id":"preset","kind":"NOT","in":["PR"],"out":"preset"},{"id":"q","kind":"OR","in":["preset","clearGated"],"out":"Q"}]},"expected_wires":[["T","J"],["T","K"]],"testbench":[{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":0,"Qold":0,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 1→0, T=1, 직전 Q=0입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":0,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":0},"fail_hint":"CLK 1→0, T=1, 직전 Q=1입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":0,"one":1,"CLKold":1,"CLK":0,"Qold":0,"PR":1,"CLR":1},"expected":{"Q":0},"fail_hint":"CLK 1→0, T=0, 직전 Q=0입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":0,"one":1,"CLKold":1,"CLK":0,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 1→0, T=0, 직전 Q=1입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":1,"one":1,"CLKold":0,"CLK":1,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 0→1, T=1, 직전 Q=1입니다. 하강 엣지가 없으면 Q를 유지합니다."},{"inputs":{"T":1,"one":1,"CLKold":0,"CLK":0,"Qold":0,"PR":1,"CLR":1},"expected":{"Q":0},"fail_hint":"CLK 0→0, T=1, 직전 Q=0입니다. 하강 엣지가 없으면 Q를 유지합니다."},{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":1,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 1→1, T=1, 직전 Q=1입니다. 하강 엣지가 없으면 Q를 유지합니다."},{"inputs":{"T":1,"one":1,"CLKold":0,"CLK":0,"Qold":0,"PR":0,"CLR":1},"expected":{"Q":1},"fail_hint":"PR=0, CLR=1이면 비동기 Set입니다."},{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":0,"Qold":1,"PR":1,"CLR":0},"expected":{"Q":0},"fail_hint":"CLR=0, PR=1이면 비동기 Reset입니다."}]}}]}</script>
+<script id="lesson-data" type="application/json">{"schema_version":2,"experiment":6,"title":"SR에서 D·JK·T 회로 만들기","link_label":"SR·D·JK·T 결선 연습 열기","topic_id":"t-sr-enable","extra_topic_ids":["t-sr-basic","t-d-latch","t-jk-latch"],"target_problems":[{"id":"q-sr-nand-00","label":"NAND SR의 00"},{"id":"q-rs-latch","label":"Enable SR 표"},{"id":"q-dff-table","label":"D 래치 표"},{"id":"q-dff-design","label":"D 래치 설계"},{"id":"q-rs-quiz","label":"SR을 JK로"},{"id":"q-jkff-short","label":"JK 래치 표"},{"id":"q-jkff-design","label":"JK 래치 설계"},{"id":"q-tff","label":"T FF 결선"}],"sources":[{"path":"강의노트/실험6. Latch & Flip-Flop.pdf","section":"7쪽 실험 1과 8쪽 실험 2-1의 회로·표, 10쪽 실험 3-1의 3입력 NAND와 교차 되먹임, 11쪽 실험 3-2의 하강 엣지"},{"path":"보고서/실험06/체크리스트/명세.md","section":"E6.P1/T1, E6.P2-1/T2, E6.P3-2/T3 및 금지 입력 설명"},{"path":"docs/learning-pack-source/실험06/problems.py","section":"basic_step, sr_step, jk_step, jk_pulse, hc76의 검산"},{"path":"docs/learning-pack-source/실험06/explanations.py","section":"q-sr-nand-00, q-rs-latch, q-dff-table, q-dff-design, q-rs-quiz, q-jkff-short, q-jkff-design, q-tff의 회로와 검산"}],"steps":[{"id":"sr-forbidden","title":"금지 입력에서 두 출력 읽기","template":"table-trace","diagram":{"nodes":[{"id":"front","label":"NAND 앞단","x":70,"y":75,"width":136,"height":150,"ports":[{"id":"S","side":"left"},{"id":"E","side":"left"},{"id":"R","side":"left"},{"id":"Sn","side":"right","label":"S̅","net":"S̅"},{"id":"Rn","side":"right","label":"R̅","net":"R̅"}]},{"id":"store","label":"교차 NAND","x":307,"y":75,"width":136,"height":150,"ports":[{"id":"Sin","side":"left","label":"S̅","net":"S̅","active_low":true},{"id":"Rin","side":"left","label":"R̅","net":"R̅","active_low":true},{"id":"Q","side":"right"},{"id":"Qbar","side":"right","label":"Q′","net":"Q′"}]}],"wires":[{"id":"wire-Sn-Sin","net":"S̅","points":["Sn","Sin"]},{"id":"wire-Rn-Rin","net":"R̅","points":["Rn","Rin"]}],"cues":[{"id":"enable","target":"E","label":"공통 E","hint":"E=0이면 S·R 값에 관계없이 앞단 두 NAND의 출력은 1입니다."},{"id":"active-low","target":"Sin","label":"저장부 S̅","hint":"저장부는 S̅=0일 때 Set, R̅=0일 때 Reset이 활성화됩니다."},{"id":"data","target":"S","label":"바깥 S","hint":"S는 앞단 NAND의 입력입니다. 저장부의 극성은 앞단 출력을 보세요."}]},"phase1":{"prompt":"회로도에서 공통 E와 저장부의 S̅를 누른 뒤 오른쪽 퀴즈에서 두 출력이 어떻게 되는지 고르세요.","required_cues":["enable","active-low"],"start_prompt":"Set 직후 Q=1, Q′=0입니다. 첫 행에서 E=0이면?","start_options":["바깥 S=R=0으로 가정한다.","안쪽 S̅=R̅=1이므로 두 출력을 유지한다.","바깥의 X 두 개를 금지 입력으로 읽는다."],"start_answer":1},"phase2":{"prompt":"행마다 앞단의 S̅·R̅을 구한 뒤 저장부의 Q·Q′를 채우세요.","detail":"초기 Q=1, Q′=0입니다. 마지막 행은 금지 입력이 걸려 있는 동안의 출력입니다.","evaluator":{"kind":"rule-table","rules":[{"id":"closed","when":{"E":0},"outputs":{"S̅":1,"R̅":1,"Q":"hold","Q′":"hold"},"reason":"E=0이면 앞단 두 NAND가 1을 내므로 저장부가 직전 상태를 유지합니다."},{"id":"hold","when":{"S":0,"R":0},"outputs":{"S̅":1,"R̅":1,"Q":"hold","Q′":"hold"},"reason":"E=1에서 바깥 S=R=0이면 안쪽 두 입력은 모두 1입니다."},{"id":"reset","when":{"S":0,"R":1},"outputs":{"S̅":1,"R̅":0,"Q":0,"Q′":1},"reason":"R̅만 0이므로 Q′가 1로 강제되고 Q는 0이 됩니다."},{"id":"set","when":{"S":1,"R":0},"outputs":{"S̅":0,"R̅":1,"Q":1,"Q′":0},"reason":"S̅만 0이므로 Q가 1로 강제되고 Q′는 0이 됩니다."},{"id":"forbidden","when":{"S":1,"R":1},"outputs":{"S̅":0,"R̅":0,"Q":1,"Q′":1},"reason":"바깥 E=S=R=1은 안쪽 S̅=R̅=0을 만듭니다. 두 NAND가 모두 1을 내어 보수 관계가 깨집니다."}]},"initial_state":{"Q":1,"Q′":0},"columns":["E","S","R","S̅","R̅","Q","Q′"],"editable_cols":["S̅","R̅","Q","Q′"],"allowed_tokens":["0","1"],"rows":[{"inputs":{"E":0,"S":1,"R":1},"expected":{"S̅":1,"R̅":1,"Q":1,"Q′":0},"display":{"S":"X","R":"X"}},{"inputs":{"E":1,"S":0,"R":0},"expected":{"S̅":1,"R̅":1,"Q":1,"Q′":0}},{"inputs":{"E":1,"S":0,"R":1},"expected":{"S̅":1,"R̅":0,"Q":0,"Q′":1}},{"inputs":{"E":1,"S":1,"R":0},"expected":{"S̅":0,"R̅":1,"Q":1,"Q′":0}},{"inputs":{"E":1,"S":1,"R":1},"expected":{"S̅":0,"R̅":0,"Q":1,"Q′":1}}]}},{"id":"d-latch-synth","title":"D 하나로 Set과 Reset 만들기","template":"block-patch","diagram":{"nodes":[{"id":"data","label":"데이터","x":70,"y":55,"width":112,"ports":[{"id":"D","side":"right"}]},{"id":"inv","label":"인버터","x":70,"y":215,"width":112,"ports":[{"id":"invD","side":"left","label":"D","net":"D"},{"id":"Dbar","side":"right","label":"D′"}],"kind":"NOT"},{"id":"sr","label":"Enable SR","x":318,"y":90,"width":136,"height":150,"ports":[{"id":"S","side":"left"},{"id":"E","side":"left"},{"id":"R","side":"left"},{"id":"Q","side":"right"},{"id":"Qbar","side":"right","label":"Q′"}]}],"wires":[{"id":"wire-D-invD","net":"D","points":["D",[265,96],[265,162],[23,162],[23,256],"invD"]}],"cues":[{"id":"invert","target":"Dbar","label":"인버터 출력","hint":"D=0이면 인버터 출력은 1입니다."},{"id":"reset","target":"R","label":"SR의 R 입력","hint":"E=1에서 R만 1이면 Q=0입니다."},{"id":"hold","target":"E","label":"Enable","hint":"E는 래치를 엽니다. R에 넣을 값은 인버터 출력을 살펴보세요."}]},"phase1":{"prompt":"인버터 출력과 SR의 Reset 단자를 찾으세요.","required_cues":["invert","reset"],"start_prompt":"E=1, D=0에서 Q를 0으로 만드는 S·R은?","start_options":["S=1, R=0","S=0, R=0","S=0, R=1"],"start_answer":2},"phase2":{"prompt":"D와 인버터 출력을 S·R에 연결하세요.","detail":"E=1이면 Q가 D를 따르고, E=0이면 직전 Q를 유지해야 합니다.","candidate_ports":{"sources":["D","Dbar"],"targets":["S","R"]},"net":{"inputs":["D","E"],"gates":[{"id":"inverter","kind":"NOT","in":["D"],"out":"Dbar"},{"id":"set","kind":"NAND","in":["S","E"],"out":"Sn"},{"id":"reset","kind":"NAND","in":["R","E"],"out":"Rn"},{"id":"q","kind":"NAND","in":["Sn","Qbar"],"out":"Q"},{"id":"qb","kind":"NAND","in":["Rn","Q"],"out":"Qbar"}],"complement_pairs":[["Q","Qbar"]]},"expected_wires":[["D","S"],["Dbar","R"]],"testbench":[{"inputs":{"E":1,"D":1},"prev":{"Sn":1,"Rn":1,"Q":0,"Qbar":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"E=1이면 Q가 D를 따라야 합니다. D=1일 때 S와 R 중 어느 쪽이 1인지 확인하세요."},{"inputs":{"E":1,"D":0},"prev":{"Sn":1,"Rn":1,"Q":1,"Qbar":0},"expected":{"Q":0,"Qbar":1},"fail_hint":"E=1, D=0이면 S=0, R=1로 Reset해야 합니다. 인버터 출력이 R에 연결됐는지 확인하세요."},{"inputs":{"E":0,"D":1},"prev":{"Sn":1,"Rn":1,"Q":0,"Qbar":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"E=0에서 두 NAND의 출력은 1이고 직전 Q가 남아야 합니다."},{"inputs":{"E":0,"D":0},"prev":{"Sn":1,"Rn":1,"Q":1,"Qbar":0},"expected":{"Q":1,"Qbar":0},"fail_hint":"E=0에서 두 NAND의 출력은 1이고 직전 Q가 남아야 합니다."}]}},{"id":"jk-feedback-patch","title":"JK의 두 되먹임 잇기","template":"block-patch","diagram":{"nodes":[{"id":"old","label":"직전 상태","x":148,"y":48,"width":200,"height":72,"ports":[{"id":"Qold","side":"bottom","label":"직전 Q"},{"id":"Qpold","side":"bottom","label":"직전 Q′"}]},{"id":"j-gate","label":"J쪽 NAND","x":65,"y":232,"width":125,"height":98,"ports":[{"id":"J","side":"left"},{"id":"JE","side":"right","label":"E","net":"E","active_low":false},{"id":"J_FB","side":"top","label":"되먹임 J"},{"id":"Sn","side":"bottom","label":"S̅","active_low":true}],"kind":"NAND"},{"id":"k-gate","label":"K쪽 NAND","x":305,"y":232,"width":125,"height":98,"ports":[{"id":"K_FB","side":"top","label":"되먹임 K"},{"id":"KE","side":"left","label":"E","net":"E"},{"id":"K","side":"right","active_low":false},{"id":"Rn","side":"bottom","label":"R̅","active_low":true}],"kind":"NAND"},{"id":"latch","label":"교차 NAND 쌍","x":149,"y":450,"width":200,"height":74,"ports":[{"id":"set_in","side":"top","label":"S̅","net":"Sn","active_low":true},{"id":"reset_in","side":"top","label":"R̅","net":"Rn","active_low":true},{"id":"Q","side":"bottom","label":"다음 Q"},{"id":"Qbar","side":"bottom","label":"다음 Q′"}]}],"wires":[{"id":"wire-JE-KE","net":"E","points":["JE","KE"]},{"id":"wire-Sn-set_in","net":"Sn","points":["Sn",[127.5,390],[199,390],"set_in"]},{"id":"wire-Rn-reset_in","net":"Rn","points":["Rn",[367.5,390],[299,390],"reset_in"]}],"cues":[{"id":"last","target":"old","label":"직전 Q와 Q′","hint":"한 번의 전이 동안 직전 Q·Q′를 고정합니다."},{"id":"jfeedback","target":"J_FB","label":"J쪽 세 번째 입력","hint":"J는 Set 입력입니다. 직전 Q=0이면 J쪽 NAND가 열려야 합니다."},{"id":"live","target":"Q","label":"다음 Q","hint":"다음 Q를 바로 되먹이면 E=J=K=1에서 반복 반전할 수 있습니다."}]},"phase1":{"prompt":"직전 상태 블록과 J쪽 되먹임 입력을 찾으세요.","required_cues":["last","jfeedback"],"start_prompt":"E=J=K=1, 직전 Q=0입니다. Q를 한 번 반전시키려면?","start_options":["J쪽만 열어 Set","K쪽만 열어 Reset","양쪽을 열어 Set과 Reset"],"start_answer":0},"phase2":{"prompt":"직전 Q·Q′를 J쪽과 K쪽 NAND에 한 선씩 연결하세요.","detail":"짧은 E 펄스 동안 직전 상태를 고정해 한 번만 갱신합니다. 새 출력을 바로 되먹이고 E=J=K=1을 유지하면 반복 반전할 수 있습니다.","candidate_ports":{"sources":["Qold","Qpold","Q","Qbar"],"targets":["J_FB","K_FB"]},"net":{"inputs":["J","K","E","sample","sample_p"],"gates":[{"id":"q-old","kind":"BUF","in":["sample"],"out":"Qold"},{"id":"qb-old","kind":"BUF","in":["sample_p"],"out":"Qpold"},{"id":"j","kind":"NAND","in":["J","E","J_FB"],"out":"Sn"},{"id":"k","kind":"NAND","in":["K","E","K_FB"],"out":"Rn"},{"id":"q","kind":"NAND","in":["Sn","Qbar"],"out":"Q"},{"id":"qb","kind":"NAND","in":["Rn","Q"],"out":"Qbar"}],"complement_pairs":[["Q","Qbar"]]},"expected_wires":[["Qpold","J_FB"],["Qold","K_FB"]],"testbench":[{"inputs":{"J":1,"K":1,"E":1,"sample":0,"sample_p":1},"prev":{"Q":0,"Qbar":1,"Sn":1,"Rn":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"직전 Q=0, E=1, JK=11에서 한 번 갱신한 Q는 1입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":1,"K":1,"E":1,"sample":1,"sample_p":0},"prev":{"Q":1,"Qbar":0,"Sn":1,"Rn":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"직전 Q=1, E=1, JK=11에서 한 번 갱신한 Q는 0입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":0,"K":0,"E":1,"sample":1,"sample_p":0},"prev":{"Q":1,"Qbar":0,"Sn":1,"Rn":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"직전 Q=1, E=1, JK=00에서 한 번 갱신한 Q는 1입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":0,"K":1,"E":1,"sample":1,"sample_p":0},"prev":{"Q":1,"Qbar":0,"Sn":1,"Rn":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"직전 Q=1, E=1, JK=01에서 한 번 갱신한 Q는 0입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":1,"K":0,"E":1,"sample":0,"sample_p":1},"prev":{"Q":0,"Qbar":1,"Sn":1,"Rn":1},"expected":{"Q":1,"Qbar":0},"fail_hint":"직전 Q=0, E=1, JK=10에서 한 번 갱신한 Q는 1입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."},{"inputs":{"J":1,"K":1,"E":0,"sample":0,"sample_p":1},"prev":{"Q":0,"Qbar":1,"Sn":1,"Rn":1},"expected":{"Q":0,"Qbar":1},"fail_hint":"직전 Q=0, E=0, JK=11에서 한 번 갱신한 Q는 0입니다. Set 쪽과 Reset 쪽의 세 번째 입력을 따라가세요."}]}},{"id":"t-from-jk-patch","title":"74HC76을 T 플립플롭으로","template":"block-patch","diagram":{"nodes":[{"id":"driver","label":"입력","x":50,"y":116,"width":104,"height":135,"ports":[{"id":"T","side":"right"},{"id":"one","side":"right","label":"상수 1"}]},{"id":"ff","label":"74HC76","x":288,"y":115,"width":175,"height":156,"ports":[{"id":"J","side":"left"},{"id":"CLK","side":"left","edge":"falling"},{"id":"K","side":"left"},{"id":"Q","side":"right"},{"id":"Qbar","side":"right","label":"Q′","active_low":true},{"id":"PR","side":"top","active_low":true},{"id":"CLR","side":"top","active_low":true}]}],"wires":[],"cues":[{"id":"clock","target":"CLK","label":"버블이 붙은 CLK 삼각형","hint":"버블과 삼각형은 하강 엣지(CLK↓)를 뜻합니다."},{"id":"drive","target":"T","label":"공통 입력 T","hint":"T=0은 유지, T=1은 반전입니다."},{"id":"pr","target":"PR","label":"비동기 Preset","hint":"PR=0, CLR=1이면 클록과 관계없이 Q=1입니다."}]},"phase1":{"prompt":"유효 엣지를 표시한 CLK와 유지·반전을 정하는 입력을 찾으세요.","required_cues":["clock","drive"],"start_prompt":"PR=CLR=1일 때 T=0은 유지, T=1은 반전입니다. 해당하는 JK 두 행은?","start_options":["01과 10","00과 11","00과 10"],"start_answer":1},"phase2":{"prompt":"T를 J와 K에 각각 연결하세요.","detail":"PR=CLR=1이면 CLK↓에서만 갱신합니다. PR만 0이면 즉시 Set, CLR만 0이면 즉시 Reset입니다.","candidate_ports":{"sources":["T","one"],"targets":["J","K"]},"net":{"inputs":["T","one","CLKold","CLK","Qold","PR","CLR"],"gates":[{"id":"clock-low","kind":"NOT","in":["CLK"],"out":"clkLow"},{"id":"fall","kind":"AND","in":["CLKold","clkLow"],"out":"fall"},{"id":"qb","kind":"NOT","in":["Qold"],"out":"oldBar"},{"id":"set","kind":"AND","in":["fall","J","oldBar"],"out":"set"},{"id":"keep","kind":"NAND","in":["fall","K"],"out":"keep"},{"id":"retained","kind":"AND","in":["keep","Qold"],"out":"retained"},{"id":"update","kind":"OR","in":["retained","set"],"out":"normal"},{"id":"clear","kind":"AND","in":["CLR","normal"],"out":"clearGated"},{"id":"preset","kind":"NOT","in":["PR"],"out":"preset"},{"id":"q","kind":"OR","in":["preset","clearGated"],"out":"Q"}]},"expected_wires":[["T","J"],["T","K"]],"testbench":[{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":0,"Qold":0,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 1→0, T=1, 직전 Q=0입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":0,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":0},"fail_hint":"CLK 1→0, T=1, 직전 Q=1입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":0,"one":1,"CLKold":1,"CLK":0,"Qold":0,"PR":1,"CLR":1},"expected":{"Q":0},"fail_hint":"CLK 1→0, T=0, 직전 Q=0입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":0,"one":1,"CLKold":1,"CLK":0,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 1→0, T=0, 직전 Q=1입니다. 하강 엣지에서 JK=00은 유지, 11은 반전입니다."},{"inputs":{"T":1,"one":1,"CLKold":0,"CLK":1,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 0→1, T=1, 직전 Q=1입니다. 하강 엣지가 없으면 Q를 유지합니다."},{"inputs":{"T":1,"one":1,"CLKold":0,"CLK":0,"Qold":0,"PR":1,"CLR":1},"expected":{"Q":0},"fail_hint":"CLK 0→0, T=1, 직전 Q=0입니다. 하강 엣지가 없으면 Q를 유지합니다."},{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":1,"Qold":1,"PR":1,"CLR":1},"expected":{"Q":1},"fail_hint":"CLK 1→1, T=1, 직전 Q=1입니다. 하강 엣지가 없으면 Q를 유지합니다."},{"inputs":{"T":1,"one":1,"CLKold":0,"CLK":0,"Qold":0,"PR":0,"CLR":1},"expected":{"Q":1},"fail_hint":"PR=0, CLR=1이면 비동기 Set입니다."},{"inputs":{"T":1,"one":1,"CLKold":1,"CLK":0,"Qold":1,"PR":1,"CLR":0},"expected":{"Q":0},"fail_hint":"CLR=0, PR=1이면 비동기 Reset입니다."}]}}]}</script>
 <script type="module">const CELL_TOKENS = ['0', '1', 'Q(t−1)', 'Q′(t−1)', 'X', 'Z', '금지(1,1)'];
 
 function evalBoolean(expr, env) {
@@ -1147,8 +1136,72 @@ function applyNetHighlights(svgEl, highlightNets = {}, conflicts = [], status = 
 
 
 
+const Q_VALUES = ['0', '1'];
+
+function inlineQCell(row) {
+  return `<td><div class="q-choices" role="group" aria-label="${row + 1}행 Q" data-q-answer-row="${row}">
+    ${Q_VALUES.map(value => `<button type="button" data-q-row="${row}" data-q-value="${value}"
+      aria-label="${row + 1}행 Q = ${value}" aria-pressed="false">${value}</button>`).join('')}
+    </div></td>`;
+}
+
+function bindInlineQ(container, callbacks, answers) {
+  const groups = [...container.querySelectorAll('[data-q-answer-row]')];
+  const buttons = groups.map(group => [...group.querySelectorAll('button')]);
+  function paint(row) {
+    buttons[row].forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.qValue === answers[row].Q));
+    });
+  }
+  function setAnswer(row, value) {
+    answers[row].Q = value;
+    paint(row);
+    callbacks.onChange?.();
+  }
+  function focusRow(row) {
+    const choices = buttons[row];
+    if (choices) (choices.find(button => button.getAttribute('aria-pressed') === 'true') ?? choices[0]).focus();
+  }
+  buttons.forEach((choices, row) => {
+    paint(row);
+    choices.forEach(button => button.addEventListener('click', () => setAnswer(row, button.dataset.qValue)));
+    groups[row].addEventListener('keydown', event => {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      if (Q_VALUES.includes(event.key)) {
+        event.preventDefault();
+        setAnswer(row, event.key);
+        if (row + 1 < groups.length) focusRow(row + 1);
+        else focusRow(row);
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        focusRow(row + (event.key === 'ArrowDown' ? 1 : -1));
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        choices[event.key === 'ArrowRight' ? 1 : 0].focus();
+      }
+    });
+  });
+  return {
+    getSubmission: () => ({rows: answers}),
+    showFeedback(result) {
+      const mismatch = result?.firstMismatch;
+      groups.forEach((group, row) => group.toggleAttribute('data-mismatch',
+        mismatch?.rowIndex === row && mismatch?.col === 'Q'));
+    },
+    reset() {
+      answers.forEach((_, row) => {
+        answers[row] = Object.create(null);
+        paint(row);
+      });
+      this.showFeedback(null);
+    },
+  };
+}
+
 function traceWidget(container, phase, callbacks, saved) {
   const tokens = phase.allowed_tokens ?? CELL_TOKENS;
+  const inlineQ = phase.rows.length === 8 && phase.editable_cols.length === 1 && phase.editable_cols[0] === 'Q'
+    && tokens.length === Q_VALUES.length && Q_VALUES.every(value => tokens.includes(value));
   const answers = phase.rows.map((_, i) => Object.assign(Object.create(null), saved?.rows?.[i]));
   const head = phase.columns.map(col => `<th scope="col">${escapeMarkup(col)}</th>`).join('');
   const rows = phase.rows.map((row, i) => {
@@ -1157,16 +1210,19 @@ function traceWidget(container, phase, callbacks, saved) {
         const source = row.display && Object.hasOwn(row.display, col) ? row.display : row.inputs;
         return `<td>${escapeMarkup(Object.hasOwn(source, col) ? source[col] : '—')}</td>`;
       }
+      if (inlineQ) return inlineQCell(i);
       return `<td><button type="button" class="answer-cell" data-cell-row="${i}" data-cell-col="${escapeMarkup(col)}"></button></td>`;
     }).join('');
     return `<tr><th scope="row">${i + 1}</th>${cells}</tr>`;
   }).join('');
-  container.innerHTML = `<p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 표 좌우 스크롤</p>
-    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table"><thead><tr><th scope="col">행</th>${head}</tr></thead>
-    <tbody>${rows}</tbody></table></div>
-    <div class="keypad" role="group" aria-label="셀 입력">${tokens.map(token =>
+  const controls = inlineQ ? '<p class="widget-instruction">각 행에서 0 또는 1을 고르세요. 숫자 키를 누르면 다음 행으로 이동합니다.</p>'
+    : `<div class="keypad" role="group" aria-label="셀 입력">${tokens.map(token =>
       `<button type="button" data-token="${escapeMarkup(token)}">${escapeMarkup(token)}</button>`).join('')}</div>
     <p class="widget-instruction">방향키로 칸을 옮길 수 있습니다.</p>`;
+  container.innerHTML = `<p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 표 좌우 스크롤</p>
+    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table${inlineQ ? ' trace-table-inline-q' : ''}"><thead><tr><th scope="col">행</th>${head}</tr></thead>
+    <tbody>${rows}</tbody></table></div>${controls}`;
+  if (inlineQ) return bindInlineQ(container, callbacks, answers);
   const cells = [...container.querySelectorAll('[data-cell-row]')];
   let active;
   function select(el) {
@@ -1482,8 +1538,9 @@ function setupPanels() {
     const min = left ? 220 : 280;
     const max = left ? 480 : 720;
     const value = saved[side];
+    const toggles = document.querySelectorAll(`button[aria-controls="${el.id}"][aria-expanded]`);
     panels[side] = {
-      el, min, max, handle: el.querySelector('.panel-resize'),
+      el, min, max, toggles, handle: el.querySelector('.panel-resize'),
       toggle: document.getElementById('toggle-' + side), property: left ? '--pl-user' : '--pr-user',
       preferred: Number.isFinite(value) && value >= min && value <= max ? value : null,
     };
@@ -1546,7 +1603,7 @@ function setupPanels() {
       const expanded = desktop.matches ? docked[side] : drawer === side;
       panel.el.classList.toggle('is-open', expanded);
       panel.el.inert = !expanded;
-      panel.toggle.setAttribute('aria-expanded', String(expanded));
+      for (const toggle of panel.toggles) toggle.setAttribute('aria-expanded', String(expanded));
       if (drawer === side) {
         panel.el.setAttribute('role', 'dialog');
         panel.el.setAttribute('aria-modal', 'true');
@@ -1574,8 +1631,18 @@ function setupPanels() {
 
   const focusSelector = 'a[href],button,input,select,textarea,[tabindex]';
   function focusTargets() {
-    return [...panels[drawer].el.querySelectorAll(focusSelector)].filter(el =>
+    const visible = [...panels[drawer].el.querySelectorAll(focusSelector)].filter(el =>
       el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') && el.getClientRects().length);
+    return visible.filter(el => {
+      if (!el.matches('input[type="radio"][name]')) return true;
+      const group = visible.filter(target => sameRadioGroup(el, target));
+      return el === (group.find(radio => radio.checked) ?? group[0]);
+    });
+  }
+
+  function sameRadioGroup(first, second) {
+    return first.matches('input[type="radio"][name]') && second.matches('input[type="radio"][name]') &&
+      first.name === second.name && first.form === second.form;
   }
 
   function open(side, focusTarget = null) {
@@ -1591,13 +1658,17 @@ function setupPanels() {
     else if (drawer) focusTargets()[0]?.focus({ preventScroll: true });
   }
 
-  function close() {
-    if (!drawer) return;
+  function close(focusTarget = null) {
+    if (!drawer) {
+      focusTarget?.focus();
+      return;
+    }
     const fallback = panels[drawer].toggle;
     drawer = null;
     updatePanels();
-    const target = opener?.isConnected && !opener.closest('[inert]') && opener.getClientRects().length ? opener : fallback;
-    target.focus({ preventScroll: true });
+    const canRestore = opener?.isConnected && !opener.closest('[inert]') && opener.getClientRects().length;
+    const target = focusTarget ?? (canRestore ? opener : fallback);
+    target.focus({ preventScroll: !focusTarget });
     opener = null;
   }
 
@@ -1656,8 +1727,8 @@ function setupPanels() {
     }
   }
 
-  for (const button of document.querySelectorAll('[data-close-panel], .scrim')) {
-    button.addEventListener('click', close);
+  for (const button of document.querySelectorAll('[data-close-panel]')) {
+    button.addEventListener('click', () => close());
   }
   document.addEventListener('keydown', event => {
     if (!drawer) return;
@@ -1668,7 +1739,9 @@ function setupPanels() {
       const targets = focusTargets();
       const first = targets[0], last = targets.at(-1);
       const next = event.shiftKey ? last : first;
-      if (!targets.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+      const active = document.activeElement;
+      const current = targets.find(target => target === active || sameRadioGroup(active, target));
+      if (!current || current === (event.shiftKey ? first : last)) {
         event.preventDefault();
         next?.focus();
       }
@@ -1697,21 +1770,11 @@ const lesson = JSON.parse(document.getElementById('lesson-data').textContent);
 const byId = id => document.getElementById(id);
 const panels = setupPanels();
 const states = lesson.steps.map(() => ({
-  phase: 1, cues: new Set(), strategy: null, complete: false, bonusComplete: false,
-  submission: null, feedback: null, cueMessage: '', strategyMessage: '',
+  phase: 1, cues: new Set(), quizAnswer: null, complete: false, bonusComplete: false,
+  submission: null, feedback: null, cueMessage: '', quizMessage: '',
 }));
 let current = 0, widget = null;
 const templates = {'table-trace': '상태표 작성', 'wave-draw': '파형 작도', 'block-patch': '회로 결선', 'twin-diff': '두 회로의 출력 비교'};
-
-function updateReturnLink() {
-  const link = byId('note-link');
-  let topic = lesson.topic_id;
-  try {
-    const origin = decodeURIComponent(location.hash.slice(1));
-    if (lesson.extra_topic_ids?.includes(origin)) topic = origin;
-  } catch (_) { /* An invalid URL fragment opens the primary topic. */ }
-  link.setAttribute('href', link.getAttribute('href').split('#')[0] + '#' + topic);
-}
 
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(theme) {
@@ -1734,12 +1797,9 @@ byId('theme-toggle').addEventListener('click', () => {
 systemTheme.addEventListener('change', event => {
   if (followsSystem) applyTheme(event.matches ? 'dark' : 'light');
 });
-byId('strategy-open').addEventListener('click', () => {
-  const options = byId('options');
-  panels.open('left', options.querySelector('input:checked') ?? options.querySelector('input'));
+byId('quiz-open').addEventListener('click', () => {
+  panels.open('right', byId('options').querySelector('input'));
 });
-window.addEventListener('hashchange', updateReturnLink);
-updateReturnLink();
 
 function changeStep(index) {
   panels.close();
@@ -1763,18 +1823,28 @@ const tabs = lesson.steps.map((step, index) => {
 function renderScan(step, state) {
   const phase = step.phase1;
   byId('scan-heading').textContent = phase.prompt;
-  byId('strategy').querySelector('legend').textContent = phase.start_prompt;
+  byId('quiz-section').querySelector('legend').textContent = phase.start_prompt;
   byId('options').innerHTML = phase.start_options.map((option, i) =>
-    `<label><input type="radio" name="start" value="${i}" ${state.strategy === i ? 'checked' : ''}>
+    `<label><input type="radio" name="start" value="${i}" ${state.quizAnswer === i ? 'checked' : ''}>
     <span>${escapeMarkup(option)}</span></label>`).join('');
+  updateCueFeedback(phase, state);
+  byId('phase1-feedback').textContent = state.quizMessage;
+}
+
+function updateCueFeedback(phase, state) {
   byId('cue-count').textContent = `${state.cues.size} / ${phase.required_cues.length}`;
-  byId('strategy-open').textContent = state.strategy === null ? '시작 답 고르기' : '선택 바꾸기';
   for (const el of byId('diagram-tray').querySelectorAll('[data-cue-id]')) {
     el.setAttribute('aria-pressed', String(state.cues.has(el.dataset.cueId)));
   }
   byId('cue-feedback').textContent = state.cueMessage;
-  byId('phase1-feedback').textContent = state.strategyMessage;
-  byId('phase1-submit').disabled = state.cues.size !== phase.required_cues.length || state.strategy === null;
+  updateQuizGate(phase, state);
+}
+
+function updateQuizGate(phase, state) {
+  const cuesComplete = state.cues.size === phase.required_cues.length;
+  byId('quiz-cue-gate').textContent = !cuesComplete && state.quizAnswer !== null
+    ? '회로 단서를 먼저 선택하세요.' : '';
+  byId('phase1-submit').disabled = !cuesComplete || state.quizAnswer === null;
 }
 
 function pickPart(part) {
@@ -1787,7 +1857,7 @@ function pickPart(part) {
   } else {
     state.cueMessage = cue?.hint ?? `${cue?.label ?? part.dataset.part}의 값만으로는 첫 동작을 결정할 수 없습니다. 입력 조건을 다시 살펴보세요.`;
   }
-  renderScan(step, state);
+  updateCueFeedback(step.phase1, state);
 }
 const tray = byId('diagram-tray');
 tray.addEventListener('click', event => pickPart(event.target.closest('[data-part]')));
@@ -1798,23 +1868,25 @@ tray.addEventListener('keydown', event => {
 });
 byId('options').addEventListener('change', event => {
   const state = states[current];
-  state.strategy = Number(event.target.value);
-  state.strategyMessage = '';
-  byId('strategy-open').textContent = '선택 바꾸기';
+  state.quizAnswer = Number(event.target.value);
+  state.quizMessage = '';
   byId('phase1-feedback').textContent = '';
-  byId('phase1-submit').disabled = state.cues.size !== lesson.steps[current].phase1.required_cues.length;
+  updateQuizGate(lesson.steps[current].phase1, state);
 });
 byId('phase1-submit').addEventListener('click', () => {
   const state = states[current], step = lesson.steps[current];
-  if (state.strategy !== step.phase1.start_answer) {
+  if (state.quizAnswer !== step.phase1.start_answer) {
     const labels = step.diagram.cues.filter(c => state.cues.has(c.id)).map(c => c.label);
-    state.strategyMessage = `${labels.join(' · ')} 조건을 첫 입력에 적용해 다시 골라 보세요.`;
-    byId('phase1-feedback').textContent = state.strategyMessage;
+    state.quizMessage = labels.length
+      ? `${labels.join(' · ')} 조건을 첫 입력에 적용해 다시 골라 보세요.`
+      : '첫 입력에서 회로가 어떻게 동작하는지 다시 살펴보세요.';
+    byId('phase1-feedback').textContent = state.quizMessage;
+    byId('phase1-feedback').scrollIntoView({block: 'nearest'});
     return;
   }
   state.phase = 2;
   renderWorkbench();
-  byId('work-heading').focus();
+  panels.close(byId('work-heading'));
 });
 
 function showCounterexample(result) {
@@ -1897,7 +1969,7 @@ function renderWorkbench() {
   const phase = phaseForStep(step, bonus);
   byId('wb-root').dataset.phase = state.phase;
   byId('wb-root').dataset.template = step.template;
-  byId('strategy').hidden = !scan;
+  byId('quiz-section').hidden = !scan;
   const detail = scan ? step.phase1.detail : phase.detail;
   byId('phase-detail').textContent = detail ?? '';
   byId('phase-detail').hidden = !detail;

@@ -26,8 +26,9 @@ export function setupPanels() {
     const min = left ? 220 : 280;
     const max = left ? 480 : 720;
     const value = saved[side];
+    const toggles = document.querySelectorAll(`button[aria-controls="${el.id}"][aria-expanded]`);
     panels[side] = {
-      el, min, max, handle: el.querySelector('.panel-resize'),
+      el, min, max, toggles, handle: el.querySelector('.panel-resize'),
       toggle: document.getElementById('toggle-' + side), property: left ? '--pl-user' : '--pr-user',
       preferred: Number.isFinite(value) && value >= min && value <= max ? value : null,
     };
@@ -90,7 +91,7 @@ export function setupPanels() {
       const expanded = desktop.matches ? docked[side] : drawer === side;
       panel.el.classList.toggle('is-open', expanded);
       panel.el.inert = !expanded;
-      panel.toggle.setAttribute('aria-expanded', String(expanded));
+      for (const toggle of panel.toggles) toggle.setAttribute('aria-expanded', String(expanded));
       if (drawer === side) {
         panel.el.setAttribute('role', 'dialog');
         panel.el.setAttribute('aria-modal', 'true');
@@ -118,8 +119,18 @@ export function setupPanels() {
 
   const focusSelector = 'a[href],button,input,select,textarea,[tabindex]';
   function focusTargets() {
-    return [...panels[drawer].el.querySelectorAll(focusSelector)].filter(el =>
+    const visible = [...panels[drawer].el.querySelectorAll(focusSelector)].filter(el =>
       el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') && el.getClientRects().length);
+    return visible.filter(el => {
+      if (!el.matches('input[type="radio"][name]')) return true;
+      const group = visible.filter(target => sameRadioGroup(el, target));
+      return el === (group.find(radio => radio.checked) ?? group[0]);
+    });
+  }
+
+  function sameRadioGroup(first, second) {
+    return first.matches('input[type="radio"][name]') && second.matches('input[type="radio"][name]') &&
+      first.name === second.name && first.form === second.form;
   }
 
   function open(side, focusTarget = null) {
@@ -135,13 +146,17 @@ export function setupPanels() {
     else if (drawer) focusTargets()[0]?.focus({ preventScroll: true });
   }
 
-  function close() {
-    if (!drawer) return;
+  function close(focusTarget = null) {
+    if (!drawer) {
+      focusTarget?.focus();
+      return;
+    }
     const fallback = panels[drawer].toggle;
     drawer = null;
     updatePanels();
-    const target = opener?.isConnected && !opener.closest('[inert]') && opener.getClientRects().length ? opener : fallback;
-    target.focus({ preventScroll: true });
+    const canRestore = opener?.isConnected && !opener.closest('[inert]') && opener.getClientRects().length;
+    const target = focusTarget ?? (canRestore ? opener : fallback);
+    target.focus({ preventScroll: !focusTarget });
     opener = null;
   }
 
@@ -200,8 +215,8 @@ export function setupPanels() {
     }
   }
 
-  for (const button of document.querySelectorAll('[data-close-panel], .scrim')) {
-    button.addEventListener('click', close);
+  for (const button of document.querySelectorAll('[data-close-panel]')) {
+    button.addEventListener('click', () => close());
   }
   document.addEventListener('keydown', event => {
     if (!drawer) return;
@@ -212,7 +227,9 @@ export function setupPanels() {
       const targets = focusTargets();
       const first = targets[0], last = targets.at(-1);
       const next = event.shiftKey ? last : first;
-      if (!targets.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+      const active = document.activeElement;
+      const current = targets.find(target => target === active || sameRadioGroup(active, target));
+      if (!current || current === (event.shiftKey ? first : last)) {
         event.preventDefault();
         next?.focus();
       }
