@@ -699,3 +699,127 @@ def test_render_v2_rejects_unrenderable_geometry(workbench_lesson, node_fields, 
                 "problems": [{"id": "q-74hc76", "status": "included"}]}
     with pytest.raises(ValueError, match=r"s-table.*diagram\.(nodes|wires)"):
         interactive_v2.load_lesson_v2(workbench_lesson, manifest)
+
+
+def validated_workbench(lesson):
+    manifest = {"experiment": 6, "topics": [{"id": "t-edge"}, {"id": "t-74hc76"}],
+                "problems": [{"id": "q-74hc76", "status": "included"}]}
+    return interactive_v2.load_lesson_v2(lesson, manifest)
+
+
+@pytest.fixture
+def collision_wave(workbench_lesson):
+    wave = workbench_lesson["steps"][1]
+    wave["phase2"] = {
+        "slots": 3, "inputs": [{"name": "D", "levels": [1, 1, 0]}],
+        "outputs": [{"name": "A", "initial_level": 0}, {"name": "B", "initial_level": 0}],
+        "evaluators": {
+            "A": {"kind": "boolean", "expressions": {"A": "D", "S": "D"}},
+            "B": {"kind": "boolean", "expressions": {"B": "D'", "S": "D'"}},
+        },
+        "expected_segments": {"A": [1, 1, 0], "B": [0, 0, 1]}, "expected_markers": [0, 2],
+    }
+    validated_workbench(workbench_lesson)
+    return wave
+
+
+def test_wave_earliest_slot_before_later_missing_marker(collision_wave):
+    segments = {"A": [0, 1, 0], "B": [0, 0, 1]}
+    first, same_slot = run_engine(
+        "console.log(JSON.stringify([[0],[]].map(markers=>engine.gradeStep(args[0],{markers,segments:args[1]}))));",
+        collision_wave, segments,
+    )
+    assert first["firstMismatch"] == {"slotIndex": 0, "col": "A", "expected": "1", "got": "0"}
+    assert same_slot["firstMismatch"] == {"slotIndex": 0, "expected": True, "got": False}
+
+
+def test_wave_counterexample_uses_failed_channels_internal_state(collision_wave):
+    results = run_engine(
+        "console.log(JSON.stringify(args[1].map(segments=>engine.gradeStep(args[0],{markers:[0,2],segments}))));",
+        collision_wave, [{"A": [0, 1, 0], "B": [0, 0, 1]}, {"A": [1, 1, 0], "B": [1, 0, 1]}],
+    )
+    assert [r["firstMismatch"]["col"] for r in results] == ["A", "B"]
+    assert [r["highlightNets"] for r in results] == [
+        {"D": "1", "A": "1", "B": "0", "S": "1"}, {"D": "1", "A": "1", "B": "0", "S": "0"},
+    ]
+
+
+@pytest.fixture
+def mobile_workspace():
+    pw = pytest.importorskip("playwright.sync_api")
+    with pw.sync_playwright() as runner:
+        if not Path(runner.chromium.executable_path).exists():
+            pytest.skip("Chromium required")
+        with runner.chromium.launch() as browser:
+            page = browser.new_page(viewport={"width": 375, "height": 812}, has_touch=True, offline=True)
+            page.set_default_timeout(2200)
+            yield page, pw.expect
+
+
+def test_outside_wire_is_touch_reachable_inside_scroll_tray(workbench_lesson, mobile_workspace, tmp_path):
+    step = workbench_lesson["steps"][0]
+    diagram = step["diagram"]
+    diagram["wires"] = [{"id": "negative", "d": "M -110 -100 H -50"},
+                        {"id": "elbow", "points": [[560, 260], [670, 260]]}]
+    diagram["cues"] = [{"id": name, "label": name, "target": name} for name in ["negative", "elbow"]]
+    step["phase1"]["required_cues"] = ["negative", "elbow"]
+    page, expect = mobile_workspace
+    page.goto(render_workbench(validated_workbench(workbench_lesson), tmp_path).as_uri())
+    left = page.locator('[data-cue-id="negative"]')
+    right = page.locator('[data-cue-id="elbow"]')
+    left.tap()
+    expect(left).to_have_attribute("aria-pressed", "true")
+    right.tap()
+    assert page.locator("#diagram-tray").evaluate("tray => tray.scrollLeft") > 0
+    right.press("Enter")
+    expect(right).to_have_attribute("aria-pressed", "true")
+    assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth")
+    page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+    page.locator("#phase1-submit").click()
+    # The same path outside the node region still belongs to the physical drawing after unlocking.
+    assert page.locator(".logic-diagram").evaluate("svg => svg.viewBox.baseVal.x <= -110 && svg.viewBox.baseVal.y <= -100")
+
+
+def test_prototype_named_table_column_is_empty_editable_and_restored(workbench_lesson, mobile_workspace, tmp_path):
+    step = workbench_lesson["steps"][0]
+    step.pop("phase3_variant")
+    step["phase2"] = {
+        "columns": ["D", "__proto__"], "editable_cols": ["__proto__"],
+        "evaluator": {"kind": "boolean", "expressions": {"__proto__": "D"}},
+        "rows": [{"inputs": {"D": 1}, "expected": {"__proto__": "1"}}],
+    }
+    page, expect = mobile_workspace
+    page.goto(render_workbench(validated_workbench(workbench_lesson), tmp_path).as_uri())
+    for cue in ("cue-pr", "cue-clk"):
+        page.locator(f'[data-cue-id="{cue}"]').press("Enter")
+    page.get_by_role("radio", name="PR=0이므로 즉시 1").check()
+    page.locator("#phase1-submit").click()
+    cell = page.locator('[data-cell-col="__proto__"]')
+    expect(cell).to_have_text("·", timeout=1500)
+    page.locator("#check-answer").click()
+    expect(page.locator("#counterexample-banner")).to_contain_text("빈칸")
+    cell.press("1")
+    page.locator('[data-step-tab="s-wave"]').click()
+    page.locator('[data-step-tab="s-table"]').click()
+    expect(cell).to_have_text("1")
+    page.locator("#check-answer").click()
+    expect(page.locator("#step-complete-bar")).to_be_visible()
+
+
+def test_wave_t0_draws_edge_from_declared_initial_level(workbench_lesson, collision_wave, mobile_workspace, tmp_path):
+    page, expect = mobile_workspace
+    page.goto(render_workbench(workbench_lesson, tmp_path).as_uri())
+    page.locator('[data-step-tab="s-wave"]').click()
+    page.locator('[data-cue-id="cue-fall"]').press("Enter")
+    page.get_by_role("radio", name="하강(↓)").check()
+    page.locator("#phase1-submit").click()
+    cell = page.locator('[data-wave-seg="0"][data-channel="A"]')
+    cell.tap()
+    geom = cell.locator("path").evaluate("""path => {
+      const bounds = path.getBBox(), matrix = path.getScreenCTM();
+      const left = path.closest('svg').getBoundingClientRect().left;
+      return {height: bounds.height, edge: matrix.a * bounds.x + matrix.e - left};
+    }""")
+    assert geom["height"] > 0 and 0 < geom["edge"] < 4
+    assert page.locator(".widget-scroll").evaluate("tray => tray.scrollWidth <= tray.clientWidth")
+    expect(page.locator('[data-wave-seg="0"][data-channel="B"]')).to_have_attribute("aria-label", "B t0, 레벨 0")

@@ -254,7 +254,8 @@ function gradeTable(phase, submission) {
     }
     for (const col of phase.editable_cols) {
       const expected = result.outputs[col];
-      const value = submission.rows?.[rowIndex]?.[col];
+      const answer = submission.rows?.[rowIndex];
+      const value = answer && Object.hasOwn(answer, col) ? answer[col] : null;
       const got = value == null ? null : String(value);
       if (expected !== got) {
         return gradeResult('incorrect', {rowIndex, col, expected, got},
@@ -280,22 +281,18 @@ function waveFrames(phase) {
   });
   return Array.from({length: phase.slots}, (_, slotIndex) => {
     const inputs = Object.fromEntries(phase.inputs.map(row => [row.name, row.levels[slotIndex]]));
-    let marker = false;
-    let markerReason = '';
-    let nets = gradeLevels(inputs);
+    let markedChannel = null;
     const outputs = Object.fromEntries(models.map(channel => {
       const result = evaluateModel(channel.model, channel.state, channel.previous, inputs);
       const level = result.outputs[channel.name];
       if (level !== channel.level || (result.rule?.mark && result.ruleId !== channel.lastRule)) {
-        marker = true;
-        markerReason ||= result.reason;
+        markedChannel ??= channel.name;
       }
       Object.assign(channel, {state: result.nextState, previous: inputs, level, lastRule: result.ruleId});
-      nets = {...nets, ...result.nets};
-      return [channel.name, {level, reason: result.reason}];
+      return [channel.name, {level, reason: result.reason, nets: result.nets}];
     }));
     const levels = Object.fromEntries(Object.entries(outputs).map(([name, info]) => [name, info.level]));
-    return {marker, markerReason, nets: {...nets, ...levels}, outputs};
+    return {markedChannel, nets: gradeLevels(inputs, levels), outputs};
   });
 }
 
@@ -303,27 +300,28 @@ function gradeWave(phase, submission) {
   const frames = waveFrames(phase);
   const markers = new Set(Array.isArray(submission.markers) ? submission.markers : []);
   for (const [slotIndex, frame] of frames.entries()) {
-    const got = markers.has(slotIndex);
-    if (got !== frame.marker) {
-      const reason = phase.slot_reasons?.[slotIndex] || frame.markerReason ||
-        (frame.marker ? '이 시점에 유효한 전이가 있습니다.' : '이 시점에는 유효한 전이가 없습니다.');
-      return gradeResult('incorrect', {slotIndex, expected: frame.marker, got}, reason, frame.nets);
+    const gotMarker = markers.has(slotIndex);
+    const marker = frame.markedChannel !== null;
+    if (gotMarker !== marker) {
+      const channel = marker ? frame.outputs[frame.markedChannel] : null;
+      const reason = phase.slot_reasons?.[slotIndex] || channel?.reason ||
+        (marker ? '이 시점에 유효한 전이가 있습니다.' : '이 시점에는 유효한 전이가 없습니다.');
+      return gradeResult('incorrect', {slotIndex, expected: marker, got: gotMarker}, reason, {...frame.nets, ...channel?.nets});
+    }
+    for (const [col, channel] of Object.entries(frame.outputs)) {
+      const values = phase.outputs ?
+        (submission.segments && Object.hasOwn(submission.segments, col) ? submission.segments[col] : null) : submission.segments;
+      const value = values?.[slotIndex];
+      const got = value == null ? null : String(value);
+      if (channel.level !== got) {
+        return gradeResult('incorrect', {slotIndex, col, expected: channel.level, got},
+          phase.slot_reasons?.[slotIndex] || channel.reason || '이 구간의 출력 레벨을 확인하세요.', {...frame.nets, ...channel.nets});
+      }
     }
   }
   for (const slotIndex of markers) {
     if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= frames.length) {
       return gradeResult('incorrect', {slotIndex, expected: false, got: true}, '파형 구간 안에 마커를 찍으세요.');
-    }
-  }
-  for (const [slotIndex, frame] of frames.entries()) {
-    for (const [col, {level: expected, reason}] of Object.entries(frame.outputs)) {
-      const values = phase.outputs ? submission.segments?.[col] : submission.segments;
-      const value = values?.[slotIndex];
-      const got = value == null ? null : String(value);
-      if (expected !== got) {
-        return gradeResult('incorrect', {slotIndex, col, expected, got},
-          phase.slot_reasons?.[slotIndex] || reason || '이 구간의 출력 레벨을 확인하세요.', frame.nets);
-      }
     }
   }
   return gradeResult('ok');

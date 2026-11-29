@@ -115,7 +115,7 @@ export function renderDiagramSvg(diagram, {clues = true} = {}) {
   </svg>`;
 }
 
-export function positionWireTargets(svgEl) {
+export function layoutDiagramSvg(svgEl) {
   for (const target of svgEl.querySelectorAll('.wire-target')) {
     const path = target.previousElementSibling;
     const svg = svgEl.viewBox.baseVal;
@@ -123,6 +123,19 @@ export function positionWireTargets(svgEl) {
     if (path.getTotalLength() > 0) p = path.getPointAtLength(path.getTotalLength() / 2);
     target.setAttribute('transform', `translate(${p.x} ${p.y})`);
     path.addEventListener('click', () => target.dispatchEvent(new MouseEvent('click', {bubbles: true})));
+  }
+  // Browser geometry includes curves, direction changes and the hit area around each wire.
+  // Expand both the coordinate space and the physical surface; a narrower tray can then scroll it.
+  const bounds = svgEl.getBBox();
+  if (bounds.width || bounds.height) {
+    const view = svgEl.viewBox.baseVal;
+    const x = Math.min(view.x, Math.floor(bounds.x - 3));
+    const y = Math.min(view.y, Math.floor(bounds.y - 3));
+    const width = Math.max(view.x + view.width, Math.ceil(bounds.x + bounds.width + 3)) - x;
+    const height = Math.max(view.y + view.height, Math.ceil(bounds.y + bounds.height + 3)) - y;
+    svgEl.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+    svgEl.setAttribute('width', width);
+    svgEl.setAttribute('height', height);
   }
 }
 

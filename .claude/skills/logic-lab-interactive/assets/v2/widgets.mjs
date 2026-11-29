@@ -3,12 +3,13 @@ import {escapeMarkup} from './diagram.mjs';
 
 function traceWidget(container, phase, callbacks, saved) {
   const tokens = phase.allowed_tokens ?? CELL_TOKENS;
-  const answers = phase.rows.map((_, i) => ({...saved?.rows?.[i]}));
+  const answers = phase.rows.map((_, i) => Object.assign(Object.create(null), saved?.rows?.[i]));
   const head = phase.columns.map(col => `<th scope="col">${escapeMarkup(col)}</th>`).join('');
   const rows = phase.rows.map((row, i) => {
     const cells = phase.columns.map(col => {
       if (!phase.editable_cols.includes(col)) {
-        return `<td>${escapeMarkup(row.display?.[col] ?? row.inputs[col] ?? '—')}</td>`;
+        const source = row.display && Object.hasOwn(row.display, col) ? row.display : row.inputs;
+        return `<td>${escapeMarkup(Object.hasOwn(source, col) ? source[col] : '—')}</td>`;
       }
       return `<td><button type="button" class="answer-cell" data-cell-row="${i}" data-cell-col="${escapeMarkup(col)}"></button></td>`;
     }).join('');
@@ -72,7 +73,7 @@ function traceWidget(container, phase, callbacks, saved) {
         m?.rowIndex === Number(el.dataset.cellRow) && m?.col === el.dataset.cellCol));
     },
     reset() {
-      answers.forEach((_, i) => { answers[i] = {}; });
+      answers.forEach((_, i) => { answers[i] = Object.create(null); });
       cells.forEach(paint);
       select(cells[0]);
       this.showFeedback(null);
@@ -83,16 +84,20 @@ function traceWidget(container, phase, callbacks, saved) {
 function waveWidget(container, phase, callbacks, saved) {
   const slots = Array.from({length: phase.slots}, (_, i) => i);
   const channels = phase.outputs ?? [{name: phase.output_name, initial_level: phase.initial_level}];
+  const initialLevels = new Map(channels.map(ch => [ch.name, ch.initial_level]));
   const levels = phase.allow_z ? ['0', '1', 'Z'] : ['0', '1'];
   const markers = new Set(saved?.markers);
   const segments = Object.fromEntries(channels.map(({name, initial_level}) => {
     const prior = phase.outputs ? saved?.segments?.[name] : saved?.segments;
     return [name, slots.map(i => String(prior?.[i] ?? initial_level))];
   }));
-  function sampleLine(level, previous) {
-    const y = {'0': 31, '1': 9, Z: 20};
-    return `<svg viewBox="0 0 60 40" preserveAspectRatio="none" class="sample-line" aria-hidden="true">
-      <path class="sample${String(level) === 'Z' ? ' high-z' : ''}" d="M0 ${y[previous ?? level]} V${y[level]} H60"/></svg>`;
+  function sampleLine(level, previous, first = false) {
+    const y = {'0': 28, '1': 8, Z: 18};
+    const start = first ? 1 : 0;
+    const cls = String(level) === 'Z' ? 'sample high-z' : 'sample';
+    return `<svg class="sample-line" width="60" height="36" aria-hidden="true">
+      <path class="${cls}" d="M${start} ${y[previous ?? level]} V${y[level]}"/>
+      <line class="${cls}" x1="${start}" x2="100%" y1="${y[level]}" y2="${y[level]}"/></svg>`;
   }
   const input = phase.inputs.map(({name, levels: trace}) =>
     `<tr><th scope="row">${escapeMarkup(name)}</th>${slots.map(i =>
@@ -115,7 +120,8 @@ function waveWidget(container, phase, callbacks, saved) {
     buttons.forEach(el => {
       const {channel, waveSeg} = el.dataset;
       const trace = segments[channel], level = trace[waveSeg];
-      el.innerHTML = sampleLine(level, trace[waveSeg - 1]) + `<span class="wave-value">${level}</span>`;
+      const first = Number(waveSeg) === 0;
+      el.innerHTML = sampleLine(level, first ? initialLevels.get(channel) : trace[waveSeg - 1], first) + `<span class="wave-value">${level}</span>`;
       el.setAttribute('aria-label', `${channel} t${waveSeg}, 레벨 ${level}`);
     });
     for (const row of container.querySelectorAll('tbody tr')) {

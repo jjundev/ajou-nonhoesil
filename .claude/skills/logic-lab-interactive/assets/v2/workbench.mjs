@@ -1,5 +1,5 @@
 import {gradeStep, phaseForStep} from './engine.mjs';
-import {renderDiagramSvg, positionWireTargets, applyNetHighlights, escapeMarkup} from './diagram.mjs';
+import {renderDiagramSvg, layoutDiagramSvg, applyNetHighlights, escapeMarkup} from './diagram.mjs';
 import {mountWidget} from './widgets.mjs';
 
 const lesson = JSON.parse(document.getElementById('lesson-data').textContent);
@@ -164,11 +164,9 @@ function renderWorkbench() {
   byId('cue-count').hidden = !scan;
   const diagram = bonus && phase.diagram ? phase.diagram : step.diagram;
   tray.innerHTML = renderDiagramSvg(diagram, {clues: scan});
-  if (scan) {
-    tray.hidden = false;
-    tray.closest('.diagram-pane').hidden = false;
-    positionWireTargets(tray.querySelector('svg'));
-  }
+  tray.hidden = false;
+  tray.closest('.diagram-pane').hidden = false;
+  layoutDiagramSvg(tray.querySelector('svg'));
   widget = null;
   if (scan) {
     byId('widget').replaceChildren();
