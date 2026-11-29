@@ -2,12 +2,14 @@ export const CELL_TOKENS = ['0', '1', 'Q(t−1)', 'Q′(t−1)', 'X', 'Z', '금�
 
 export function evalBoolean(expr, env) {
   const tokens = [...expr.matchAll(/[A-Za-z][A-Za-z0-9_]*|[()'+·⊕]/g)];
+  // Python str.strip() also treats U+001C–001F as whitespace and leaves BOM intact.
+  const onlyWhitespace = /^[\p{White_Space}\u001C-\u001F]*$/u;
   let end = 0;
   for (const token of tokens) {
-    if (expr.slice(end, token.index).trim()) throw new Error('식에 알 수 없는 문자가 있습니다.');
+    if (!onlyWhitespace.test(expr.slice(end, token.index))) throw new Error('식에 알 수 없는 문자가 있습니다.');
     end = token.index + token[0].length;
   }
-  if (expr.slice(end).trim()) throw new Error('식에 알 수 없는 문자가 있습니다.');
+  if (!onlyWhitespace.test(expr.slice(end))) throw new Error('식에 알 수 없는 문자가 있습니다.');
   let index = 0;
   const peek = () => tokens[index]?.[0];
   const take = () => tokens[index++]?.[0];
@@ -99,7 +101,7 @@ function gateValue(kind, levels) {
     const [data, enable] = levels;
     if (!isLogicBit(enable)) return null;
     if (enable !== enabled) return 'Z';
-    return isLogicBit(data) ? data : null;
+    return data;
   }
   if (kind === 'BUF') return isLogicBit(levels[0]) ? levels[0] : null;
   if ((kind === 'AND' || kind === 'NAND') && levels.includes('0')) return kind === 'AND' ? '0' : '1';
@@ -110,15 +112,15 @@ function gateValue(kind, levels) {
   return kind === 'NAND' ? '0' : '1';
 }
 
-function hasUnresolvedFeedback(dependencies) {
+function unresolvedFeedback(dependencies) {
   // Remove pending nodes with no pending predecessor. A cycle leaves nodes behind.
   let pending = new Set(dependencies.keys());
   while (pending.size) {
     const remaining = new Set([...pending].filter(name => [...dependencies.get(name)].some(pin => pending.has(pin))));
-    if (remaining.size === pending.size) return true;
+    if (remaining.size === pending.size) break;
     pending = remaining;
   }
-  return false;
+  return pending;
 }
 
 export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
@@ -160,6 +162,9 @@ export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
     const nets = Object.fromEntries([...groups].map(([name, group]) => [name, snapshot.get(group) ?? 'Z']));
     return {status, nets, conflictNets, reason: GATE_REASONS[status]};
   }
+  const aliases = unstable => [...names].filter(name => unstable.has(groups.get(name)));
+  const sameSnapshot = (a, b) => [...a].every(([name, level]) => b.get(name) === level);
+  const history = [snapshot];
   for (let iter = 0; iter < maxIters; iter += 1) {
     const drivers = new Map([...snapshot.keys()].map(group => [group, new Set(constants.get(group))]));
     const dependencies = new Map();
@@ -185,11 +190,11 @@ export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
     }
     if (clashes.size) {
       snapshot = resolved;
-      const conflicts = [...names].filter(name => clashes.has(groups.get(name)));
-      return result('short', conflicts);
+      return result('short', aliases(clashes));
     }
-    if ([...resolved].every(([name, level]) => snapshot.get(name) === level)) {
-      if (hasUnresolvedFeedback(dependencies)) return result('oscillation');
+    if (sameSnapshot(resolved, snapshot)) {
+      const unresolved = unresolvedFeedback(dependencies);
+      if (unresolved.size) return result('oscillation', aliases(unresolved));
       const forbidden = new Set();
       for (const [a, b] of net.complement_pairs ?? []) {
         const first = snapshot.get(groups.get(a));
@@ -201,8 +206,15 @@ export function evalGateNet(net, wires, inputs, prevState = {}, maxIters = 8) {
       return forbidden.size ? result('forbidden', [...forbidden]) : result('ok');
     }
     snapshot = resolved;
+    history.push(snapshot);
   }
-  return result('oscillation');
+  // A repeated snapshot identifies the cycle. Otherwise highlight the last changing pass.
+  const prior = history.slice(0, -1);
+  const repeated = prior.findIndex(old => sameSnapshot(old, snapshot));
+  const cycle = prior.slice(repeated < 0 ? -1 : repeated);
+  const unstable = new Set([...snapshot].filter(([name, level]) => cycle.some(old => old.get(name) !== level))
+    .map(([name]) => name));
+  return result('oscillation', aliases(unstable));
 }
 
 export function phaseForStep(step, useBonus = false) {
@@ -353,6 +365,19 @@ function runTwinModel(model, inputs) {
   });
 }
 
+function twinNets(left, right, sharedOutput) {
+  const bare = [];
+  const qualified = [];
+  for (const name of new Set([...Object.keys(left), ...Object.keys(right)])) {
+    if (name === sharedOutput || (Object.hasOwn(left, name) && Object.hasOwn(right, name) && left[name] !== right[name])) {
+      qualified.push(['A.' + name, left[name]], ['B.' + name, right[name]]);
+    } else {
+      bare.push([name, left[name] ?? right[name]]);
+    }
+  }
+  return Object.fromEntries([...bare, ...qualified]);
+}
+
 function gradeTwin(phase, submission) {
   const scenarioId = submission.scenarioId ?? null;
   const scenario = phase.scenarios.find(item => item.id === scenarioId);
@@ -361,7 +386,8 @@ function gradeTwin(phase, submission) {
   const right = runTwinModel(phase.modelB, scenario.inputs);
   const diffIndex = left.findIndex(({level}, index) => level !== right[index].level);
   const sample = diffIndex === -1 ? left.length - 1 : diffIndex;
-  const nets = gradeLevels(left[sample].nets, right[sample].nets);
+  const sharedOutput = phase.modelA.output === phase.modelB.output ? phase.modelA.output : null;
+  const nets = twinNets(left[sample].nets, right[sample].nets, sharedOutput);
   if (diffIndex === -1) {
     return gradeResult('incorrect', {scenarioId, slotIndex: sample, expected: true, got: false},
       scenario.hint || '이 조건에서 두 출력이 같습니다.', nets);

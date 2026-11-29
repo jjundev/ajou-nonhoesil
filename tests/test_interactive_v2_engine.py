@@ -219,6 +219,7 @@ def test_wave_checks_multiple_channels_and_marks_no_change_event(base_lesson):
 def test_patch_uses_the_first_failed_vector_and_real_net_levels(base_lesson):
     lesson, manifest = base_lesson
     step = lesson["steps"][0]
+    step["diagram"]["nodes"] = [{"id": "buf", "ports": [{"id": "D"}, {"id": "C"}, {"id": "I"}]}]
     step.update(template="block-patch", phase2={
         "candidate_ports": {"sources": ["D", "C"], "targets": ["I"]},
         "expected_wires": [["D", "I"]],
@@ -315,3 +316,113 @@ def test_wave_rejects_unreachable_z_in_bonus_overlay(base_lesson):
         interactive_v2.load_lesson_v2(lesson, manifest)
     step["phase3_variant"]["allow_z"] = True
     assert interactive_v2.load_lesson_v2(lesson, manifest) is lesson
+
+def test_enabled_tri_state_passes_real_z_without_masking_another_driver():
+    net = {"inputs": ["D", "OFF", "ON"], "gates": [
+        {"id": "disable", "kind": "TRI_HIGH", "in": ["D", "OFF"], "out": "OPEN"},
+        {"id": "pass", "kind": "TRI_HIGH", "in": ["OPEN", "ON"], "out": "P"},
+        {"id": "drive", "kind": "BUF", "in": ["D"], "out": "Y"},
+    ]}
+    wires = [["P", "Y"]]
+    pins = {"D": 1, "OFF": 0, "ON": 1}
+    py = interactive_v2.eval_gate_net_py(net, wires, pins)
+    js = run_engine("console.log(JSON.stringify(engine.evalGateNet(...args)));", net, wires, pins)
+    assert py["status"] == js["status"] == "ok"
+    assert py["nets"] == js["nets"] == {"D": "1", "OFF": "0", "ON": "1", "OPEN": "Z", "P": "1", "Y": "1"}
+
+
+@pytest.mark.parametrize("seed", [{}, {"Y": 0}])
+def test_oscillation_reports_the_signal_and_its_patch_alias(seed):
+    net = {"inputs": ["EN"], "gates": [
+        {"id": "invert", "kind": "NAND", "in": ["EN", "FB"], "out": "Y"},
+    ]}
+    wires = [["Y", "FB"]]
+    pins = {"EN": 1}
+    py = interactive_v2.eval_gate_net_py(net, wires, pins, seed)
+    js = run_engine("console.log(JSON.stringify(engine.evalGateNet(...args)));", net, wires, pins, seed)
+    assert py["status"] == js["status"] == "oscillation"
+    assert py["conflict_nets"] == js["conflictNets"] == ["FB", "Y"]
+
+
+def test_patch_requires_ordinary_and_bonus_candidate_ports_in_the_diagram(base_lesson):
+    lesson, manifest = base_lesson
+    step = lesson["steps"][0]
+    step.update(template="block-patch", phase2={
+        "candidate_ports": {"sources": ["D"], "targets": ["I"]},
+        "expected_wires": [["D", "I"]],
+        "net": {"inputs": ["D"], "gates": [{"id": "g", "kind": "BUF", "in": ["I"], "out": "Q"}]},
+        "testbench": [{"inputs": {"D": 1}, "expected": {"Q": "1"}}],
+    })
+    with pytest.raises(ValueError, match="s1.*candidate_ports.*D"):
+        interactive_v2.load_lesson_v2(lesson, manifest)
+
+    step["diagram"]["nodes"] = [{"id": "buf", "ports": [{"id": "D"}, {"id": "I"}]}]
+    assert interactive_v2.load_lesson_v2(lesson, manifest) is lesson
+    step["phase3_variant"] = {"prompt": "보너스", "diagram": {**step["diagram"], "nodes": []}}
+    with pytest.raises(ValueError, match="s1.*phase3_variant.*candidate_ports"):
+        interactive_v2.load_lesson_v2(lesson, manifest)
+    step["phase3_variant"]["diagram"]["nodes"] = step["diagram"]["nodes"]
+    assert interactive_v2.load_lesson_v2(lesson, manifest) is lesson
+
+
+def test_twin_keeps_both_levels_when_model_outputs_share_a_name(base_lesson):
+    lesson, manifest = base_lesson
+    step = lesson["steps"][0]
+    step.update(template="twin-diff", phase2={
+        "modelA": {"kind": "boolean", "output": "Q", "expressions": {"Q": "D"}},
+        "modelB": {"kind": "boolean", "output": "Q", "expressions": {"Q": "D·C"}},
+        "scenarios": [{"id": "split", "label": "다름", "inputs": [{"D": 1, "C": 0}],
+                       "expectedA": [1], "expectedB": [0], "differs": True}],
+        "chain_slots": [{"label": item, "options": ["예", "아니오"], "answer": 0} for item in ("입력", "경계", "결과")],
+    })
+    interactive_v2.load_lesson_v2(lesson, manifest)
+    result = run_engine(
+        "console.log(JSON.stringify(engine.gradeStep(args[0],{scenarioId:'split',chain:[1,0,0]})));",
+        step,
+    )
+    assert result["highlightNets"] == {"D": "1", "C": "0", "A.Q": "1", "B.Q": "0"}
+
+
+@pytest.mark.parametrize("display", ["1", "1 (유지)", "↑", "0→1"])
+def test_table_rejects_display_inconsistent_with_graded_input(base_lesson, display):
+    lesson, manifest = base_lesson
+    phase = lesson["steps"][0]["phase2"]
+    phase["initial_inputs"] = {"PR": 0}
+    phase["rows"][0]["prev_inputs"] = {"PR": 1}
+    phase["rows"][0]["display"] = {"PR": display}
+    with pytest.raises(ValueError, match=r"s1.*display.PR"):
+        interactive_v2.load_lesson_v2(lesson, manifest)
+
+
+def test_table_accepts_display_matching_effective_previous_input(base_lesson):
+    lesson, manifest = base_lesson
+    phase = lesson["steps"][0]["phase2"]
+    phase["initial_inputs"] = {"PR": 0}
+    row = phase["rows"][0]
+    row["prev_inputs"] = {"PR": 1}
+    for display in ("↓", "1→0", "0 (리셋)", "X", "비동기 리셋"):
+        row["display"] = {"PR": display}
+        assert interactive_v2.load_lesson_v2(lesson, manifest) is lesson
+    row["display"] = {"PR": "0 (유지)"}
+    with pytest.raises(ValueError, match=r"s1.*display.PR"):
+        interactive_v2.load_lesson_v2(lesson, manifest)
+    del row["prev_inputs"]
+    assert interactive_v2.load_lesson_v2(lesson, manifest) is lesson
+
+
+def test_boolean_matches_python_whitespace_boundaries():
+    expressions = [f"A{space}· B" for space in ("\u0085", "\u001c", "\u001f", "\u202f", "\u00a0", "\ufeff", "\u200b")]
+
+    def py_eval(expression):
+        try:
+            return eval_boolean(expression, {"A": 1, "B": 1})
+        except ValueError:
+            return None
+
+    js = run_engine(
+        "console.log(JSON.stringify(args[0].map(text=>{"
+        "try { return engine.evalBoolean(text,{A:1,B:1}); } catch { return null; }})));",
+        expressions,
+    )
+    assert [py_eval(expression) for expression in expressions] == [1, 1, 1, 1, 1, None, None]
+    assert js == [1, 1, 1, 1, 1, None, None]

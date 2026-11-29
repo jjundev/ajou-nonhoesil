@@ -1,5 +1,7 @@
 """Executable lesson contracts for the offline digital logic workbench."""
 
+import re
+
 from .boolexpr import eval_boolean
 from .review_pack.manifest import safe_relative
 
@@ -155,9 +157,7 @@ def _gate_value(kind, levels):
         data, enable = levels
         if enable == ("1" if target == "0" else "0"):
             return "Z"
-        if enable == target and data in ("0", "1"):
-            return data
-        return None
+        return data if enable == target else None
     if kind == "BUF":
         return levels[0] if levels[0] in ("0", "1") else None
     if kind in ("AND", "NAND") and "0" in levels:
@@ -179,7 +179,7 @@ def _unresolved_feedback(dependencies):
     while True:
         remaining = {name for name in pending if dependencies[name] & pending}
         if remaining == pending:
-            return bool(remaining)
+            return remaining
         pending = remaining
 
 
@@ -233,6 +233,10 @@ def eval_gate_net_py(
             "reason": REASONS[status],
         }
 
+    def aliases(unstable):
+        return [name for name, group in groups.items() if group in unstable]
+
+    history = [snapshot]
     for _ in range(max_iters):
         drivers = {group: set(constants.get(group, ())) for group in snapshot}
         dependencies = {}
@@ -248,17 +252,22 @@ def eval_gate_net_py(
             resolved[name] = (None if None in values else next(iter(bits), "Z")) if name not in clashes else "Z"
         if clashes:
             snapshot = resolved
-            return result("short", (name for name, group in groups.items() if group in clashes))
+            return result("short", aliases(clashes))
         if resolved == snapshot:
-            if _unresolved_feedback(dependencies):
-                return result("oscillation")
+            unresolved = _unresolved_feedback(dependencies)
+            if unresolved:
+                return result("oscillation", aliases(unresolved))
             forbidden = list(dict.fromkeys(name for a, b in net.get("complement_pairs", [])
                                            if snapshot[groups[a]] == snapshot[groups[b]]
                                            and snapshot[groups[a]] in ("0", "1")
                                            for name in (a, b)))
             return result("forbidden", forbidden) if forbidden else result("ok")
         snapshot = resolved
-    return result("oscillation")
+        history.append(snapshot)
+    # If a snapshot repeats, report all nets that changed during the last cycle.
+    first = next((i for i, old in enumerate(history[:-1]) if old == snapshot), len(history) - 2)
+    unstable = {group for old in history[first:-1] for group in snapshot if old[group] != snapshot[group]}
+    return result("oscillation", aliases(unstable))
 
 
 def _check_model(model, field):
@@ -303,6 +312,34 @@ def _expect(actual, expected, field):
     _require(actual == expected, field, f"평가기 결과 {actual!r}, 원고 정답 {expected!r}")
 
 
+def _validate_display(display, columns, inputs, previous, field):
+    for name, label in _object(display, field).items():
+        cell = f"{field}.{name}"
+        _require(name in columns, cell, "표에 있는 열을 지정하세요.")
+        _require(isinstance(label, str) or type(label) is int and label in (0, 1),
+                 cell, "표시값은 텍스트 또는 0/1이어야 합니다.")
+        if name not in inputs:
+            continue
+        label = str(label).strip()
+        transition = re.fullmatch(r"([01])\s*→\s*([01])(?:\s*\([^()]*\))?", label)
+        marker = re.fullmatch(r"([01↑↓])(?:\s*(?:\(([^()]*)\)|\[([^\[\]]*)\]|(유지|stable)))?",
+                              label, re.IGNORECASE)
+        before, after = previous.get(name), inputs[name]
+        if transition:
+            _require(tuple(map(int, transition.groups())) == (before, after),
+                     cell, "표시된 전이가 실제 입력과 다릅니다.")
+        elif marker:
+            symbol, *notes = marker.groups()
+            if symbol in ("↑", "↓"):
+                edge = (0, 1) if symbol == "↑" else (1, 0)
+                _require(edge == (before, after), cell, "표시된 엣지가 실제 입력과 다릅니다.")
+            else:
+                _require(int(symbol) == after, cell, "표시된 논리값이 실제 입력과 다릅니다.")
+                note = next((note.strip().casefold() for note in notes if note), "")
+                if note in ("유지", "stable"):
+                    _require(before == after, cell, "유지 표시에 해당하는 직전 입력값이 필요합니다.")
+
+
 def _validate_table(phase):
     model = _check_model(phase.get("evaluator"), "evaluator")
     cols = set(_names(phase.get("columns"), "columns"))
@@ -318,8 +355,7 @@ def _validate_table(phase):
         state = {**state, **_values(row.get("prev", {}), f"{field}.prev", lambda v, f: _level(v, f, CELL_TOKENS))}
         before = {**previous, **_values(row.get("prev_inputs", {}), f"{field}.prev_inputs", _bit)}
         if "display" in row:
-            _require(_object(row["display"], f"{field}.display").keys() <= cols,
-                     f"{field}.display", "표에 있는 열을 지정하세요.")
+            _validate_display(row["display"], cols, inputs, before, f"{field}.display")
         expected = _values(row.get("expected"), f"{field}.expected", lambda v, f: _level(v, f, CELL_TOKENS))
         _require(set(editable) == expected.keys(), f"{field}.expected", "편집 칸 전부의 정답이 필요합니다.")
         for col, token in expected.items():
@@ -391,7 +427,7 @@ def _validate_wave(phase):
         _values(phase["slot_reasons"], "slot_reasons", _text)
 
 
-def _validate_patch(phase):
+def _validate_patch(phase, diagram):
     net = phase.get("net")
     names = _net_names(net)
     ports = _object(phase.get("candidate_ports"), "candidate_ports")
@@ -399,6 +435,9 @@ def _validate_patch(phase):
     targets = set(_names(ports.get("targets"), "candidate_ports.targets"))
     _require(sources | targets <= names.keys() and not sources & targets,
              "candidate_ports", "등록된 넷을 출발 또는 도착 단자로 지정하세요.")
+    _, ports_in_diagram = _diagram_ids(diagram)
+    missing = sorted((sources | targets) - set(ports_in_diagram))
+    _require(not missing, "candidate_ports", f"다이어그램에 대응 포트가 없습니다. {', '.join(missing)}")
     wires = _pairs(phase.get("expected_wires"), names, "expected_wires")
     _require(all(a in sources and b in targets for a, b in wires), "expected_wires", "출발·도착 단자를 확인하세요.")
     for i, vector in enumerate(_list(phase.get("testbench"), "testbench")):
@@ -487,31 +526,41 @@ def _diagram_ids(diagram):
         for field in ("id", "net"):
             if field in wire:
                 wire_names.append(_text(wire[field], f"diagram.wires.{field}"))
-    cues = _unique_ids(diagram.get("cues"), "diagram.cues")
+    cues = _unique_ids(diagram.get("cues"), "diagram.cues", nonempty=False)
     for cue in diagram["cues"]:
         _text(cue.get("label"), f"diagram.cues.{cue['id']}.label")
         if "target" in cue:
             _require(cue["target"] in [*nodes, *port_ids, *wire_names], f"diagram.cues.{cue['id']}.target", "단서가 연결된 노드, 포트, 신호선을 확인하세요.")
         if "hint" in cue:
             _text(cue["hint"], f"diagram.cues.{cue['id']}.hint")
-    return cues
+    return cues, port_ids
 
 
 def validate_step_solution_py(step):
     """Validate the declared answers for the ordinary exercise and its optional overlay."""
-    validators = {"table-trace": _validate_table, "wave-draw": _validate_wave,
-                  "block-patch": _validate_patch, "twin-diff": _validate_twin}
+    validators = {"table-trace": _validate_table, "wave-draw": _validate_wave, "twin-diff": _validate_twin}
     label = _text(_object(step, "step").get("id"), "step.id")
     template = step.get("template")
-    _require(isinstance(template, str) and template in validators, label, "등록된 단계 template를 지정하세요.")
+    _require(isinstance(template, str) and (template in validators or template == "block-patch"),
+             label, "등록된 단계 template를 지정하세요.")
+
+    def validate(phase, diagram):
+        if template == "block-patch":
+            _validate_patch(phase, diagram)
+        else:
+            validators[template](phase)
+
     try:
         phase = _object(step.get("phase2"), "phase2")
-        validators[template](phase)
+        diagram = step.get("diagram")
+        validate(phase, diagram)
         if "phase3_variant" in step:
             variant = _object(step["phase3_variant"], "phase3_variant")
             try:
                 _text(variant.get("prompt"), "prompt")
-                validators[template]({**phase, **variant})
+                if "diagram" in variant and template != "block-patch":
+                    _diagram_ids(variant["diagram"])
+                validate({**phase, **variant}, variant.get("diagram", diagram))
             except ValueError as exc:
                 raise ValueError(f"phase3_variant: {exc}") from exc
     except ValueError as exc:
@@ -550,7 +599,7 @@ def load_lesson_v2(lesson: dict, manifest: dict) -> dict:
     for step in steps:
         try:
             _text(step.get("title"), "title")
-            cues = _diagram_ids(step.get("diagram"))
+            cues, _ = _diagram_ids(step.get("diagram"))
             phase = _object(step.get("phase1"), "phase1")
             _text(phase.get("prompt"), "phase1.prompt")
             _text(phase.get("start_prompt"), "phase1.start_prompt")
