@@ -639,8 +639,9 @@ def test_d_latch_transition_matches_every_handout_row():
 
 @pytest.mark.parametrize('width,theme', [(1440, 'light'), (1440, 'dark'), (375, 'light'), (375, 'dark')])
 def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors(tmp_path, width, theme):
-    from playwright.sync_api import sync_playwright
     from scripts.lab import interactive
+
+    playwright = pytest.importorskip('playwright.sync_api')
 
     stage = tmp_path / 'stage_06'
     paths = interactive.prepare_existing(ROOT, ROOT / '복습노트/실험06', stage, reviewed_only=False)
@@ -653,66 +654,69 @@ def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors
     assert not (stage / '실험06_인터랙티브_d-latch.html').exists()
     explanation = (stage / '실험06_문제설명.html').read_text(encoding='utf-8')
 
-    with sync_playwright() as runner, runner.chromium.launch() as browser:
-        page = browser.new_page(viewport={'width': width, 'height': 812 if width == 375 else 900},
-                                color_scheme=theme, offline=True, has_touch=width == 375)
-        errors, external = [], []
-        page.on('pageerror', lambda err: errors.append(str(err)))
-        page.on('request', lambda req: external.append(req.url) if req.url.startswith(('http:', 'https:')) else None)
+    with playwright.sync_playwright() as runner:
+        if not Path(runner.chromium.executable_path).exists():
+            pytest.skip('Playwright Chromium is needed for the offline interaction check')
+        with runner.chromium.launch() as browser:
+            page = browser.new_page(viewport={'width': width, 'height': 812 if width == 375 else 900},
+                                    color_scheme=theme, offline=True, has_touch=width == 375)
+            errors, external = [], []
+            page.on('pageerror', lambda err: errors.append(str(err)))
+            page.on('request', lambda req: external.append(req.url) if req.url.startswith(('http:', 'https:')) else None)
 
-        def check_layout():
-            assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
-            small = page.locator('button:visible, select:visible, #options label:visible, '
-                                 '[data-part]:visible, [data-port] .hit-region:visible').evaluate_all(
-                """els => els.filter(el => {const r = el.getBoundingClientRect();
-                return r.width < 44 || r.height < 44}).map(el => el.outerHTML.slice(0, 100))""")
-            assert not small, (path.name, step['id'], width, theme, small)
-            for tray in page.locator('#diagram-tray:visible, .widget-scroll:visible').all():
-                wide = tray.evaluate('el => el.scrollWidth > el.clientWidth')
-                hint = tray.get_attribute('data-scroll-hint')
-                assert page.locator(f'#{hint}').is_visible() == wide
-                assert tray.get_attribute('tabindex') == ('0' if wide else None)
+            def check_layout():
+                assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+                small = page.locator('button:visible, select:visible, #options label:visible, '
+                                     '[data-part]:visible, [data-port] .hit-region:visible').evaluate_all(
+                    """els => els.filter(el => {const r = el.getBoundingClientRect();
+                    return r.width < 44 || r.height < 44}).map(el => el.outerHTML.slice(0, 100))""")
+                assert not small, (path.name, step['id'], width, theme, small)
+                for tray in page.locator('#diagram-tray:visible, .widget-scroll:visible').all():
+                    wide = tray.evaluate('el => el.scrollWidth > el.clientWidth')
+                    hint = tray.get_attribute('data-scroll-hint')
+                    assert page.locator(f'#{hint}').is_visible() == wide
+                    assert tray.get_attribute('tabindex') == ('0' if wide else None)
 
-        for path in paths:
-            page.goto(path.as_uri())
-            assert not page.locator('script[src], link[href]').count()
-            assert page.locator('html').get_attribute('data-theme') == theme
-            lesson = page.locator('#lesson-data').evaluate('el => JSON.parse(el.textContent)')
-            assert page.locator('.lesson-links a').evaluate_all('''
-                links => links.every(a => {
-                    const text = document.createRange();
-                    text.selectNodeContents(a);
-                    return text.getBoundingClientRect().width <= a.getBoundingClientRect().width + 1;
-                })''')
-            links = page.locator('.lesson-links a').evaluate_all('els => els.map(a => a.getAttribute("href"))')
-            assert links == ['실험06_문제설명.html#' + item['id'] for item in lesson['target_problems']]
-            assert all(f'id="{item["id"]}"' in explanation for item in lesson['target_problems'])
-            for step in lesson['steps']:
-                page.locator(f'[data-step-tab="{step["id"]}"]').press('Enter')
-                check_layout()
-                scan = step['phase1']
-                for cue in scan['required_cues']:
-                    target = page.locator(f'[data-cue-id="{cue}"]')
-                    if width == 375:
-                        target.tap()
-                    else:
-                        target.press('Enter')
-                page.locator(f'#options input[value="{scan["start_answer"]}"]').check()
-                page.locator('#phase1-submit').press('Enter')
-                assert page.locator('#wb-root').get_attribute('data-phase') == '2'
-                if step['template'] == 'table-trace':
-                    headers = page.locator('.trace-table thead th')
-                    assert '단계' not in headers.all_text_contents()
-                    assert headers.evaluate_all("els => els.every(el => getComputedStyle(el).whiteSpace === 'nowrap')")
-                check_layout()
-                if width == 375 and step['template'] == 'block-patch':
-                    for source, target in step['phase2']['expected_wires']:
-                        for port in (source, target):
-                            page.locator(f'[data-port="{port}"] .hit-region').tap()
-                    page.locator('#check-answer').tap()
-                    assert page.locator('#step-complete-bar').is_visible(), (path.name, step['id'])
-        assert errors == []
-        assert external == []
+            for path in paths:
+                page.goto(path.as_uri())
+                assert not page.locator('script[src], link[href]').count()
+                assert page.locator('html').get_attribute('data-theme') == theme
+                lesson = page.locator('#lesson-data').evaluate('el => JSON.parse(el.textContent)')
+                assert page.locator('.lesson-links a').evaluate_all('''
+                    links => links.every(a => {
+                        const text = document.createRange();
+                        text.selectNodeContents(a);
+                        return text.getBoundingClientRect().width <= a.getBoundingClientRect().width + 1;
+                    })''')
+                links = page.locator('.lesson-links a').evaluate_all('els => els.map(a => a.getAttribute("href"))')
+                assert links == ['실험06_문제설명.html#' + item['id'] for item in lesson['target_problems']]
+                assert all(f'id="{item["id"]}"' in explanation for item in lesson['target_problems'])
+                for step in lesson['steps']:
+                    page.locator(f'[data-step-tab="{step["id"]}"]').press('Enter')
+                    check_layout()
+                    scan = step['phase1']
+                    for cue in scan['required_cues']:
+                        target = page.locator(f'[data-cue-id="{cue}"]')
+                        if width == 375:
+                            target.tap()
+                        else:
+                            target.press('Enter')
+                    page.locator(f'#options input[value="{scan["start_answer"]}"]').check()
+                    page.locator('#phase1-submit').press('Enter')
+                    assert page.locator('#wb-root').get_attribute('data-phase') == '2'
+                    if step['template'] == 'table-trace':
+                        headers = page.locator('.trace-table thead th')
+                        assert '단계' not in headers.all_text_contents()
+                        assert headers.evaluate_all("els => els.every(el => getComputedStyle(el).whiteSpace === 'nowrap')")
+                    check_layout()
+                    if width == 375 and step['template'] == 'block-patch':
+                        for source, target in step['phase2']['expected_wires']:
+                            for port in (source, target):
+                                page.locator(f'[data-port="{port}"] .hit-region').tap()
+                        page.locator('#check-answer').tap()
+                        assert page.locator('#step-complete-bar').is_visible(), (path.name, step['id'])
+            assert errors == []
+            assert external == []
 
 
 def test_lab06_jk_pilot_distinguishes_sampled_reversed_shorted_and_live_feedback():
