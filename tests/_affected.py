@@ -66,6 +66,8 @@ _PACK = ('복습노트/**', '.claude/skills/logic-lab-review-pack/**')
 # 빈 튜플은 "직접 읽는 게 파이썬 쪽 기록에 다 남는다" 는 뜻이다(적어 두어야 가드가 통과한다).
 EXTRA_DEPS: dict[str, tuple[str, ...]] = {
     # playwright·Chrome·node 가 팩 HTML 과 그것이 부르는 자산을 직접 연다 — 파이썬 쪽 기록에 안 남는다.
+    'tests/test_logic_lab_interactive.py': ('.claude/skills/logic-lab-interactive/**', '복습노트/실험06/**'),
+    'tests/test_interactive_v2_engine.py': ('.claude/skills/logic-lab-interactive/assets/**',),
     'tests/test_review_pack_explanation_browser.py': _PACK,
     'tests/test_review_pack_panel_titles_browser.py': _PACK,
     'tests/test_review_pack_navigation_browser.py': _PACK,

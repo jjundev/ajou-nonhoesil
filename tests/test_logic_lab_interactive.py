@@ -7,6 +7,7 @@ import pytest
 from scripts.lab import standalone_note
 
 ROOT = Path(__file__).resolve().parents[1]
+V1_FIXTURES = ROOT / 'tests/fixtures/interactive-v1'
 
 
 def test_74hc76_transition_against_t3():
@@ -54,7 +55,7 @@ def test_74hc76_transition_against_t3():
 def only_legacy_registration(interactive, monkeypatch):
     # The fixture manifest has only the original lesson's topic.
     def legacy_only(directory, manifest):
-        author = directory / f"{manifest['experiment']:02d}.json"
+        author = V1_FIXTURES / "06.json"
         yield author, interactive.Attachment(interactive.load_lesson(author, manifest), None)
 
     monkeypatch.setattr(interactive, 'registered_lessons', legacy_only)
@@ -400,7 +401,9 @@ def test_checked_attachment_rejects_missing_or_stale_receipt(tmp_path):
 
     repo = tmp_path / 'repo'
     skill = repo / interactive.SKILL
-    shutil.copytree(ROOT / interactive.SKILL, skill, ignore=shutil.ignore_patterns('06'))
+    shutil.copytree(ROOT / interactive.SKILL, skill, ignore=shutil.ignore_patterns('lessons'))
+    (skill / 'lessons').mkdir()
+    shutil.copy2(V1_FIXTURES / '06.json', skill / 'lessons/06.json')
     font_folder = interactive.FONT_VENDOR / 'pretendard'
     shutil.copytree(ROOT / font_folder, repo / font_folder)
     author = skill / 'lessons/06.json'
@@ -433,13 +436,13 @@ def test_checked_attachment_rejects_missing_or_stale_receipt(tmp_path):
 
 
 def test_multiple_registered_lessons_rebuild_and_publish_gate(tmp_path):
-    import shutil
-
     from scripts.lab import interactive
 
     repo = tmp_path / 'repo'
     skill = repo / interactive.SKILL
-    shutil.copytree(ROOT / interactive.SKILL, skill, ignore=shutil.ignore_patterns('06'))
+    shutil.copytree(ROOT / interactive.SKILL, skill, ignore=shutil.ignore_patterns('lessons'))
+    (skill / 'lessons').mkdir()
+    shutil.copy2(V1_FIXTURES / '06.json', skill / 'lessons/06.json')
     shutil.copytree(ROOT / interactive.FONT_VENDOR, repo / interactive.FONT_VENDOR)
     lessons = skill / 'lessons'
     legacy = interactive.read_json(lessons / '06.json')
@@ -465,9 +468,12 @@ def test_multiple_registered_lessons_rebuild_and_publish_gate(tmp_path):
         '실험06_인터랙티브_edge-practice.html',
         '실험06_인터랙티브_reset-practice.html',
     }
-    assert interactive.digest(folder / '실험06_인터랙티브_74HC76.html') == (
-        interactive.read_json(lessons / '06.verification.json')['basis']['html_sha256']
-    )
+    base_evidence = interactive.read_json(evidence_dir / '74hc76/verification.json')
+    assert interactive.digest(folder / '실험06_인터랙티브_74HC76.html') == base_evidence['html_sha256']
+    interactive.write_json(lessons / '06.verification.json', {
+        'basis': base_evidence,
+        'checks': {name: {'status': 'pass'} for name in interactive.REQUIRED_CHECKS},
+    })
     first_note = note.read_bytes()
     assert first_note.count(b'data-interactive-lab=') == 3
     for lesson_id in ('edge-practice', 'reset-practice'):
@@ -497,7 +503,7 @@ def test_d_latch_prediction_moves_without_resetting_the_experiment(tmp_path):
 
     playwright = pytest.importorskip('playwright.sync_api')
     assets = ROOT / interactive.SKILL / 'assets'
-    lesson = interactive.read_json(ROOT / interactive.SKILL / 'lessons/06/d-latch.json')
+    lesson = interactive.read_json(V1_FIXTURES / 'd-latch.json')
     path = tmp_path / 'd-latch.html'
     path.write_text(interactive.render(lesson, assets, '실험06_실험설명.html', ROOT / interactive.FONT_VENDOR),
                     encoding='utf-8')
@@ -540,22 +546,32 @@ def test_d_latch_prediction_moves_without_resetting_the_experiment(tmp_path):
             expect(hint).to_contain_text('E를 0으로 내리기')
             advance.press('Enter')
             expect(hint).to_contain_text('D를 0으로 내리기')
-            halfway = wave.inner_html()
+            def trace_snapshot():
+                # Resizing redraws the SVG at new coordinates. Inspect the signal history,
+                # masked samples and timeline cursor that the student can actually observe.
+                return (
+                    wave.locator('svg').get_attribute('aria-label'),
+                    wave.locator('[data-signal="Q"] text').all_text_contents(),
+                    page.locator('#position').inner_text(),
+                )
+
+            halfway = trace_snapshot()
             card.get_by_role('button', name='예측 건너뛰기', exact=True).click()
             expect(card).to_be_hidden()
             expect(page.locator('#position')).to_have_text('1 / 1')
-            assert wave.inner_html() == halfway
+            assert trace_snapshot() == halfway
             advance.press('Enter')
             expect(page.locator('#position')).to_have_text('2 / 2')
             page.get_by_role('button', name='E를 다시 열기 전에 예측하기', exact=True).click()
             answer = page.get_by_role('radio', name='② E를 1로 올릴 때')
             answer.check()
-            masked = wave.inner_html()
+            masked = trace_snapshot()
+            assert '나머지는 예측 후 공개' in masked[0] and '?' in masked[1]
 
             right.click()
             expect(center).to_be_visible()
             expect(answer).to_be_checked()
-            assert wave.inner_html() == masked
+            assert trace_snapshot() == masked
             right.click()
             expect(sidebar).to_be_visible()
             answer.focus()
@@ -571,12 +587,13 @@ def test_d_latch_prediction_moves_without_resetting_the_experiment(tmp_path):
             expect(wave).to_be_focused()
             expect(page.locator('#feedback')).to_contain_text('맞았어요')
             expect(page.locator('[data-led="Q"]')).to_have_attribute('data-level', '0')
-            revealed = wave.inner_html()
+            revealed = trace_snapshot()
+            assert '나머지는 예측 후 공개' not in revealed[0] and '?' not in revealed[1]
             assert revealed != masked
             right.click()
             expect(center).to_be_visible()
             expect(page.locator('#feedback')).to_contain_text('맞았어요')
-            assert wave.inner_html() == revealed
+            assert trace_snapshot() == revealed
             right.click()
             expect(sidebar).to_be_visible()
             expect(card).to_have_count(1)
@@ -588,7 +605,7 @@ def test_d_latch_prediction_moves_without_resetting_the_experiment(tmp_path):
             expect(wave).to_be_focused()
             expect(page.locator('#position')).to_have_text('2 / 2')
             expect(page.locator('[data-led="Q"]')).to_have_attribute('data-level', '0')
-            assert wave.inner_html() == revealed
+            assert trace_snapshot() == revealed
             page.locator('#previous').press('Enter')
             expect(page.locator('[data-led="Q"]')).to_have_attribute('data-level', '1')
 
@@ -618,3 +635,111 @@ def test_d_latch_transition_matches_every_handout_row():
         }
         assert.equal(transition({E: 0, D: 0, Q: 0}, {pin: 'Q', value: 1}).accepted, false);
     '''], cwd=ROOT, check=True)
+
+
+@pytest.mark.parametrize('width,theme', [(1440, 'light'), (1440, 'dark'), (375, 'light'), (375, 'dark')])
+def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors(tmp_path, width, theme):
+    from playwright.sync_api import sync_playwright
+    from scripts.lab import interactive
+
+    stage = tmp_path / 'stage_06'
+    paths = interactive.prepare_existing(ROOT, ROOT / '복습노트/실험06', stage, reviewed_only=False)
+    assert [p.name for p in paths] == [
+        '실험06_인터랙티브_74hc76-trace.html',
+        '실험06_인터랙티브_latch-to-jk-patch.html',
+        '실험06_인터랙티브_level-edge-diff.html',
+    ]
+    assert not (stage / '실험06_인터랙티브_74HC76.html').exists()
+    assert not (stage / '실험06_인터랙티브_d-latch.html').exists()
+    explanation = (stage / '실험06_문제설명.html').read_text(encoding='utf-8')
+
+    with sync_playwright() as runner, runner.chromium.launch() as browser:
+        page = browser.new_page(viewport={'width': width, 'height': 812 if width == 375 else 900},
+                                color_scheme=theme, offline=True, has_touch=width == 375)
+        errors, external = [], []
+        page.on('pageerror', lambda err: errors.append(str(err)))
+        page.on('request', lambda req: external.append(req.url) if req.url.startswith(('http:', 'https:')) else None)
+
+        def check_layout():
+            assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+            small = page.locator('button:visible, select:visible, #options label:visible, '
+                                 '[data-part]:visible, [data-port] .hit-region:visible').evaluate_all(
+                """els => els.filter(el => {const r = el.getBoundingClientRect();
+                return r.width < 44 || r.height < 44}).map(el => el.outerHTML.slice(0, 100))""")
+            assert not small, (path.name, step['id'], width, theme, small)
+            for tray in page.locator('#diagram-tray:visible, .widget-scroll:visible').all():
+                wide = tray.evaluate('el => el.scrollWidth > el.clientWidth')
+                hint = tray.get_attribute('data-scroll-hint')
+                assert page.locator(f'#{hint}').is_visible() == wide
+                assert tray.get_attribute('tabindex') == ('0' if wide else None)
+
+        for path in paths:
+            page.goto(path.as_uri())
+            assert not page.locator('script[src], link[href]').count()
+            assert page.locator('html').get_attribute('data-theme') == theme
+            lesson = page.locator('#lesson-data').evaluate('el => JSON.parse(el.textContent)')
+            assert page.locator('.lesson-links a').evaluate_all('''
+                links => links.every(a => {
+                    const text = document.createRange();
+                    text.selectNodeContents(a);
+                    return text.getBoundingClientRect().width <= a.getBoundingClientRect().width + 1;
+                })''')
+            links = page.locator('.lesson-links a').evaluate_all('els => els.map(a => a.getAttribute("href"))')
+            assert links == ['실험06_문제설명.html#' + item['id'] for item in lesson['target_problems']]
+            assert all(f'id="{item["id"]}"' in explanation for item in lesson['target_problems'])
+            for step in lesson['steps']:
+                page.locator(f'[data-step-tab="{step["id"]}"]').press('Enter')
+                check_layout()
+                scan = step['phase1']
+                for cue in scan['required_cues']:
+                    target = page.locator(f'[data-cue-id="{cue}"]')
+                    if width == 375:
+                        target.tap()
+                    else:
+                        target.press('Enter')
+                page.locator(f'#options input[value="{scan["start_answer"]}"]').check()
+                page.locator('#phase1-submit').press('Enter')
+                assert page.locator('#wb-root').get_attribute('data-phase') == '2'
+                if step['template'] == 'table-trace':
+                    headers = page.locator('.trace-table thead th')
+                    assert '단계' not in headers.all_text_contents()
+                    assert headers.evaluate_all("els => els.every(el => getComputedStyle(el).whiteSpace === 'nowrap')")
+                check_layout()
+                if width == 375 and step['template'] == 'block-patch':
+                    for source, target in step['phase2']['expected_wires']:
+                        for port in (source, target):
+                            page.locator(f'[data-port="{port}"] .hit-region').tap()
+                    page.locator('#check-answer').tap()
+                    assert page.locator('#step-complete-bar').is_visible(), (path.name, step['id'])
+        assert errors == []
+        assert external == []
+
+
+def test_lab06_jk_pilot_distinguishes_sampled_reversed_shorted_and_live_feedback():
+    from scripts.lab import interactive, interactive_v2
+
+    author = ROOT / interactive.SKILL / 'lessons/06/latch-to-jk-patch.json'
+    steps = {s['id']: s for s in interactive.read_json(author)['steps']}
+    phase = steps['jk-feedback-patch']['phase2']
+    tested = set()
+    for vector in phase['testbench']:
+        pins, seed = vector['inputs'], vector['prev']
+        if (pins['J'], pins['K'], pins['E']) != (1, 1, 1):
+            continue
+        q = seed['Q']
+        tested.add(q)
+
+        def simulate(pairs):
+            return interactive_v2.eval_gate_net_py(phase['net'], pairs, pins, seed)
+
+        correct = simulate(phase['expected_wires'])
+        assert (correct['status'], correct['nets']['Q'], correct['nets']['Qbar']) == ('ok', str(1 - q), str(q))
+        reverse = simulate([['Qold', 'J_FB'], ['Qpold', 'K_FB']])
+        assert (reverse['status'], reverse['nets']['Q']) == ('ok', str(q))
+        short = simulate([['Qold', 'J_FB'], ['Qpold', 'J_FB']])
+        assert short['status'] == 'short'
+        assert {'Qold', 'Qpold', 'J_FB'} <= set(short['conflict_nets'])
+        live = simulate([['Qbar', 'J_FB'], ['Q', 'K_FB']])
+        assert live['status'] == 'oscillation'
+        assert {'Q', 'Qbar'} <= set(live['conflict_nets'])
+    assert tested == {0, 1}

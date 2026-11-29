@@ -16,7 +16,8 @@ function traceWidget(container, phase, callbacks, saved) {
     return `<tr><th scope="row">${i + 1}</th>${cells}</tr>`;
   }).join('');
   container.innerHTML = `<p class="widget-instruction">빈칸을 선택하고 값을 입력하세요.</p>
-    <div class="widget-scroll"><table class="trace-table"><thead><tr><th scope="col">행</th>${head}</tr></thead>
+    <p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 상태표를 좌우로 스크롤할 수 있습니다.</p>
+    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="trace-table"><thead><tr><th scope="col">행</th>${head}</tr></thead>
     <tbody>${rows}</tbody></table></div>
     <div class="keypad" role="group" aria-label="셀 입력">${tokens.map(token =>
       `<button type="button" data-token="${escapeMarkup(token)}">${escapeMarkup(token)}</button>`).join('')}</div>`;
@@ -105,7 +106,8 @@ function waveWidget(container, phase, callbacks, saved) {
   const outputs = channels.map(({name}) => `<tr class="wave-out"><th scope="row">${escapeMarkup(name)}</th>${slots.map(i =>
     `<td><button type="button" data-channel="${escapeMarkup(name)}" data-wave-seg="${i}"></button></td>`).join('')}</tr>`).join('');
   container.innerHTML = `<p class="widget-instruction">유효한 시점에 마커를 찍고, 출력 구간을 눌러 레벨을 바꾸세요.</p>
-    <div class="widget-scroll"><table class="wave-table"><thead><tr><th scope="col">시점</th>
+    <p class="scroll-hint" id="widget-scroll-hint" hidden>↔ 파형을 좌우로 스크롤할 수 있습니다.</p>
+    <div class="widget-scroll" data-scroll-hint="widget-scroll-hint"><table class="wave-table"><thead><tr><th scope="col">시점</th>
     ${slots.map(i => `<th scope="col">t${i}</th>`).join('')}</tr></thead><tbody>
     <tr><th scope="row">마커</th>${slots.map(i =>
       `<td><button type="button" data-wave-marker="${i}" aria-label="t${i} 마커">│</button></td>`).join('')}</tr>

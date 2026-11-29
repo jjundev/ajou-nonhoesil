@@ -42,8 +42,8 @@ button:not(:disabled):hover,summary:hover {border-color:var(--accent)}
 h1 {font-size:clamp(1.55rem,2.45vw,2.25rem);line-height:1.25;letter-spacing:-.045em}
 .lesson-links {display:flex;align-items:center;gap:12px;margin-bottom:16px;min-width:0}
 .lesson-links>span {flex:none;font-size:.8rem;color:var(--muted);font-weight:600}
-.lesson-links nav {display:flex;gap:8px;align-items:center;min-width:0;overflow-x:auto}
-.lesson-links a,#step-complete-bar a {display:inline-flex;align-items:center;white-space:nowrap;font-size:.87rem;font-weight:600;color:var(--accent)}
+.lesson-links nav {display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;min-width:0}
+.lesson-links a,#step-complete-bar a {flex:none;display:inline-flex;align-items:center;white-space:nowrap;font-size:.87rem;font-weight:600;color:var(--accent)}
 #step-tabs {display:flex;overflow-x:auto;gap:6px;border-bottom:1px solid var(--rule)}
 #step-tabs button {flex:none;min-height:48px;padding:0 15px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-weight:600}
 #step-tabs button[aria-current] {color:var(--ink);border-color:var(--accent)}
@@ -97,7 +97,10 @@ table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;fon
 th,td {border-bottom:1px solid var(--rule);text-align:center;font-weight:500;padding:4px}
 thead th,tbody th {color:var(--muted);font-size:.85rem}
 thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
+.trace-table th,.trace-table td {white-space:nowrap}
 .trace-table tbody th {width:45px}
+.scroll-hint {margin:6px 0;color:var(--muted);font-size:.83rem}
+.diagram-pane .scroll-hint {padding-inline:16px}
 .answer-cell {min-width:52px;background:var(--inset);font-weight:600}
 .answer-cell[data-active] {border:2px solid var(--accent);color:var(--accent)}
 .keypad {display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}

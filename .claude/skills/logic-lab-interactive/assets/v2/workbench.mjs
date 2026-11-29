@@ -154,6 +154,31 @@ function showProgress() {
   document.querySelector('[data-bonus-trigger]').hidden = !lesson.steps[current].phase3_variant || state.phase === 3;
 }
 
+// Keep horizontal travel discoverable when a diagram or table exceeds its local pane.
+function updateScrollHints() {
+  for (const el of document.querySelectorAll('[data-scroll-hint]')) {
+    const wide = el.clientWidth > 0 && el.scrollWidth > el.clientWidth;
+    const hint = byId(el.dataset.scrollHint);
+    hint.hidden = !wide;
+    if (wide) {
+      el.tabIndex = 0;
+      el.setAttribute('aria-describedby', hint.id);
+    } else {
+      el.removeAttribute('tabindex');
+      el.removeAttribute('aria-describedby');
+    }
+  }
+}
+const scrollObserver = new ResizeObserver(updateScrollHints);
+function observeScrollTrays() {
+  scrollObserver.disconnect();
+  for (const el of document.querySelectorAll('[data-scroll-hint]')) {
+    scrollObserver.observe(el);
+    if (el.firstElementChild) scrollObserver.observe(el.firstElementChild);
+  }
+  updateScrollHints();
+}
+
 function renderWorkbench() {
   const state = states[current], step = lesson.steps[current];
   const bonus = state.phase === 3, scan = state.phase === 1;
@@ -183,6 +208,7 @@ function renderWorkbench() {
   }
   showCounterexample(state.feedback);
   showProgress();
+  observeScrollTrays();
 }
 
 byId('check-answer').addEventListener('click', () => {

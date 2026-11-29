@@ -1,0 +1,876 @@
+{
+  "schema_version": 2,
+  "experiment": 6,
+  "title": "레벨과 엣지에서 달라지는 출력",
+  "link_label": "래치·플립플롭 파형 비교 열기",
+  "topic_id": "t-edge",
+  "extra_topic_ids": [],
+  "target_problems": [
+    {
+      "id": "q-diff",
+      "label": "래치와 FF 비교"
+    },
+    {
+      "id": "q-ff",
+      "label": "FF의 저장 시점"
+    },
+    {
+      "id": "q-74hc574",
+      "label": "74HC574의 CP·OE"
+    },
+    {
+      "id": "q-qp-e06-tf-02",
+      "label": "D 래치의 투명 구간"
+    }
+  ],
+  "sources": [
+    {
+      "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
+      "section": "8쪽 실험 2-1의 D 래치와 9쪽 실험 2-2의 74HC74 상승 엣지 기호·Truth Table"
+    },
+    {
+      "path": "보고서/실험06/체크리스트/명세.md",
+      "section": "E6.P2-1/T2의 Enable=0 유지 및 Enable=1 투과"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/explanations.py",
+      "section": "q-diff, q-ff 및 q-74hc574의 CP↑ 저장·OE 제어 검산과 Nexperia Rev. 10 1–4쪽 출처"
+    },
+    {
+      "path": "docs/learning-pack-source/실험06/quiz.py",
+      "section": "q-qp-e06-tf-02의 D 래치 안정 출력 조건"
+    }
+  ],
+  "steps": [
+    {
+      "id": "latch-vs-ff-wave",
+      "title": "같은 입력에 두 Q 그리기",
+      "template": "wave-draw",
+      "diagram": {
+        "nodes": [
+          {
+            "id": "drive",
+            "label": "공통 입력",
+            "x": 55,
+            "y": 132,
+            "width": 136,
+            "height": 112,
+            "ports": [
+              {
+                "id": "D",
+                "side": "right"
+              },
+              {
+                "id": "C",
+                "side": "right"
+              }
+            ]
+          },
+          {
+            "id": "latch",
+            "label": "D 래치",
+            "x": 302,
+            "y": 52,
+            "width": 136,
+            "height": 104,
+            "ports": [
+              {
+                "id": "ld",
+                "side": "left",
+                "label": "D",
+                "net": "D"
+              },
+              {
+                "id": "lc",
+                "side": "left",
+                "label": "C",
+                "net": "C"
+              },
+              {
+                "id": "Q_latch",
+                "side": "right",
+                "label": "Q 래치"
+              }
+            ]
+          },
+          {
+            "id": "ff",
+            "label": "74HC74",
+            "x": 302,
+            "y": 228,
+            "width": 136,
+            "height": 104,
+            "ports": [
+              {
+                "id": "fd",
+                "side": "left",
+                "label": "D",
+                "net": "D"
+              },
+              {
+                "id": "fc",
+                "side": "left",
+                "label": "C",
+                "net": "C",
+                "edge": "rising"
+              },
+              {
+                "id": "Q_ff",
+                "side": "right",
+                "label": "Q FF"
+              }
+            ]
+          }
+        ],
+        "wires": [
+          {
+            "id": "wire-D-ld",
+            "net": "D",
+            "points": [
+              "D",
+              [
+                242,
+                160
+              ],
+              [
+                242,
+                78
+              ],
+              "ld"
+            ]
+          },
+          {
+            "id": "wire-D-fd",
+            "net": "D",
+            "points": [
+              "D",
+              [
+                242,
+                160
+              ],
+              [
+                242,
+                254
+              ],
+              "fd"
+            ]
+          },
+          {
+            "id": "wire-C-lc",
+            "net": "C",
+            "points": [
+              "C",
+              [
+                274,
+                216
+              ],
+              [
+                274,
+                130
+              ],
+              "lc"
+            ]
+          },
+          {
+            "id": "wire-C-fc",
+            "net": "C",
+            "points": [
+              "C",
+              [
+                274,
+                216
+              ],
+              [
+                274,
+                306
+              ],
+              "fc"
+            ]
+          }
+        ],
+        "cues": [
+          {
+            "id": "level",
+            "target": "lc",
+            "label": "래치의 C",
+            "hint": "삼각형이 없는 Enable은 C=1인 구간 전체에서 열립니다."
+          },
+          {
+            "id": "edge",
+            "target": "fc",
+            "label": "FF의 클록 삼각형",
+            "hint": "버블 없는 삼각형은 C가 올라가는 순간의 D를 저장한다는 표시입니다."
+          },
+          {
+            "id": "common",
+            "target": "D",
+            "label": "공통 D",
+            "hint": "두 회로의 D는 같습니다. 차이는 D를 받아들이는 시점에서 생깁니다."
+          }
+        ]
+      },
+      "phase1": {
+        "prompt": "D 래치와 74HC74에서 각각 데이터를 받아들이는 조건을 표시한 단자를 찾으세요.",
+        "required_cues": [
+          "level",
+          "edge"
+        ],
+        "start_prompt": "두 Q가 0에서 시작합니다. C=1을 유지하는 중 D가 0→1→0으로 변하면 어떻게 될까요?",
+        "start_options": [
+          "두 Q가 모두 두 번 변한다.",
+          "FF만 두 번 변한다.",
+          "래치만 두 번 변한다."
+        ],
+        "start_answer": 2
+      },
+      "phase2": {
+        "prompt": "비동기 제어는 모두 비활성이고 t0 직전 C=0, 두 Q=0입니다. C↑ 또는 두 출력 중 하나라도 변하는 경계에 마커를 찍고 각 구간의 Q를 그리세요. D는 각 상승 엣지 전후에 안정되어 있습니다.",
+        "slots": 8,
+        "inputs": [
+          {
+            "name": "C",
+            "levels": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "name": "D",
+            "levels": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Q_latch",
+            "initial_level": 0
+          },
+          {
+            "name": "Q_ff",
+            "initial_level": 0
+          }
+        ],
+        "initial_inputs": {
+          "C": 0
+        },
+        "evaluators": {
+          "Q_latch": {
+            "kind": "rule-table",
+            "rules": [
+              {
+                "id": "read-0",
+                "when": {
+                  "C": 1,
+                  "D": 0
+                },
+                "outputs": {
+                  "Q_latch": 0
+                },
+                "reason": "C=1인 래치는 D를 따라갑니다."
+              },
+              {
+                "id": "read-1",
+                "when": {
+                  "C": 1,
+                  "D": 1
+                },
+                "outputs": {
+                  "Q_latch": 1
+                },
+                "reason": "C=1인 래치는 D를 따라갑니다."
+              },
+              {
+                "id": "hold",
+                "when": {},
+                "outputs": {
+                  "Q_latch": "hold"
+                },
+                "reason": "래치가 닫혀 마지막 값을 유지합니다."
+              }
+            ]
+          },
+          "Q_ff": {
+            "kind": "rule-table",
+            "rules": [
+              {
+                "id": "read-0",
+                "when": {
+                  "C": 1,
+                  "D": 0
+                },
+                "outputs": {
+                  "Q_ff": 0
+                },
+                "reason": "C↑에서 안정된 D를 저장합니다.",
+                "edge": {
+                  "pin": "C",
+                  "dir": "rising"
+                },
+                "mark": true
+              },
+              {
+                "id": "read-1",
+                "when": {
+                  "C": 1,
+                  "D": 1
+                },
+                "outputs": {
+                  "Q_ff": 1
+                },
+                "reason": "C↑에서 안정된 D를 저장합니다.",
+                "edge": {
+                  "pin": "C",
+                  "dir": "rising"
+                },
+                "mark": true
+              },
+              {
+                "id": "hold",
+                "when": {},
+                "outputs": {
+                  "Q_ff": "hold"
+                },
+                "reason": "새로운 상승 엣지가 없어 마지막 값을 유지합니다."
+              }
+            ]
+          }
+        },
+        "expected_markers": [
+          1,
+          2,
+          3,
+          6
+        ],
+        "expected_segments": {
+          "Q_latch": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          "Q_ff": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "hc574-cp-oe-diff",
+      "title": "74HC574의 저장값과 출력 핀",
+      "template": "twin-diff",
+      "diagram": {
+        "nodes": [
+          {
+            "id": "reg",
+            "label": "574 저장 셀",
+            "x": 75,
+            "y": 100,
+            "width": 136,
+            "height": 110,
+            "ports": [
+              {
+                "id": "D",
+                "side": "left"
+              },
+              {
+                "id": "CP",
+                "side": "left",
+                "edge": "rising"
+              },
+              {
+                "id": "stored",
+                "side": "right",
+                "label": "저장값",
+                "net": "저장값"
+              }
+            ]
+          },
+          {
+            "id": "buffer",
+            "label": "3상태 버퍼",
+            "x": 300,
+            "y": 100,
+            "width": 136,
+            "height": 110,
+            "ports": [
+              {
+                "id": "buf",
+                "side": "left",
+                "label": "입력",
+                "net": "저장값"
+              },
+              {
+                "id": "OE",
+                "side": "top",
+                "active_low": true
+              },
+              {
+                "id": "pin",
+                "side": "right",
+                "label": "핀",
+                "net": "핀"
+              }
+            ]
+          }
+        ],
+        "wires": [
+          {
+            "id": "wire-stored-buf",
+            "net": "저장값",
+            "points": [
+              "stored",
+              "buf"
+            ]
+          }
+        ],
+        "cues": [
+          {
+            "id": "cp",
+            "target": "CP",
+            "label": "저장 클록 CP",
+            "hint": "CP의 삼각형에 버블이 없으므로 상승 엣지에서 한 비트를 저장합니다."
+          },
+          {
+            "id": "oe",
+            "target": "OE",
+            "label": "버퍼의 OE",
+            "hint": "버블이 붙은 OE는 0일 때 저장된 값을 핀으로 전달합니다."
+          },
+          {
+            "id": "data",
+            "target": "D",
+            "label": "입력 D",
+            "hint": "D는 저장할 값입니다. 저장 시점과 핀을 구동하는 조건은 다른 단자가 정합니다."
+          }
+        ]
+      },
+      "phase1": {
+        "prompt": "저장 시점과 출력 버퍼의 연결 여부를 각각 정하는 단자를 찾으세요.",
+        "required_cues": [
+          "cp",
+          "oe"
+        ],
+        "start_prompt": "CP=0을 유지한 채 OE만 0에서 1로 올립니다. 어디부터 바뀔까요?",
+        "start_options": [
+          "핀의 구동이 풀리며 저장값은 유지된다.",
+          "저장된 비트가 0으로 초기화된다.",
+          "핀은 계속 저장값을 내고 CP만 바뀐다."
+        ],
+        "start_answer": 0
+      },
+      "phase2": {
+        "prompt": "74HC574의 8비트 중 한 비트를 봅니다. 시작은 저장값=0, CP=0입니다. A는 저장 셀, B는 외부 핀입니다. 두 값이 갈라지는 입력을 고르고 세 사건을 연결하세요.",
+        "modelA": {
+          "kind": "rule-table",
+          "rules": [
+            {
+              "id": "capture-0-0",
+              "when": {
+                "OE": 0,
+                "D": 0
+              },
+              "outputs": {
+                "저장값": 0
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "capture-0-1",
+              "when": {
+                "OE": 1,
+                "D": 0
+              },
+              "outputs": {
+                "저장값": 0
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=1이면 핀이 고임피던스입니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "capture-1-0",
+              "when": {
+                "OE": 0,
+                "D": 1
+              },
+              "outputs": {
+                "저장값": 1
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "capture-1-1",
+              "when": {
+                "OE": 1,
+                "D": 1
+              },
+              "outputs": {
+                "저장값": 1
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=1이면 핀이 고임피던스입니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "hold-0-0",
+              "when": {
+                "OE": 0
+              },
+              "outputs": {
+                "저장값": 0
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "when_state": {
+                "저장값": 0
+              }
+            },
+            {
+              "id": "hold-0-1",
+              "when": {
+                "OE": 1
+              },
+              "outputs": {
+                "저장값": 0
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=1이면 핀이 고임피던스입니다.",
+              "when_state": {
+                "저장값": 0
+              }
+            },
+            {
+              "id": "hold-1-0",
+              "when": {
+                "OE": 0
+              },
+              "outputs": {
+                "저장값": 1
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "when_state": {
+                "저장값": 1
+              }
+            },
+            {
+              "id": "hold-1-1",
+              "when": {
+                "OE": 1
+              },
+              "outputs": {
+                "저장값": 1
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=1이면 핀이 고임피던스입니다.",
+              "when_state": {
+                "저장값": 1
+              }
+            }
+          ],
+          "output": "저장값",
+          "initial_inputs": {
+            "CP": 0
+          },
+          "initial_state": {
+            "저장값": 0
+          }
+        },
+        "modelB": {
+          "kind": "rule-table",
+          "rules": [
+            {
+              "id": "capture-0-0",
+              "when": {
+                "OE": 0,
+                "D": 0
+              },
+              "outputs": {
+                "저장값": 0,
+                "핀": 0
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "capture-0-1",
+              "when": {
+                "OE": 1,
+                "D": 0
+              },
+              "outputs": {
+                "저장값": 0,
+                "핀": "Z"
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=1이면 핀이 고임피던스입니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "capture-1-0",
+              "when": {
+                "OE": 0,
+                "D": 1
+              },
+              "outputs": {
+                "저장값": 1,
+                "핀": 1
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "capture-1-1",
+              "when": {
+                "OE": 1,
+                "D": 1
+              },
+              "outputs": {
+                "저장값": 1,
+                "핀": "Z"
+              },
+              "reason": "CP↑에서 D를 저장합니다. OE=1이면 핀이 고임피던스입니다.",
+              "edge": {
+                "pin": "CP",
+                "dir": "rising"
+              }
+            },
+            {
+              "id": "hold-0-0",
+              "when": {
+                "OE": 0
+              },
+              "outputs": {
+                "저장값": 0,
+                "핀": 0
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "when_state": {
+                "저장값": 0
+              }
+            },
+            {
+              "id": "hold-0-1",
+              "when": {
+                "OE": 1
+              },
+              "outputs": {
+                "저장값": 0,
+                "핀": "Z"
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=1이면 핀이 고임피던스입니다.",
+              "when_state": {
+                "저장값": 0
+              }
+            },
+            {
+              "id": "hold-1-0",
+              "when": {
+                "OE": 0
+              },
+              "outputs": {
+                "저장값": 1,
+                "핀": 1
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=0이면 저장값을 핀에 냅니다.",
+              "when_state": {
+                "저장값": 1
+              }
+            },
+            {
+              "id": "hold-1-1",
+              "when": {
+                "OE": 1
+              },
+              "outputs": {
+                "저장값": 1,
+                "핀": "Z"
+              },
+              "reason": "CP↑가 없어 저장값을 유지합니다. OE=1이면 핀이 고임피던스입니다.",
+              "when_state": {
+                "저장값": 1
+              }
+            }
+          ],
+          "output": "핀",
+          "initial_inputs": {
+            "CP": 0
+          },
+          "initial_state": {
+            "저장값": 0
+          }
+        },
+        "scenarios": [
+          {
+            "id": "drive",
+            "label": "OE=0 고정 · CP↑에 D=1 저장",
+            "inputs": [
+              {
+                "CP": 0,
+                "D": 1,
+                "OE": 0
+              },
+              {
+                "CP": 1,
+                "D": 1,
+                "OE": 0
+              }
+            ],
+            "expectedA": [
+              0,
+              1
+            ],
+            "expectedB": [
+              0,
+              1
+            ],
+            "differs": false,
+            "hint": "OE=0이면 저장된 비트가 핀에 그대로 보입니다.",
+            "stateA": "CP↑에서 1 저장",
+            "stateB": "핀에서 1 관측"
+          },
+          {
+            "id": "hidden-write",
+            "label": "OE=1에서 CP↑로 쓰고 OE=0으로 복귀",
+            "inputs": [
+              {
+                "CP": 0,
+                "D": 1,
+                "OE": 0
+              },
+              {
+                "CP": 1,
+                "D": 1,
+                "OE": 1
+              },
+              {
+                "CP": 1,
+                "D": 0,
+                "OE": 1
+              },
+              {
+                "CP": 1,
+                "D": 0,
+                "OE": 0
+              }
+            ],
+            "expectedA": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "expectedB": [
+              0,
+              "Z",
+              "Z",
+              1
+            ],
+            "differs": true,
+            "hint": "핀 구동을 끈 동안에도 CP↑가 오면 입력을 저장합니다.",
+            "stateA": "t1의 CP↑에서 D=1 저장",
+            "stateB": "t1~t2는 Z, t3에서 저장된 1이 다시 보임"
+          },
+          {
+            "id": "no-edge",
+            "label": "OE=0 고정 · CP=0에서 D만 변경",
+            "inputs": [
+              {
+                "CP": 0,
+                "D": 0,
+                "OE": 0
+              },
+              {
+                "CP": 0,
+                "D": 1,
+                "OE": 0
+              }
+            ],
+            "expectedA": [
+              0,
+              0
+            ],
+            "expectedB": [
+              0,
+              0
+            ],
+            "differs": false,
+            "hint": "CP가 올라가지 않아 저장값이 그대로 핀에 보입니다.",
+            "stateA": "저장값 0 유지",
+            "stateB": "핀에서 0 관측"
+          }
+        ],
+        "chain_slots": [
+          {
+            "label": "저장 시점",
+            "options": [
+              "CP가 1인 구간 전체",
+              "CP↑ 순간의 D",
+              "OE가 1이 되는 순간"
+            ],
+            "answer": 1
+          },
+          {
+            "label": "OE=1인 동안",
+            "options": [
+              "출력 핀은 Z",
+              "저장 비트 삭제",
+              "출력 핀은 항상 1"
+            ],
+            "answer": 0
+          },
+          {
+            "label": "새 CP↑ 없이 OE=0 복귀",
+            "options": [
+              "지금의 D가 바로 보임",
+              "항상 0이 보임",
+              "직전 CP↑에서 저장된 값이 보임"
+            ],
+            "answer": 2
+          }
+        ]
+      }
+    }
+  ]
+}
