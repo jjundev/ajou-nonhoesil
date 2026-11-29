@@ -700,9 +700,12 @@ def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors
                             target.tap()
                         else:
                             target.press('Enter')
-                    page.locator('#quiz-open').click()
+                    page.get_by_role('button', name='오른쪽 퀴즈로 이동').click()
                     quiz = page.locator('.panel-right #quiz-section')
                     assert quiz.locator('#options input').first.evaluate('el => el === document.activeElement')
+                    first_option = quiz.locator('#options label').first
+                    assert first_option.evaluate('el => getComputedStyle(el).outlineStyle') == 'solid'
+                    assert not quiz.get_by_role('radio', checked=True).count()
                     quiz.locator(f'#options input[value="{scan["start_answer"]}"]').check()
                     check_layout()
                     quiz.locator('#phase1-submit').press('Enter')

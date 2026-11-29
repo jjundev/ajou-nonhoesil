@@ -236,7 +236,7 @@ body{margin:0}
 #step-tabs button[data-complete]::before {content:"✓";background:var(--btn-bg);color:var(--on-btn);border-color:var(--btn-bg)}
 #options label {font-size:14px}
 #options input {flex:none;margin:0;width:16px;height:16px;accent-color:var(--accent)}
-#options label:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:2px}
+#options label:focus-within {outline:2px solid var(--accent);outline-offset:2px}
 #quiz-cue-gate:empty {margin:0}
 #phase1-submit {width:100%;margin-top:var(--s3)}
 #quiz-section:not([hidden]) + .detail {margin-top:var(--s4)}
@@ -423,7 +423,7 @@ thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
         <div class="scan-actions">
           <p id="cue-feedback" role="status" class="inline-feedback"></p>
           <div class="action-row">
-            <button type="button" id="quiz-open" class="primary" aria-controls="panel-right" aria-expanded="false">퀴즈 풀기</button>
+            <button type="button" id="quiz-open" class="primary" aria-controls="panel-right" aria-expanded="false">오른쪽 퀴즈로 이동</button>
           </div>
         </div>
       </section>
