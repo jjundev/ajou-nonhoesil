@@ -1300,3 +1300,16 @@ def test_partial_patch_preserves_an_independent_inverter_loop(seed):
     assert result["firstMismatch"]["conflictNets"] == ["Y"]
     assert result["highlightNets"]["open"] == "미연결"
     assert result["highlightNets"]["Q"] == "미정"
+
+
+def test_closed_feedback_stays_oscillating_with_unrelated_open_gate_input(patch_and_diff_lesson):
+    step = patch_and_diff_lesson["steps"][0]
+    phase = step["phase2"]
+    phase["net"]["gates"].append({"id": "sense", "kind": "BUF", "in": ["open"], "out": "unused"})
+    wires = [["Qp", "J_FB"], ["Q", "K_FB"]]
+    vector = phase["testbench"][0]
+    result = run_engine("console.log(JSON.stringify(engine.gradeStep(args[0],{wires:args[1]})));", step, wires)
+    assert result["status"] == "oscillation"
+    assert {"Q", "Qp"} <= set(result["firstMismatch"]["conflictNets"])
+    assert result["highlightNets"]["unused"] == "미정"
+    assert interactive_v2.eval_gate_net_py(phase["net"], wires, vector["inputs"], vector["prev"])["status"] == "oscillation"

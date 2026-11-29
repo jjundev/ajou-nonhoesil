@@ -277,8 +277,14 @@ def eval_gate_net_py(
     cycle = history[first:-1] if first is not None else history[-2:-1]
     unstable = {group for old in cycle for group in snapshot if old[group] != snapshot[group]}
     if first is not None:
-        # A bit alternating with an unknown estimate never demonstrated opposite driven levels.
-        for group in unstable.copy():
+        # Attribute a known/unknown cycle to an open connection only if it reaches that net.
+        open_groups = snapshot.keys() - driven - constants.keys()
+        while True:
+            downstream = {out for _, pins, out in gates if open_groups.intersection(pins)}
+            if downstream <= open_groups:
+                break
+            open_groups.update(downstream)
+        for group in unstable & open_groups:
             if len({old[group] for old in cycle} - {None}) < 2:
                 snapshot[group] = None
                 unstable.remove(group)
