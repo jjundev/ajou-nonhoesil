@@ -139,6 +139,40 @@ export function layoutDiagramSvg(svgEl) {
   }
 }
 
+export function drawPatchWires(svg, wires, ports) {
+  const blocks = [...svg.querySelectorAll('.logic-block')].map(rect => rect.getBBox());
+  const view = svg.viewBox.baseVal;
+  function route(a, b, lane) {
+    const x = Number(a.dataset.x), y = Number(a.dataset.y);
+    const u = Number(b.dataset.x), v = Number(b.dataset.y);
+    const middleX = (x + u) / 2, middleY = (y + v) / 2;
+    const inset = 8 + (lane % 4) * 4;
+    const vertical = column => [[x, y], [column, y], [column, v], [u, v]];
+    const horizontal = row => [[x, y], [x, row], [u, row], [u, v]];
+    const candidates = [[[x, y], [u, v]], vertical(middleX), horizontal(middleY),
+      horizontal(view.y + inset), horizontal(view.y + view.height - inset),
+      vertical(view.x + inset), vertical(view.x + view.width - inset)];
+    const score = points => {
+      let crossings = 0, length = 0;
+      for (let i = 1; i < points.length; i++) {
+        const [x0, y0] = points[i - 1], [x1, y1] = points[i];
+        length += Math.hypot(x1 - x0, y1 - y0);
+        crossings += blocks.filter(rect =>
+          Math.min(x0, x1) < rect.x + rect.width && Math.max(x0, x1) > rect.x
+          && Math.min(y0, y1) < rect.y + rect.height && Math.max(y0, y1) > rect.y).length;
+      }
+      return [crossings, length];
+    };
+    // A direct jumper makes crossed feedback legible. Detour if a block is in the way.
+    const ranked = candidates.map(points => ({points, cost: score(points)}))
+      .sort((a, b) => a.cost[0] - b.cost[0] || a.cost[1] - b.cost[1]);
+    return ranked[0].points.map(([px, py], i) => `${i ? 'L' : 'M'} ${px} ${py}`).join(' ');
+  }
+  svg.querySelector('.patch-wires').innerHTML = wires.map(([source, target], i) =>
+    `<g data-net="${escapeMarkup(target)}"><title>${escapeMarkup(source)} → ${escapeMarkup(target)}</title>
+    ${svgPath(route(ports.get(source), ports.get(target), i))}</g>`).join('');
+}
+
 export function applyNetHighlights(svgEl, highlightNets = {}, conflicts = [], status = '') {
   if (!svgEl) return;
   const affected = new Set(conflicts);

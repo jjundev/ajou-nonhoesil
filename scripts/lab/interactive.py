@@ -11,6 +11,7 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from .config import experiment_folder_name
+from .interactive_v2 import load_lesson_v2, render_v2
 from .review_pack.manifest import DATA, VENDOR_DIR, load_manifest, output_names, safe_relative, sync_shared_vendor
 
 SKILL = Path('.claude/skills/logic-lab-interactive')
@@ -27,6 +28,14 @@ class Attachment:
     lesson: dict
     lesson_id: str | None
 
+    def __post_init__(self):
+        if self.lesson.get('schema_version') == 2 and self.lesson_id is None:
+            raise ValueError('v2 원고는 이름이 있는 자료 ID로 등록하세요.')
+
+    @property
+    def topic_ids(self) -> tuple[str, ...]:
+        return tuple(dict.fromkeys([self.lesson['topic_id'], *self.lesson.get('extra_topic_ids', [])]))
+
     @property
     def key(self):
         return self.lesson_id or self.lesson['model_id']
@@ -38,7 +47,10 @@ class Attachment:
         return f'{prefix}_인터랙티브_{suffix}.html'
 
     def link(self, text):
-        return with_link(text, self.lesson['topic_id'], self.key, self.filename, self.lesson['link_label'])
+        for topic in self.topic_ids:
+            href = self.filename if topic == self.lesson['topic_id'] else f'{self.filename}#{topic}'
+            text = with_link(text, topic, self.key, href, self.lesson['link_label'])
+        return text
 
 
 def registered_lessons(directory, manifest):
@@ -91,6 +103,13 @@ def digest(path):
 
 def load_lesson(path, manifest):
     lesson = read_json(path)
+    if not isinstance(lesson, dict):
+        raise ValueError('인터랙티브 원고는 JSON 객체여야 해요.')
+    version = lesson.get('schema_version', 1)
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError(f'지원하지 않는 schema_version 값입니다: {version!r}')
+    if version == 2:
+        return load_lesson_v2(lesson, manifest)
     if lesson['experiment'] != manifest['experiment']:
         raise ValueError('인터랙티브 실험 번호가 팩과 달라요.')
     if lesson['topic_id'] not in {topic['id'] for topic in manifest['topics']}:
@@ -205,7 +224,12 @@ def build_attachment(root, skill, note_name, author, attachment, *, reviewed_onl
             raise ValueError('자료 근거가 저장소 밖을 가리켜요.')
         sources.append({**source, 'sha256': digest(candidate)})
 
-    document = render(lesson, skill / 'assets', note_name, root / FONT_VENDOR)
+    if lesson.get('schema_version') == 2:
+        names = output_names(lesson['experiment'], problem_explanation_version=2)
+        document = render_v2(lesson, skill / 'assets', note_name, names['explanation_html'],
+                             root / FONT_VENDOR, embedded_fonts)
+    else:
+        document = render(lesson, skill / 'assets', note_name, root / FONT_VENDOR)
     evidence = {
         'topic_id': lesson['topic_id'],
         'html_sha256': sha256(document.encode('utf-8')).hexdigest(),
@@ -310,7 +334,8 @@ def check_attachment(folder, manifest, root=None):
                 )
                 if registered_attachment.filename != filename or current_evidence != evidence:
                     raise ValueError('스테이지의 기록이 등록 원고 및 검증 기록과 달라요: ' + filename)
-        if text != linked or text.count('data-interactive-lab=') != len(records):
+        expected_link_count = sum(len(attachment.topic_ids) for attachment, _ in records)
+        if text != linked or text.count('data-interactive-lab=') != expected_link_count:
             raise ValueError('실험설명 링크의 대상·위치와 검증 기록을 확인하세요.')
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         return ['인터랙티브 자료: ' + str(exc)]

@@ -1,5 +1,5 @@
 import {CELL_TOKENS, phaseForStep} from './engine.mjs';
-import {escapeMarkup} from './diagram.mjs';
+import {drawPatchWires, escapeMarkup} from './diagram.mjs';
 
 function traceWidget(container, phase, callbacks, saved) {
   const tokens = phase.allowed_tokens ?? CELL_TOKENS;
@@ -160,11 +160,143 @@ function waveWidget(container, phase, callbacks, saved) {
   };
 }
 
+function patchWidget(container, phase, callbacks, saved) {
+  const {svg} = callbacks;
+  const ports = new Map([...svg.querySelectorAll('[data-port]')].map(el => [el.dataset.port, el]));
+  const {sources, targets} = phase.candidate_ports;
+  const wires = (saved?.wires ?? []).map(pair => [...pair]);
+  let selected = null;
+  const label = id => ports.get(id).querySelector('.pin-name').textContent;
+  const buttons = (ids, role) => ids.map(id =>
+    `<button type="button" data-patch-${role}="${escapeMarkup(id)}">${escapeMarkup(label(id))}</button>`).join('');
+  container.innerHTML = `<p class="widget-instruction">출발 단자와 도착 단자를 차례로 선택하세요. 같은 두 단자를 다시 선택하면 선이 빠집니다.</p>
+    <div class="patch-controls"><fieldset><legend>출발 단자</legend><div>${buttons(sources, 'source')}</div></fieldset>
+    <fieldset><legend>도착 단자</legend><div>${buttons(targets, 'target')}</div></fieldset></div>
+    <p class="patch-summary" role="status"></p><button type="button" id="reset-widget">결선 초기화</button>`;
+  const controls = new Map([...container.querySelectorAll('[data-patch-source], [data-patch-target]')]
+    .map(el => [el.dataset.patchSource ?? el.dataset.patchTarget, el]));
+  const summary = container.querySelector('.patch-summary');
+  function paint() {
+    for (const [id, button] of controls) {
+      const source = sources.includes(id);
+      const active = source ? selected === id : wires.some(([a, b]) => a === selected && b === id);
+      const disabled = !source && selected === null;
+      button.setAttribute('aria-pressed', String(active));
+      button.disabled = disabled;
+      const terminal = ports.get(id);
+      terminal.setAttribute('aria-pressed', String(active));
+      terminal.setAttribute('aria-disabled', String(disabled));
+    }
+    const connections = wires.map(([a, b]) => `${label(a)} → ${label(b)}`);
+    summary.textContent = (selected === null ? '' : `출발 ${label(selected)} 선택. `) +
+      (wires.length ? `현재 결선 ${connections.join(', ')}` : '연결된 선이 없습니다.');
+  }
+  function activate(id) {
+    if (sources.includes(id)) {
+      selected = id === selected ? null : id;
+    } else {
+      if (selected === null) return;
+      const index = wires.findIndex(([a, b]) => a === selected && b === id);
+      if (index < 0) wires.push([selected, id]);
+      else wires.splice(index, 1);
+      selected = null;
+      drawPatchWires(svg, wires, ports);
+      callbacks.onChange?.();
+    }
+    paint();
+  }
+  for (const [id, button] of controls) {
+    button.addEventListener('click', () => activate(id));
+    const terminal = ports.get(id);
+    terminal.setAttribute('role', 'button');
+    terminal.setAttribute('tabindex', '0');
+    terminal.setAttribute('aria-label', `${sources.includes(id) ? '출발' : '도착'} 단자 ${label(id)}`);
+    terminal.addEventListener('click', () => activate(id));
+    terminal.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate(id);
+      }
+    });
+  }
+  function reset() {
+    selected = null;
+    wires.length = 0;
+    drawPatchWires(svg, wires, ports);
+    paint();
+    callbacks.onChange?.();
+  }
+  container.querySelector('#reset-widget').addEventListener('click', reset);
+  drawPatchWires(svg, wires, ports);
+  paint();
+  // Net highlights, including the newly drawn paths, are applied by the workbench.
+  return {getSubmission: () => ({wires}), showFeedback() {}, reset};
+}
+
+function twinWidget(container, phase, callbacks, saved) {
+  let scenarioId = saved?.scenarioId ?? null;
+  container.innerHTML = `<p class="widget-instruction">두 출력이 갈라지는 입력을 찾고, 그 원인을 순서대로 고르세요.</p>
+    <fieldset class="scenario-options"><legend>경계 입력</legend>${phase.scenarios.map(s =>
+      `<button type="button" data-diff-scenario="${escapeMarkup(s.id)}">${escapeMarkup(s.label)}</button>`).join('')}</fieldset>
+    <div id="diff-result" role="status"></div>
+    <fieldset class="chain-controls"><legend>인과 사슬</legend>${phase.chain_slots.map((slot, i) =>
+      `<label>${escapeMarkup(slot.label)}<select data-chain-slot="${i}"><option value="">선택하세요</option>
+      ${slot.options.map((option, j) => `<option value="${j}">${escapeMarkup(option)}</option>`).join('')}</select></label>`).join('')}</fieldset>`;
+  const result = container.querySelector('#diff-result');
+  const scenarios = [...container.querySelectorAll('[data-diff-scenario]')];
+  const chain = [...container.querySelectorAll('[data-chain-slot]')];
+  function paint() {
+    const s = phase.scenarios.find(scenario => scenario.id === scenarioId);
+    scenarios.forEach(el => el.setAttribute('aria-pressed', String(el.dataset.diffScenario === scenarioId)));
+    result.hidden = !s;
+    if (!s) { result.replaceChildren(); return; }
+    // Both authored traces have already been verified against the executable models by the loader.
+    const first = s.expectedA.findIndex((v, i) => String(v) !== String(s.expectedB[i]));
+    const slot = first < 0 ? s.inputs.length - 1 : first;
+    const state = side => {
+      const name = escapeMarkup(phase['model' + side].output);
+      const value = escapeMarkup(s['expected' + side][slot]);
+      const description = s['state' + side];
+      return `<div><span>회로 ${side}</span><strong>${name} = ${value}</strong>
+        ${description ? `<small>${escapeMarkup(description)}</small>` : ''}</div>`;
+    };
+    result.innerHTML = `<p>${first < 0 ? '모든 구간에서 출력 일치' : '<b>Diff</b> · 첫 차이'} · t${slot}</p>
+      <div class="twin-values">${state('A')}${state('B')}</div>`;
+  }
+  scenarios.forEach(el => el.addEventListener('click', () => {
+    scenarioId = el.dataset.diffScenario;
+    paint();
+    callbacks.onChange?.();
+  }));
+  chain.forEach((el, i) => {
+    el.value = String(saved?.chain?.[i] ?? '');
+    el.addEventListener('change', () => callbacks.onChange?.());
+  });
+  paint();
+  return {
+    getSubmission: () => ({scenarioId, chain: chain.map(el => el.value === '' ? null : Number(el.value))}),
+    showFeedback(result) {
+      const mismatch = result?.firstMismatch;
+      scenarios.forEach(el => el.toggleAttribute('data-mismatch', mismatch?.scenarioId === el.dataset.diffScenario
+        && mismatch.chainIndex == null));
+      chain.forEach((el, i) => el.toggleAttribute('data-mismatch', mismatch?.chainIndex === i));
+    },
+    reset() {
+      scenarioId = null;
+      chain.forEach(el => { el.value = ''; });
+      paint();
+      this.showFeedback(null);
+    },
+  };
+}
+
 export function mountWidget(container, step, callbacks = {}, options = {bonus: false}) {
   const phase = phaseForStep(step, options.bonus);
   switch (step.template) {
     case 'table-trace': return traceWidget(container, phase, callbacks, options.submission);
     case 'wave-draw': return waveWidget(container, phase, callbacks, options.submission);
+    case 'block-patch': return patchWidget(container, phase, callbacks, options.submission);
+    case 'twin-diff': return twinWidget(container, phase, callbacks, options.submission);
     default: throw new Error('지원하지 않는 작업대 형식입니다.');
   }
 }

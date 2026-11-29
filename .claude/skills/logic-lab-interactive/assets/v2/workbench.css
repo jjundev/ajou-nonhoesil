@@ -149,3 +149,27 @@ thead th {font-weight:700;border-bottom:1px solid var(--off);padding:8px 5px}
   #scan-heading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #strategy {margin-top:10px}
 }
+
+.patch-controls,.twin-values {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.patch-controls fieldset>div,.scenario-options {display:flex;flex-wrap:wrap;gap:6px}
+.patch-controls button,.scenario-options button,#reset-widget {padding:6px 12px;overflow-wrap:anywhere}
+.patch-controls button[aria-pressed=true],.scenario-options button[aria-pressed=true] {border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.patch-summary {margin:14px 0 8px;color:var(--muted);font-size:.92rem}
+.patch-wires {color:var(--accent)}
+.patch-wires path {stroke-width:3;stroke-dasharray:7 4}
+.patch-wires [data-conflict] path {stroke-width:4}
+[data-port][role=button] {cursor:pointer;touch-action:manipulation}
+[data-port][aria-pressed=true] .terminal {fill:var(--accent)}
+[data-port][role=button]:focus-visible .hit-region {stroke:var(--focus);stroke-width:3}
+[data-port][role=button][aria-disabled=true] {cursor:default}
+#diff-result {margin-top:14px;border-block:1px solid var(--rule);padding-block:12px}
+#diff-result p {color:var(--muted);font-size:.9rem}
+#diff-result b {padding:2px 7px;background:var(--tint);color:var(--accent);border-radius:4px}
+.twin-values {margin-top:8px}
+.twin-values>div {display:grid;align-content:start}
+.twin-values span,.twin-values small {font-size:.84rem;color:var(--muted)}
+.twin-values strong {font:600 1.07rem/1.5 Consolas,Pretendard,monospace}
+.chain-controls {margin-top:18px}
+.chain-controls label {display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2fr);align-items:center;gap:8px;margin-top:6px}
+.chain-controls select {min-height:44px;width:100%;border:1px solid var(--rule);border-radius:5px;padding:4px 8px;background:var(--surface);color:var(--ink);font:inherit}
+.chain-controls select:focus-visible {outline:3px solid var(--focus);outline-offset:2px}

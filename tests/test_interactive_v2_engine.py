@@ -858,3 +858,276 @@ def test_wave_extra_marker_keeps_unambiguous_internal_signals(workbench_lesson, 
     expected = {"D": "1", "A": "1", "T": "1"}
     expected.update({"S": "1"} if single_channel else {"B": "0", "U": "0"})
     assert result["highlightNets"] == expected
+
+@pytest.fixture
+def patch_and_diff_lesson(base_lesson):
+    lesson, manifest = base_lesson
+    patch = lesson["steps"][0]
+    patch.update(id="s-patch", title="JK 되먹임 결선", template="block-patch")
+    patch["diagram"]["nodes"] = [
+        {"id": "prev", "label": "이전 상태", "x": 65, "y": 50, "ports": [
+            {"id": "Qold", "side": "right"}, {"id": "Qpold", "side": "right"}]},
+        {"id": "jk", "label": "JK 앞단", "x": 345, "y": 50, "ports": [
+            {"id": "J_FB"}, {"id": "K_FB"}]},
+        {"id": "next", "label": "다음 상태", "x": 65, "y": 210, "ports": [
+            {"id": "Q", "side": "right"}, {"id": "Qp", "side": "right"}]},
+    ]
+    patch["phase2"] = {
+        "candidate_ports": {"sources": ["Qold", "Qpold", "Q", "Qp"], "targets": ["J_FB", "K_FB"]},
+        "net": {"inputs": ["J", "K", "C", "sample", "sample_p"], "gates": [
+            {"id": "old", "kind": "BUF", "in": ["sample"], "out": "Qold"},
+            {"id": "oldp", "kind": "BUF", "in": ["sample_p"], "out": "Qpold"},
+            {"id": "j", "kind": "NAND", "in": ["J", "C", "J_FB"], "out": "Sn"},
+            {"id": "k", "kind": "NAND", "in": ["K", "C", "K_FB"], "out": "Rn"},
+            {"id": "q", "kind": "NAND", "in": ["Sn", "Qp"], "out": "Q"},
+            {"id": "qp", "kind": "NAND", "in": ["Rn", "Q"], "out": "Qp"},
+        ], "complement_pairs": [["Q", "Qp"]]},
+        "expected_wires": [["Qpold", "J_FB"], ["Qold", "K_FB"]],
+        "testbench": [
+            {"inputs": {"J": 1, "K": 1, "C": 1, "sample": q, "sample_p": 1-q},
+             "prev": {"Q": q, "Qp": 1-q}, "expected": {"Q": 1-q, "Qp": q},
+             "fail_hint": f"Q={q}에서 J=K=1이면 반전해야 합니다."} for q in (0, 1)
+        ],
+    }
+    patch["phase3_variant"] = {"prompt": "초기 상태를 바꾸어 다시 결선하세요.",
+                               "testbench": list(reversed(patch["phase2"]["testbench"]))}
+    # CP samples D on a rising edge. OE controls the pin independently of that stored value.
+    models = []
+    for output in ("stored", "pin"):
+        rules = []
+        for d in (0, 1):
+            for oe in (0, 1):
+                exposed = "Z" if output == "pin" and oe else str(d)
+                for sample in (True, False):
+                    rule = {"id": f"r{len(rules)}", "when": {"OE": oe},
+                            "outputs": {"Q": str(d), output: exposed}, "reason": "핀과 저장값"}
+                    if sample:
+                        rule.update(edge={"pin": "CP", "dir": "rising"}, when={"OE": oe, "D": d})
+                    else:
+                        rule["when_state"] = {"Q": str(d)}
+                    rules.append(rule)
+        rules.sort(key=lambda rule: "edge" not in rule)
+        models.append({"kind": "rule-table", "output": output, "initial_inputs": {"CP": 0},
+                       "initial_state": {"Q": "0"}, "rules": rules})
+    write = {"CP": 1, "OE": 0, "D": 1}
+    diff = {"id": "s-diff", "title": "저장 셀과 출력 핀", "template": "twin-diff",
+            "diagram": {"nodes": [], "wires": [], "cues": patch["diagram"]["cues"]},
+            "phase1": patch["phase1"], "phase2": {
+                "modelA": models[0], "modelB": models[1],
+                "scenarios": [
+                    {"id": "same", "label": "저장", "inputs": [write], "expectedA": [1],
+                     "expectedB": ["1"], "differs": False, "hint": "두 값이 같습니다."},
+                    {"id": "split", "label": "출력을 끊었다 다시 연결", "inputs": [
+                        write, {"CP": 0, "D": 0, "OE": 1}, {"CP": 0, "D": 0, "OE": 0}],
+                     "expectedA": [1, 1, 1], "expectedB": ["1", "Z", "1"], "differs": True},
+                ], "chain_slots": [
+                    {"label": "저장 시점", "options": ["CP 상승", "CP 하강"], "answer": 0},
+                    {"label": "출력 차단", "options": ["삭제", "고임피던스"], "answer": 1},
+                    {"label": "출력 복귀", "options": ["저장값", "항상 0"], "answer": 0},
+                ],
+            }}
+    lesson["steps"].append(diff)
+    return interactive_v2.load_lesson_v2(lesson, manifest)
+
+
+def unlock_patch_or_diff(page):
+    page.locator('[data-cue-id="c1"]').press("Enter")
+    page.get_by_role("radio", name="정답", exact=True).check()
+    page.locator("#phase1-submit").press("Enter")
+
+
+def test_block_patch_short_reverse_and_live_feedback_in_browser(patch_and_diff_lesson, mobile_workspace, tmp_path):
+    page, expect = mobile_workspace
+    page.goto(render_workbench(patch_and_diff_lesson, tmp_path).as_uri())
+    unlock_patch_or_diff(page)
+
+    def connect(source, target, touch=False):
+        for control in [page.locator(f'[data-patch-source="{source}"]'), page.locator(f'[data-patch-target="{target}"]')]:
+            if touch:
+                control.tap()
+            else:
+                control.press("Space")
+
+    banner = page.locator("#counterexample-banner")
+    check = page.locator("#check-answer")
+    reset = page.locator("#reset-widget")
+    wires = page.locator("svg .patch-wires path")
+    connect("Qold", "J_FB", touch=True)
+    connect("Qpold", "K_FB")
+    expect(wires).to_have_count(2)
+    check.press("Enter")
+    expect(banner).to_contain_text("Q=0에서 J=K=1")
+    expect(page.locator('[data-port="Q"]')).to_have_attribute("data-level", "0")
+    connect("Qpold", "J_FB")
+    check.press("Enter")
+    expect(banner).to_contain_text("SHORT")
+    expect(page.locator('[data-port="J_FB"]')).to_have_attribute("data-level", "SHORT")
+    assert page.locator(".patch-wires [data-conflict=short]").count() >= 2
+    connect("Qpold", "J_FB")
+    expect(wires).to_have_count(2)
+    expect(banner).to_be_hidden()
+    reset.press("Enter")
+    expect(wires).to_have_count(0)
+    connect("Qp", "J_FB")
+    connect("Q", "K_FB")
+    check.press("Enter")
+    expect(banner).to_contain_text("OSCILLATION")
+    assert page.locator(".patch-wires [data-conflict=oscillation]").count()
+    reset.press("Enter")
+    page.locator('[data-port="Qpold"]').tap()
+    page.locator('[data-port="J_FB"]').tap()
+    page.locator('[data-port="Qold"]').press("Enter")
+    page.locator('[data-port="K_FB"]').press("Space")
+    # Separate crossed feedback wires may cross at a point, but cannot share a drawn leg.
+    assert wires.evaluate_all("""([a, b]) => {
+      const samples = path => Array.from({length: Math.ceil(path.getTotalLength()/2) + 1},
+        (_, i) => path.getPointAtLength(i * 2));
+      const second = samples(b);
+      return samples(a).filter(p => second.some(q => Math.hypot(p.x-q.x, p.y-q.y) < 2)).length < 6;
+    }""")
+    check.press("Enter")
+    expect(page.locator("#step-complete-bar")).to_be_visible()
+    page.locator("[data-bonus-trigger]").tap()
+    expect(wires).to_have_count(0)
+    connect("Qpold", "J_FB")
+    connect("Qold", "K_FB")
+    check.press("Enter")
+    expect(page.locator("#complete-label")).to_contain_text("재도전 완료")
+    assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth")
+
+
+def test_twin_diff_browser_displays_first_divergence_and_grades_chain(patch_and_diff_lesson, mobile_workspace, tmp_path):
+    page, expect = mobile_workspace
+    page.goto(render_workbench(patch_and_diff_lesson, tmp_path).as_uri())
+    page.locator('[data-step-tab="s-diff"]').tap()
+    unlock_patch_or_diff(page)
+    page.locator('[data-diff-scenario="same"]').tap()
+    page.locator("#check-answer").press("Enter")
+    expect(page.locator("#counterexample-banner")).to_contain_text("두 값이 같습니다")
+    page.locator('[data-diff-scenario="split"]').press("Enter")
+    result = page.locator("#diff-result")
+    for evidence in ("Diff", "t1", "stored = 1", "pin = Z"):
+        expect(result).to_contain_text(evidence)
+    page.locator("#check-answer").press("Enter")
+    expect(page.locator('[data-chain-slot="0"]')).to_have_attribute("data-mismatch", "")
+    for index, option in enumerate(("0", "1", "0")):
+        select = page.locator(f'[data-chain-slot="{index}"]')
+        assert select.bounding_box()["height"] >= 44
+        select.select_option(option)
+    page.locator('[data-step-tab="s-patch"]').tap()
+    page.locator('[data-step-tab="s-diff"]').tap()
+    expect(result).to_contain_text("pin = Z")
+    page.locator("#check-answer").press("Enter")
+    expect(page.locator("#step-complete-bar")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth")
+
+
+@pytest.fixture
+def legacy_d_latch():
+    return {
+        "experiment": 6, "topic_id": "t-d-latch", "model_id": "d-latch", "chip": "74HC00",
+        "title": "래치", "link_label": "래치 열기",
+        "pins": [{"number": 1, "label": "D", "role": "input"}, {"number": 2, "label": "E", "role": "input"},
+                 {"number": 3, "label": "Q", "role": "output"},
+                 {"number": 4, "label": "Q′", "role": "output", "complement_of": "Q"}],
+        "traces": ["D", "E", "Q"], "default_probes": ["D", "Q"],
+        "presets": {"follow": {"D": 0, "E": 1, "Q": 0}},
+        "tasks": [{"id": "follow", "title": "입력 변경", "prompt": "출력은?",
+                   "options": ["0", "1"], "answer": 1, "feedback": "D를 따릅니다.",
+                   "steps": [{"pin": "D", "value": 1, "label": "D를 1로"}]}],
+        "truth_table": {"title": "래치", "reference": "T2", "columns": ["D", "E", "Q"],
+                        "rows": [{"id": "set", "label": "세트", "cells": ["1", "1", "1"]}]},
+        "sources": [{"path": "보고서/실험06/체크리스트/명세.md", "section": "T2"}],
+    }
+
+
+def test_multi_topic_attach_mixed_reviewed_registry_and_standalone(base_lesson, legacy_d_latch, tmp_path):
+    from scripts.lab import interactive, standalone_note
+
+    lesson, manifest = base_lesson
+    extras = ["t-edge", "t-d-latch"]
+    lesson["extra_topic_ids"] = extras
+    manifest["topics"].extend({"id": topic} for topic in extras)
+    repo = tmp_path / "repo"
+    skill = repo / interactive.SKILL
+    shutil.copytree(ROOT / interactive.SKILL / "assets", skill / "assets")
+    shutil.copytree(ROOT / interactive.FONT_VENDOR / "pretendard", repo / interactive.FONT_VENDOR / "pretendard")
+    lessons = skill / "lessons"
+    authors = lessons / "06"
+    authors.mkdir(parents=True)
+    legacy = {**legacy_d_latch, "schema_version": 1}
+    interactive.write_json(lessons / "06.json", legacy)
+    author = authors / "latch-pack.json"
+    interactive.write_json(author, lesson)
+    for source in legacy["sources"] + lesson["sources"]:
+        dest = repo / source["path"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / source["path"], dest)
+    folder = tmp_path / "실험06"
+    folder.mkdir()
+    note = folder / "실험06_실험설명.html"
+    note.write_text("".join(f'<article class="topic" id="{t["id"]}"><h3>절</h3></article>'
+                            for t in manifest["topics"]), encoding="utf-8")
+    problems = folder / "실험06_문제설명.html"
+    problems.write_bytes(b'<article id="q-74hc76">Q</article>\r\n')
+    paths = interactive.attach(repo, folder, manifest)
+    assert [p.name for p in paths] == ["실험06_인터랙티브_74HC00.html", "실험06_인터랙티브_latch-pack.html"]
+    lab = paths[1].name
+    assert 'href="실험06_문제설명.html#q-74hc76"' in paths[1].read_text(encoding="utf-8")
+    assert problems.read_bytes() == b'<article id="q-74hc76">Q</article>\r\n'
+    initial = note.read_bytes()
+    for index, article in enumerate(initial.decode().split("</article>")[:-1]):
+        href = lab if index == 0 else f"{lab}#{extras[index-1]}"
+        assert f'data-interactive-lab="latch-pack" href="{href}"' in article
+    assert initial.count(b'data-interactive-lab=') == 4
+    with pytest.raises(ValueError, match="검증 기록"):
+        interactive.attach(repo, folder, manifest, reviewed_only=True)
+    evidence = folder / ".pack/자료_인터랙티브"
+    for manuscript, key in ((lessons / "06.json", "d-latch"), (author, "latch-pack")):
+        interactive.write_json(manuscript.with_suffix(".verification.json"), {
+            "basis": interactive.read_json(evidence / key / "verification.json"),
+            "checks": {name: {"status": "pass"} for name in interactive.REQUIRED_CHECKS},
+        })
+    interactive.attach(repo, folder, manifest, reviewed_only=True)
+    assert note.read_bytes() == initial
+    assert interactive.check_attachment(folder, manifest, root=repo) == []
+    note.write_bytes(initial.replace(b'#t-edge"', b'#t-d-latch"', 1))
+    assert interactive.check_attachment(folder, manifest)
+    note.write_bytes(initial)
+    exported = standalone_note.build(folder, "실험설명")
+    assert exported.count('<span data-interactive-lab=') == 4
+    assert standalone_note.leftovers(exported) == []
+    author.unlink()
+    interactive.attach(repo, folder, manifest, reviewed_only=True)
+    assert not paths[1].exists() and not (evidence / "latch-pack").exists()
+    assert note.read_bytes().count(b'data-interactive-lab=') == 1
+    assert interactive.check_attachment(folder, manifest, root=repo) == []
+
+
+def test_v2_rejects_unnamed_authored_and_staged_registration(base_lesson, tmp_path):
+    from scripts.lab import interactive
+
+    lesson, manifest = base_lesson
+    interactive.write_json(tmp_path / "06.json", lesson)
+    with pytest.raises(ValueError, match="ID"):
+        list(interactive.registered_lessons(tmp_path, manifest))
+    interactive.write_json(tmp_path / "lesson.json", lesson)
+    interactive.write_json(tmp_path / "verification.json", {})
+    with pytest.raises(ValueError, match="ID"):
+        interactive.published_attachment(tmp_path, manifest)
+
+
+@pytest.mark.parametrize("version", [3, True, "2"])
+def test_load_rejects_unknown_schema_even_for_valid_legacy_lesson(tmp_path, legacy_d_latch, version):
+    from scripts.lab import interactive
+
+    interactive.write_json(tmp_path / "lesson.json", {**legacy_d_latch, "schema_version": version})
+    with pytest.raises(ValueError, match="schema_version"):
+        interactive.load_lesson(tmp_path / "lesson.json", {"experiment": 6, "topics": [{"id": "t-d-latch"}]})
+
+def test_load_rejects_non_object_before_dispatch(tmp_path):
+    from scripts.lab import interactive
+
+    interactive.write_json(tmp_path / "lesson.json", [])
+    with pytest.raises(ValueError, match="원고"):
+        interactive.load_lesson(tmp_path / "lesson.json", {"experiment": 6})
