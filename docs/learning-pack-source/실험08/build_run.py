@@ -48,7 +48,6 @@ NOTES = {
  't-start': '교안 표지는 25-1이에요. 보고서 범위(실험 1, 3)는 공지에서 확인했어요.',
  't-async': '교안 본문은 조합을 00, 01, 10, 11로 적고 파형은 00, 10, 01, 11이에요. 파형과 p9 출력 순서를 따랐어요(netlist M10). 글리치·리플 용어는 교안 밖 보충이에요.',
  't-decode': 'Y0~Y3은 교안 이름이 아니라 명세의 이름이에요. 출력 번호 0~3은 p5 그림을 따랐어요.',
- 't-sync': '실험 2는 보고서 범위 밖이에요. J1=B′, K1=1, J2=A, K2=1은 p10 회로를 직접 읽었고 2017-1 기출 회로와 같아요.',
  't-7490': 'p6 핀맵의 6·7번 No Connect와 p7·p11의 R9 충돌은 netlist M4, 스위치 D0는 M7, IC 표기 차이는 M5예요. 2진·5진 나눔은 p6 내부 회로의 클럭 경로로 확인했고 실제 측정은 없어요.',
  't-7447': '머리글 DBCA와 값 순서 D, C, B, A는 netlist M9, 숫자 9의 d 세그먼트 차이는 M8(TI SDLS111 p3)이에요. 오픈 컬렉터 설명은 netlist 37행이 인용한 TI SDLS111 p1이에요.',
  't-fnd': 'p12 그림과 p16 핀표의 FND 핀 충돌은 netlist M2, 표시기 이름은 M3, 330Ω 수량은 M6이에요.',
@@ -59,6 +58,7 @@ if len(sys.argv) > 2 and sys.argv[2] == 'reviewed':
     done = dict(source_visual='pass', content='self_review', independent='not_run', browser='pass')
     M['checks'] = dict(done)
     M['explanation_checks'] = dict(done)
+    copyfile(Path(__file__).parent / '검증결과.md', R / '검증결과.md')
 M['topics'] = []
 note_layout = []
 (R / 'sections').mkdir(exist_ok=True)
@@ -111,7 +111,14 @@ for typ, suffix, title, topic, page, cond, ask, answer, reason, verify, pitfall,
     rows.append((x, obj, {}))
     M['problems'].append(x)
 
-M['problems'] = [P[i] for i in ORDER] + [x for x in M['problems'] if not x.get('bank_question_id')]
+HELD = ['q-sync-improve', 'q-async-sync-compare', 'q-sync-wave', 'q-mod-and-double']
+for pid in HELD:
+    x = P[pid]
+    x.update(status='held', reason='2026-2 미실시 실험 범위 제외', topics=[], given_answer=None, derived_answer=None, answer_status='unresolved', duplicate_of=None)
+    for k in ('fragment', 'workbook_fragment', 'explanation_fragment', 'title'):
+        x.pop(k, None)
+
+M['problems'] = [P[i] for i in ORDER] + [P[i] for i in HELD] + [x for x in M['problems'] if not x.get('bank_question_id')]
 figures.build(R, M)
 (R / 'workbook').mkdir(exist_ok=True)
 explanation_src = Path(__file__).parent / 'problem-explanations'
@@ -135,7 +142,12 @@ for x, obj, q in rows:
 
 for q in I['questions']:
     x = P[q['question_id']]
-    q['authoring_status'] = 'ready' if x['status'] == 'included' else 'not_selected'
+    if x['status'] == 'included':
+        q['authoring_status'] = 'ready'
+    elif x['status'] == 'held':
+        q['authoring_status'] = 'held'
+    else:
+        q['authoring_status'] = 'not_selected'
     q['selection_reason'] = x['reason']
 copyfile(explanation_src / 'table-layout.json', explanation_out / 'table-layout.json')
 (R / 'manifest.json').write_text(json.dumps(M, ensure_ascii=False, indent=2), encoding='utf8')

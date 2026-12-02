@@ -43,22 +43,22 @@
     },
     {
       "id": "o5",
-      "topic_id": "t-sync",
-      "kind": "원리",
-      "concept": "공통 엣지에서 다음 상태를 결정하는 엣지 직전 입력",
+      "topic_id": "t-decode",
+      "kind": "신호 해석",
+      "concept": "안정 상태와 비동기 전파지연 순간에 켜지는 AND 디코더 출력 판별",
       "source": {
         "source_id": "s-manual08",
-        "pdf_page": 10
+        "pdf_page": 9
       }
     },
     {
       "id": "o6",
-      "topic_id": "t-sync",
-      "kind": "상태 추적",
-      "concept": "동기 3진 카운터의 미사용 상태에서 정상 순환으로 복귀",
+      "topic_id": "t-fnd",
+      "kind": "규칙 적용",
+      "concept": "정정된 FND507 핀표에서 7447 출력과 연결되는 세그먼트 핀 번호 대응",
       "source": {
         "source_id": "s-manual08",
-        "pdf_page": 10
+        "pdf_page": 16
       }
     },
     {

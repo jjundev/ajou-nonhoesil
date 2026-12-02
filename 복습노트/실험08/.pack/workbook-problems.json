@@ -3,7 +3,7 @@
     "mode": "problems",
     "title": "실험 8 · 기출문제와 퀴즈 유형 연습",
     "chapter": 0,
-    "total": 24,
+    "total": 20,
     "quiz_practice_version": 1
   },
   "problems": [
@@ -236,117 +236,9 @@
       ]
     },
     {
-      "id": "q-sync-improve",
-      "kind": "출처 미확인",
-      "number": "10",
-      "title": "동기식이 보완한 점",
-      "section": "실험 8 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>동기식 카운터가 비동기식 카운터의 어떤 점을 보완한 것인지 적으시오.</p>",
-        "conditions": "",
-        "ask": "<p>동기식이 보완한 점</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>비동기식의 약점을 먼저 떠올리고 클럭 연결로 답해요.</p>"
-        }
-      ]
-    },
-    {
-      "id": "q-async-sync-compare",
-      "kind": "기출",
-      "number": "11",
-      "title": "비동기식과 동기식 설명·보완점",
-      "section": "실험 8 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>비동기식 카운터와 동기식 카운터에 대해서 설명하고 동기식 카운터가 비동기식 카운터의 어떤점을 보완한 것인지 적으시오 (3점)</p>",
-        "conditions": "",
-        "ask": "<p>두 방식의 설명과 보완점</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>두 방식을 클럭 연결로 한 문장씩 쓰고 마지막에 보완점을 써요.</p>"
-        }
-      ]
-    },
-    {
-      "id": "q-sync-wave",
-      "kind": "기출",
-      "number": "12",
-      "title": "74HC76 동기 회로의 A·B 파형",
-      "section": "실험 8 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>아래의 카운터 회로를 보고 A, B핀의 출력파형을 Clock에 맞추어 그리시오.</p>",
-        "conditions": "<div class=\"work-board\"><img src=\".pack/figures/questions/sync-blank.png\" alt=\"A, B 파형 답란과 6주기 Clock\"></div>",
-        "ask": "<p>Clock에 맞춘 A, B 파형</p>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/sync-given.png",
-          "w_mm": 150,
-          "h_mm": 75.0
-        }
-      ],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>두 CLK가 같은 선인지 먼저 보고, J에 무엇이 들어가는지 찾아요.</p>"
-        }
-      ]
-    },
-    {
-      "id": "q-mod-and-double",
-      "kind": "기출",
-      "number": "13",
-      "title": "몇 진인지와 2배 진수로 바꾸는 법",
-      "section": "실험 8 · 답안 충돌",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>위 3번 문제에 주어진 회로는 몇진 카운터인지 적으시오. 만약에 ‘X’진 카운터라면 회로의 수정 없이 ‘2*X’(2배)진 카운터로 바꾸고 싶으면 어떻게 하면 되는지 적으시오.</p>",
-        "conditions": "<p>원문의 ‘위 3번 문제에 주어진 회로’는 앞의 74HC76 동기 회로예요. 아래 그림이 그 회로예요.</p>",
-        "ask": "<p>몇 진인지와 2배로 바꾸는 방법</p>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/sync-given-2.png",
-          "w_mm": 150,
-          "h_mm": 75.0
-        }
-      ],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>F/F 두 개로 구분할 수 있는 상태가 최대 몇 개인지 먼저 세요.</p>"
-        }
-      ]
-    },
-    {
       "id": "q-7447",
       "kind": "출처 미확인",
-      "number": "14",
+      "number": "10",
       "title": "7447 입력 0101의 핀 출력",
       "section": "실험 8 · 답안 충돌",
       "book_page": null,
@@ -376,7 +268,7 @@
     {
       "id": "q-qp-e08-tf-01",
       "kind": "연습문제",
-      "number": "15",
+      "number": "11",
       "title": "둘째 단이 바뀌는 순간",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -400,7 +292,7 @@
     {
       "id": "q-qp-e08-tf-02",
       "kind": "연습문제",
-      "number": "16",
+      "number": "12",
       "title": "단 수와 상태 수",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -424,7 +316,7 @@
     {
       "id": "q-qp-e08-tf-03",
       "kind": "연습문제",
-      "number": "17",
+      "number": "13",
       "title": "R0로 0에 고정",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -448,7 +340,7 @@
     {
       "id": "q-qp-e08-tf-04",
       "kind": "연습문제",
-      "number": "18",
+      "number": "14",
       "title": "LT 입력의 동작",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -472,7 +364,7 @@
     {
       "id": "q-qp-e08-blank-01",
       "kind": "연습문제",
-      "number": "19",
+      "number": "15",
       "title": "켜지는 출력 찾기",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -496,7 +388,7 @@
     {
       "id": "q-qp-e08-blank-02",
       "kind": "연습문제",
-      "number": "20",
+      "number": "16",
       "title": "7490의 두 연결",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -520,7 +412,7 @@
     {
       "id": "q-qp-e08-blank-03",
       "kind": "연습문제",
-      "number": "21",
+      "number": "17",
       "title": "입력 0011의 표시",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -544,7 +436,7 @@
     {
       "id": "q-qp-e08-board-01",
       "kind": "연습문제",
-      "number": "22",
+      "number": "18",
       "title": "출력 3의 AND를 작도해요",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 브레드보드 작도",
       "book_page": null,
@@ -574,7 +466,7 @@
     {
       "id": "q-qp-e08-short-01",
       "kind": "연습문제",
-      "number": "23",
+      "number": "19",
       "title": "가짜 상태가 생기는 이유",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,
@@ -598,7 +490,7 @@
     {
       "id": "q-qp-e08-short-02",
       "kind": "연습문제",
-      "number": "24",
+      "number": "20",
       "title": "L일 때 켜지는 이유",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,

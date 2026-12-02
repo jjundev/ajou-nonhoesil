@@ -433,7 +433,7 @@ def mod6():
 
 def draw_note_schematics(output_dir: Path) -> tuple[Path, ...]:
     return write_note_schematics(output_dir, {
-        'ripple-block': ripple_block(), 'sync-block': sync_block(),
+        'ripple-block': ripple_block(),
         'decoder-and': decoder(), '7490-block': block7490(),
     })
 
@@ -452,16 +452,11 @@ def build(run, m):
         q = next(x for x in m['problems'] if x['id'] == pid)
         reg.append(dict(id=fid, question_id=pid, role=role, svg=f'figures/{sub}/{fid}.svg', png=f'figures/{sub}/{fid}.png', svg_sha256=sha(stem.with_suffix('.svg')), png_sha256=sha(stem.with_suffix('.png')), w_mm=ww, h_mm=ww * f.h / f.w, source_asset_ids=list(ids), source_refs=q['sources'][:1], derivation=how, answer_exposure='none' if role == 'problem' else 'present', review_status='pass', review_notes='2026-11-02 PNG·A4 PDF를 원문·교안 회로와 대조했어요. 핀, 공통 클럭, 되먹임, 하강 엣지 위치, 문제 그림의 답 비노출을 확인했어요.'))
 
-    for name, f in (('ripple-wave', timing('비동기 2단 카운터 파형', ripple_states(4), extra=True)), ('ripple-delay', ripple_delay()), ('sync-states', sync_states_fig()), ('seven-seg-5', seven5()), ('full-chain', fullchain())):
+    for name, f in (('ripple-wave', timing('비동기 2단 카운터 파형', ripple_states(4), extra=True)), ('ripple-delay', ripple_delay()), ('seven-seg-5', seven5()), ('full-chain', fullchain())):
         (F / f'{name}.svg').write_text(f.svg(), encoding='utf8')
     draw_note_schematics(F)
 
     register('xbit-given', 'q-xbit-ymod', 'problem', tchain(), 120, ['a-s02-p1-o-s02-q2'])
-    register('sync-given', 'q-sync-wave', 'problem', schem(True), 150, ['a-s02-p1-o-s02-q3'])
-    register('sync-blank', 'q-sync-wave', 'problem', blank_wave('동기 회로 파형 답란'), 150, ['a-s02-p1-o-s02-q3'])
-    register('sync-wave', 'q-sync-wave', 'solution', timing('동기 3진 회로 완성 파형', sync_states(6), extra=True), 150)
-    register('sync-given-2', 'q-mod-and-double', 'problem', schem(True), 150, ['a-s02-p1'])
-    register('mod6', 'q-mod-and-double', 'solution', mod6(), 130)
     register('ripple-given', 'q-ripple-wave', 'problem', schem(False), 150, ['a-s07-p2-o-s07-q7'])
     register('ripple-blank', 'q-ripple-wave', 'problem', blank_wave('비동기 회로 파형 답란'), 150, ['a-s07-p2-o-s07-q7'])
     register('ripple-solution', 'q-ripple-wave', 'solution', timing('비동기 2단 회로 완성 파형', ripple_states(6), extra=True), 150)

@@ -449,8 +449,8 @@
         "a-s18-p2",
         "a-s19-p2"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-mod-and-double",
@@ -598,8 +598,8 @@
         "a-s18-p2",
         "a-s19-p2"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-ripple-wave",
@@ -856,8 +856,8 @@
       "evidence_only_asset_ids": [
         "a-s05-q1"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-mod5-pins-graded",
@@ -1238,8 +1238,8 @@
         "a-s18-p1",
         "a-s19-p1"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-mod5-pins",
