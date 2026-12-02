@@ -467,92 +467,10 @@ def stair(rf_compare=False):
     return f
 
 
-def comparator(*, note=False):
-    f = (NoteFig if note else Fig)(900, 420, '실험 2 비교기 (교안 p22를 다시 그림)', 'DAC OUTPUT → 2번(−), R13 가운데 단자 → 3번(+), 7번 +15V, 4번 GND')
-    o = opamp(f, 470, 220, W=150, H=150, label='LM741 (U5)', pins=('2', '3', '6'))
-    if note:
-        term(f, 105, o['top'][1], 'DAC OUT', 'top', RED, node='in')
-        f.line([(105, o['top'][1]), o['top']])
-    else:
-        f.circle(90, o['top'][1], 6, stroke=RED)
-        f.text(90, o['top'][1] - 16, 'DAC OUTPUT', size=20, anchor='start', fill=RED, weight='bold')
-        f.line([(96, o['top'][1]), o['top']])
-    x = 230
-    if note:
-        term(f, x, 211, '+15 V', 'left', RED)
-        res_v(f, x, 211, 362, 'R13  330 Ω', anchor='end')
-        gnd(f, x, 362)
-        f.path(f'M{x},{o["bot"][1]} l26,-7 v14 z', fill=INK)
-        f.line([(x + 26, o['bot'][1]), o['bot']])
-        f.label(310, o['bot'][1] - 35, 'V', sub='ref')
-    else:
-        f.text(x - 12, 212, '+15V', size=20, anchor='end', weight='bold', fill=RED)
-        f.circle(x, 205, 5, stroke=RED)
-        res_v(f, x, 210, 320, 'R13\n330Ω', dx=-16, anchor='end')
-        gnd(f, x, 320)
-        f.path(f'M{x+16},{o["bot"][1]} l12,-7 l0,14 z', fill=INK)
-        f.line([(x + 28, o['bot'][1]), o['bot']])
-    f.line([o['up'], (o['up'][0], 90)])
-    if note:
-        f.line([o['down'], (o['down'][0], 330)])
-        x_ground = o['up'][0]
-        for y, span in ((90, 15), (83, 9), (76, 3)):
-            f.line([(x_ground - span, y), (x_ground + span, y)])
-        f.label(x_ground + 21, 124, '4', size=22)
-        f.label(x_ground + 21, 312, '7', size=22)
-        f.junction(x_ground, 330, node='supply', color='red')
-        f.label(x_ground, 369, '+15 V', anchor='middle', node='supply', color='red')
-    else:
-        f.text(o['up'][0] + 8, 120, '4', size=18, fill=GREY)
-        f.text(o['up'][0], 80, '0 (GND)', size=18, anchor='middle')
-        f.line([o['down'], (o['down'][0], 330)])
-        f.text(o['down'][0] + 8, 310, '7', size=18, fill=GREY)
-        f.text(o['down'][0], 356, '+15V', size=20, anchor='middle', weight='bold', fill=RED)
-    f.line([o['out'], (780, o['out'][1])])
-    if note:
-        term(f, 780, o['out'][1], 'OUT', 'right', node='out')
-    else:
-        f.text(790, o['out'][1] + 7, 'OUTPUT', size=20, fill=RED, weight='bold')
-    return f
-
-
-def flash():
-    f = NoteFig(945, 595, '2비트 Flash ADC',
-                '저항 사다리의 세 기준은 비교기의 반전 입력, Vin은 비반전 입력에 연결한다.')
-    x, vin_x = 143, 310
-    rows = (63, 185, 304, 423, 545)
-    term(f, x, rows[0], 'Vref', 'top', RED, node='ref')
-    for a, b in zip(rows, rows[1:]):
-        res_v(f, x, a, b, 'R', anchor='end')
-    gnd(f, x, rows[-1])
-    term(f, 245, 524, 'Vin', node='vin')
-    f.line([(245, 524), (vin_x, 524), (vin_x, rows[1] - 24)])
-    for i, yy in enumerate(rows[1:4]):
-        o = opamp(f, 417, yy, W=115, H=96, minus_top=False)
-        threshold = f'threshold{i}'
-        f.junction(x, yy, node=threshold, color='red')
-        f.line([(x, yy), (375, yy), (375, o['bot'][1]), o['bot']])
-        f.crossing(vin_x, yy)
-        f.label(283, yy - 35, f'{3-i}/4 V', sub='ref', anchor='end',
-                node=threshold, color='red')
-        f.line([(vin_x, o['top'][1]), o['top']])
-        if i:
-            f.junction(vin_x, o['top'][1], node='vin')
-        f.line([o['out'], (681, yy)])
-        f.label(603, yy - 34, 'C', sub=str(3-i), anchor='middle')
-    f.rect(681, 150, 126, 307, fill=BLUEBG, rx=5)
-    f.label(744, 313, '인코더', anchor='middle')
-    for yy, bit in ((250, '1'), (361, '0')):
-        f.line([(807, yy), (868, yy)])
-        f.junction(868, yy, node=f'b{bit}')
-        f.label(892, yy + 8, 'B', sub=bit, node=f'b{bit}')
-    return f
-
-
 def draw_note_schematics(output_dir: Path) -> tuple[Path, ...]:
     return write_note_schematics(output_dir, {
         'opamp-inv': opamp_inv(), 'summing': summing(note=True), 'network': network(note=True),
-        'oc': oc(), 'dac-block': note_dac(), 'comparator': comparator(note=True), 'flash': flash(),
+        'oc': oc(), 'dac-block': note_dac(),
     })
 
 
@@ -612,7 +530,6 @@ def build(run, m):
     register('dac-given-2', 'q-counter-7490', 'problem', dac('D/A converter 회로', pin7='+15V'), 175, ['a-s04-p1-q4'])
     register('dac-given-3', 'q-rf-output', 'problem', dac('D/A converter 회로', pin7='+15V'), 175, ['a-s04-p2-q7'])
     register('stair-rf', 'q-rf-output', 'solution', stair(True), 140)
-    register('comparator-given', 'q-comparator', 'problem', comparator(), 130, ['a-s04-p2-q8'])
 
     pid = 'q-qp-e10-board-01'
     register('counter-given', pid, 'problem', counter_given(), 70)

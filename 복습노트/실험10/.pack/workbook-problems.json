@@ -3,7 +3,7 @@
     "mode": "problems",
     "title": "실험 10 · 기출문제와 퀴즈 유형 연습",
     "chapter": 0,
-    "total": 19,
+    "total": 14,
     "quiz_practice_version": 1
   },
   "problems": [
@@ -206,87 +206,9 @@
       ]
     },
     {
-      "id": "q-comparator",
-      "kind": "예상문제",
-      "number": "8",
-      "title": "비교기와 가변저항",
-      "section": "실험 10 · 답안 충돌",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>. 아래 비교기 회로의 동작원리와 가변저항의 역할을 설명하시오.</p>",
-        "conditions": "<p>회로는 원문 그림(교안 p22와 같아요)을 다시 그린 그림이에요. DAC OUTPUT이 LM741(U5) 2번(−)에, +15V와 GND 사이 가변저항 R13(330Ω)의 가운데 단자가 3번(+)에 들어가요. 7번 +15V, 4번 GND, 6번이 OUTPUT이에요.</p>",
-        "ask": "<p>비교기 회로의 동작원리와 가변저항의 역할</p>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/comparator-given.png",
-          "w_mm": 130,
-          "h_mm": 60.666666666666664
-        }
-      ],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>피드백이 있는지, DAC OUTPUT이 + 와 − 중 어디로 들어가는지 먼저 봐요.</p>"
-        }
-      ]
-    },
-    {
-      "id": "q-adc-types",
-      "kind": "기출",
-      "number": "9",
-      "title": "ADC의 두 가지 type",
-      "section": "실험 10 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>A/D converter는 feedback path의 유무에 따라 두 가지 type으로 구분할 수 있다. 이들의 차이점을 설명하시오.</p>",
-        "conditions": "",
-        "ask": "<p>feedback path 유무에 따른 두 A/D converter type의 차이점</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>비교를 “한 번에 모두” 하는지 “결과를 되돌려 여러 번” 하는지로 나눠요.</p>"
-        }
-      ]
-    },
-    {
-      "id": "q-qp-e10-tf-01",
-      "kind": "연습문제",
-      "number": "10",
-      "title": "비교기의 피드백",
-      "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>비교기는 출력 신호의 일부를 입력에 되돌려 주는 피드백 구조로, 입력에 비례하게 출력을 낸다. T/F</p>",
-        "conditions": "<p>교안 p5: Op-Amp를 비교기로 쓰는 회로예요.</p>",
-        "ask": "<p>참(T)·거짓(F) 판정</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 단서",
-          "html": "<p>비교기 = 피드백 없음</p>"
-        }
-      ]
-    },
-    {
       "id": "q-qp-e10-tf-02",
       "kind": "연습문제",
-      "number": "11",
+      "number": "8",
       "title": "Rf를 두 배로",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -308,33 +230,9 @@
       ]
     },
     {
-      "id": "q-qp-e10-tf-03",
-      "kind": "연습문제",
-      "number": "12",
-      "title": "3비트 Flash의 비교기 수",
-      "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>3비트 Flash ADC는 비교기가 3개면 충분하다. T/F</p>",
-        "conditions": "<p>교안 p13 Simultaneous Type(Flash ADC)이에요.</p>",
-        "ask": "<p>참(T)·거짓(F) 판정</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 단서",
-          "html": "<p>비교기 2ⁿ−1개</p>"
-        }
-      ]
-    },
-    {
       "id": "q-qp-e10-tf-04",
       "kind": "연습문제",
-      "number": "13",
+      "number": "9",
       "title": "7404 + 7405의 논리값",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -358,7 +256,7 @@
     {
       "id": "q-qp-e10-blank-01",
       "kind": "연습문제",
-      "number": "14",
+      "number": "10",
       "title": "7490 출력의 무게",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -382,7 +280,7 @@
     {
       "id": "q-qp-e10-blank-02",
       "kind": "연습문제",
-      "number": "15",
+      "number": "11",
       "title": "반전 증폭기의 이득",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -406,7 +304,7 @@
     {
       "id": "q-qp-e10-blank-03",
       "kind": "연습문제",
-      "number": "16",
+      "number": "12",
       "title": "R-2R 래더와 가중 저항",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -430,7 +328,7 @@
     {
       "id": "q-qp-e10-board-01",
       "kind": "연습문제",
-      "number": "17",
+      "number": "13",
       "title": "7490을 0~9 카운터로 작도해요",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 브레드보드 작도",
       "book_page": null,
@@ -460,7 +358,7 @@
     {
       "id": "q-qp-e10-short-01",
       "kind": "연습문제",
-      "number": "18",
+      "number": "14",
       "title": "V+에 전압 분배기를 잇는 이유",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,
@@ -478,30 +376,6 @@
         {
           "label": "접근 단서",
           "html": "<p>음전원이 GND → 출력은 0V 아래로 못 가요</p>"
-        }
-      ]
-    },
-    {
-      "id": "q-qp-e10-short-02",
-      "kind": "연습문제",
-      "number": "19",
-      "title": "SAR이 Counter type보다 빠른 이유",
-      "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>같은 n비트 ADC에서 SAR type이 Counter type보다 빠른 이유를 비교 횟수로 두세 문장 설명하세요.</p>",
-        "conditions": "<p>교안 p13 Feedback path Type의 Counter type과 SAR type이에요.</p>",
-        "ask": "<p>이유를 담은 설명</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 단서",
-          "html": "<p>이진 탐색 = n번</p>"
         }
       ]
     }

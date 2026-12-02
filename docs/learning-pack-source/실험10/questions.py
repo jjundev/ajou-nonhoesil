@@ -8,13 +8,14 @@ def img(name, alt, width=500):
 
 SUM_COND = p('회로는 원문 그림을 다시 그린 그림이에요. V1·V2·V3이 R1·R2·R3을 지나 Op-amp의 반전 입력(−)에서 만나고, Rf가 출력 Vo를 같은 점으로 되돌려요. 비반전 입력(+)은 접지예요.')
 DAC_COND = p('회로는 원문 그림(교안 p12 회로와 같아요)을 다시 그린 그림이에요. 7490의 QA·QB·QC·QD가 각각 7404 → 7405를 지나고, 7405 출력마다 +5V로 가는 1.5kΩ 풀업(R1~R4)이 있어요. 가중 저항 R5 22.6k(QA)·R6 10.5k(QB)·R7 4.5k(QC)·R8 1.5k(QD)가 LM741(U4) 2번에 모이고, 귀환 저항 R12 4.5k가 6번(DAC OUTPUT)과 2번 사이에 있어요. 3번은 +15V–R10 1k–R9 330(가변)–R11 1k–GND 분배기의 가운데 단자, 4번은 GND, 7번은 +15V예요.')
-CMP_COND = p('회로는 원문 그림(교안 p22와 같아요)을 다시 그린 그림이에요. DAC OUTPUT이 LM741(U5) 2번(−)에, +15V와 GND 사이 가변저항 R13(330Ω)의 가운데 단자가 3번(+)에 들어가요. 7번 +15V, 4번 GND, 6번이 OUTPUT이에요.')
 
-ORDER = ['q-converter-roles', 'q-summing-amp', 'q-opamp-online', 'q-resistor-network', 'q-counter-7490', 'q-dac-operation', 'q-rf-output', 'q-comparator', 'q-adc-types']
+ORDER = ['q-converter-roles', 'q-summing-amp', 'q-opamp-online', 'q-resistor-network', 'q-counter-7490', 'q-dac-operation', 'q-rf-output']
 
 # 수록하지 않는 은행 문항: (상태, 색인 상태, 이유)
 NOT_INCLUDED = {
  'q-lm741': ('held', 'not_selected', '예상문항이에요. LM741의 기능(반전 가산증폭기)과 output의 의미(카운트에 따른 아날로그 전압)는 기출 q-summing-amp·미확인 q-opamp-online의 식과 역할, 예상 q-dac-operation의 신호 흐름에서 이미 답해요. 새 개념 공백이 없어 미선별했고 원문·제공 답안은 보존해요.'),
+ 'q-comparator': ('held', 'held', '2026-2 미실시 실험 범위 제외'),
+ 'q-adc-types': ('held', 'held', '2026-2 미실시 실험 범위 제외'),
 }
 
 Q = {
@@ -129,37 +130,4 @@ Q = {
  pitfall='Rf가 커지면 출력이 작아진다고 반대로 쓰지 않아요. 가지 저항 Ri와 Rf를 섞지 않아요(Ri는 분모, Rf는 분자).',
  retry=['반전 가산기 식을 적어요.', 'Rf가 곱해지는 자리를 확인해요.', '0.6배 같은 예로 비례를 보여요.'],
  sum_key='DAC 출력 크기는 Rf에 비례해요(공급 범위 안에서).'),
-
-'q-comparator': dict(ask='비교기 회로의 동작원리와 가변저항의 역할', title='비교기와 가변저항', topic='t-comparator', status='disputed', scope='current',
- answer='피드백이 없는 Op-Amp라 두 입력의 작은 차이도 크게 키워 출력이 +15V 또는 0V에 붙어요. 이 회로는 DAC OUTPUT이 반전 입력(2번), 가변저항 가운데 단자가 비반전 입력(3번)이라, DAC 출력이 기준보다 낮으면 15V, 높으면 0V예요. 가변저항(R13 330Ω)은 +15V와 GND 사이에서 기준 전압을 정해요. 기준을 바꿔 가며 출력이 바뀌는 지점을 찾으면, 그 아날로그 전압에 해당하는 디지털 값(카운트)을 알 수 있어요.',
- conditions=CMP_COND, figs=['comparator-given'],
- hint='피드백이 있는지, DAC OUTPUT이 + 와 − 중 어디로 들어가는지 먼저 봐요.',
- understand='DAC 출력에 붙인 비교기가 무엇을 내고, 가변저항을 돌리면 무엇이 바뀌는지 설명하는 문제예요.',
- cue='피드백 없음 → 전원에 붙음, DAC는 − 입력',
- recall=['Rf 같은 귀환 저항이 없는 것이 단서예요. 교안 p5 비교기는 피드백이 없어 작은 차이에도 출력이 Vs+ 또는 Vs−로 치우쳐요. 여기서는 +15V와 0V예요(p22).',
-  '방향은 식 Vout = A(V+ − V−)로 정해요. V+(3번, 기준)가 V−(2번, DAC)보다 크면 15V, 작으면 0V예요.',
-  '가변저항은 +15V와 GND 사이의 분압기라 3번 핀의 기준 전압을 바꿔요. 교안 절차 6처럼 기준을 바꾸며 출력이 바뀌는 지점을 기록하면 ADC처럼 쓸 수 있어요.'],
- start='V+ = 기준(가변저항), V− = DAC OUTPUT이라고 두 입력부터 적어요.',
- steps=[('동작 원리', p('피드백이 없어 출력은 +15V 또는 0V예요. V+ > V−(DAC가 기준보다 낮음)면 15V, V+ < V−(DAC가 기준보다 높음)면 0V예요.')), ('계단과 함께', p('DAC 출력이 카운트마다 한 단씩 내려가다가 기준보다 낮아지는 순간 출력이 0V에서 15V로 바뀌어요.')), ('가변저항의 역할', p('R13이 3번 핀의 기준 전압을 정해요. 돌려서 기준을 바꾸면 출력이 바뀌는 카운트가 달라져, 아날로그 전압을 디지털 값으로 읽는 셈이에요.'))],
- verify='예시: 기준 8.5V, DAC가 10, 9, 8V로 내려가면 9V까지는 0V, 8V에서 15V예요. 식 A(V+ − V−)의 부호와 맞는지 확인해요.',
- pitfall='답안 충돌: 제공 답안은 “기준 전위값보다 높으면 1, 낮으면 0”이라 적었어요. 이 회로는 DAC가 반전 입력이라 DAC가 기준보다 높으면 0V예요. 제공 답안은 신호를 비반전 입력에 넣은 일반 비교기 설명으로 보이고, 교안 p5 문장도 식과 반대로 적혀 있어요. 이 풀이는 식과 회로도를 따랐어요.',
- wb_pitfall='답안 충돌: 제공 답안은 “기준보다 높으면 1”이에요. 이 회로는 DAC가 반전 입력이라 DAC가 기준보다 높으면 0V예요. 식 A(V+ − V−)와 회로도를 따랐어요.',
- retry=['피드백이 없음을 확인해요.', 'V+와 V−에 무엇이 들어가는지 적어요.', '식의 부호로 15V·0V 조건을 정하고 가변저항 역할을 써요.'],
- sum_key='DAC가 기준보다 낮으면 15V, 높으면 0V이고 가변저항이 기준을 정해요.'),
-
-'q-adc-types': dict(ask='feedback path 유무에 따른 두 A/D converter type의 차이점', title='ADC의 두 가지 type', topic='t-adc', status='verified', scope='current',
- answer='Simultaneous(Flash) type은 feedback path가 없어 입력 전압을 여러 기준 전압과 비교기로 동시에 비교해요. 변환이 매우 빠르지만 n비트에 2ⁿ−1개의 비교기가 필요해 비경제적이에요. Feedback path type은 비교기 결과에 따라 DAC 출력(또는 내부 상태)을 조절해 점진적으로 디지털 값을 찾아요. 비교기가 적은 대신 여러 번 비교해서 Flash보다 느려요. 그중 Ramp·Counter type은 느리고, SAR type은 이진 탐색으로 빠르고 정확하며 경제적이에요.',
- hint='비교를 “한 번에 모두” 하는지 “결과를 되돌려 여러 번” 하는지로 나눠요.',
- understand='ADC를 피드백 경로가 없는 방식과 있는 방식으로 나눠 차이를 쓰는 문제예요.',
- cue='동시 비교(빠름·비교기 많음) vs 되돌려 좁힘(느림·적음)',
- recall=['“feedback path의 유무”가 단서예요. 없으면 Simultaneous(Flash), 있으면 Feedback path type이에요(교안 p13).',
-  'Flash는 입력을 여러 기준과 동시에 비교해 빠르지만 n비트에 2ⁿ−1개 비교기가 필요해요. 3비트면 7개, 8비트면 255개예요.',
-  'Feedback path는 비교 결과로 DAC 출력을 조절하며 값을 좁혀요. Ramp(느림·간단), Counter(DAC+비교기, 느림), SAR(이진 탐색, 빠르고 정확·경제적)이 있어요.'],
- start='“피드백 경로가 없는 Simultaneous type은 동시에 비교해요”로 시작해요.',
- steps=[('Simultaneous (Flash)', p('피드백이 없어 Vin을 2ⁿ−1개의 기준과 동시에 비교해요. 한 번에 끝나 매우 빠르지만 비교기가 많이 필요해 비경제적이에요.')), ('Feedback path', p('비교기 결과를 DAC로 되돌려 출력을 조절하며 디지털 값을 점점 찾아요. 비교기가 적지만 여러 번 비교해 느려요.')), ('세부 종류', p('Ramp·Counter type은 느리고, SAR type은 이진 탐색이라 n번 비교로 빠르고 정확해요.'))],
- verify='4비트 예: Flash는 비교기 15개로 한 번, SAR은 비교기 하나로 4번, Counter는 최대 15번이에요. 제공 답안(Flash: 비교기 많음·매우 빠름 / Feedback: 느림)과 같아요.',
- pitfall='제공 답안은 Feedback path type을 연속 근사(SAR)로만 적고 “변환시간이 항상 일정”이라 했어요. 이는 SAR의 성질이고 Counter type은 입력이 클수록 오래 걸려요(보충).',
- wb_pitfall='Feedback path에는 Ramp·Counter·SAR이 있어요. 변환 시간이 늘 같은 것은 SAR이에요(보충).',
- retry=['피드백 유무로 두 type을 나눠요.', 'Flash의 속도와 비교기 수를 적어요.', 'Feedback path의 원리와 세부 종류를 적어요.'],
- sum_key='Flash는 동시 비교로 빠르지만 비교기 2ⁿ−1개, Feedback path는 되돌려 좁혀 느려요.'),
 }
