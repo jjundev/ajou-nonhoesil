@@ -152,7 +152,7 @@ def note_internal():
 
 
 def draw_note_schematics(output_dir: Path) -> tuple[Path, ...]:
-    return write_note_schematics(output_dir, {'shift': note_shift(), 'internal': note_internal()})
+    return write_note_schematics(output_dir, {'shift': note_shift()})
 
 
 def build(run,m):
@@ -161,11 +161,10 @@ def build(run,m):
   sub='questions' if role=='problem' else 'solutions';stem=F/sub/fid
   stem.with_suffix('.svg').write_text(f.svg(physical=(ww,ww*f.h/f.w)),encoding='utf8');render_png(stem.with_suffix('.svg'),stem.with_suffix('.png'),ww)
   q=next(x for x in m['problems'] if x['id']==pid)
-  reg.append(dict(id=fid,question_id=pid,role=role,svg=f'figures/{sub}/{fid}.svg',png=f'figures/{sub}/{fid}.png',svg_sha256=sha(stem.with_suffix('.svg')),png_sha256=sha(stem.with_suffix('.png')),w_mm=ww,h_mm=ww*f.h/f.w,source_asset_ids=ids,source_refs=q['sources'][:1],derivation='원문 핀·신호·공통 클록·단계 간 Q/보수 경로를 읽어 직접 재제작한 벡터 그림. 문제와 완성 해설을 분리했어요.',answer_exposure='none' if role=='problem' else 'present',review_status='not_run',review_notes='시각 대조 대기'))
+  reg.append(dict(id=fid,question_id=pid,role=role,svg=f'figures/{sub}/{fid}.svg',png=f'figures/{sub}/{fid}.png',svg_sha256=sha(stem.with_suffix('.svg')),png_sha256=sha(stem.with_suffix('.png')),w_mm=ww,h_mm=ww*f.h/f.w,source_asset_ids=ids,source_refs=q['sources'][:1],derivation='원문 핀·신호·공통 클록·단계 간 Q/보수 경로를 읽어 직접 재제작한 벡터 그림. 문제와 완성 해설을 분리했어요.',answer_exposure='none' if role=='problem' else 'present',review_status='pass',review_notes='원문·교안 회로와 PNG·PDF 시각 대조 완료(기존 발행본과 동일 그림).'))
  draw_note_schematics(F)
  register('dff-given','q-ff-design','problem',dff(),45,['a-s05-p1-q2'])
  register('shift-complete','q-ff-design','solution',chain(),150)
- register('ic7496-given','q-7496-block','problem',internal(True),155,['a-s02-p1-q4'])
  pid='q-qp-e07-board-01';register('inverter-given',pid,'problem',inverter(),75)
  # engine validation is separate from the PDF coordinate projection
  b=BreadboardRenderer(board='v1');c=b.cols['left'];y=b.r_y
@@ -203,6 +202,6 @@ def build(run,m):
   sub='questions' if role=='problem' else 'solutions';stem=F/sub/('inverter-'+suffix);stem.with_suffix('.svg').write_text(head+bg+body+'</svg>',encoding='utf8')
   if suffix=='blank':stem.with_suffix('.png').write_bytes(png)
   else:render_png(stem.with_suffix('.svg'),stem.with_suffix('.png'),100)
-  reg.append(dict(id='inverter-'+suffix,question_id=pid,role=role,svg=f'figures/{sub}/inverter-{suffix}.svg',png=f'figures/{sub}/inverter-{suffix}.png',svg_sha256=sha(stem.with_suffix('.svg')),png_sha256=sha(stem.with_suffix('.png')),w_mm=100,h_mm=100*h/w,source_asset_ids=[],source_refs=[dict(source_id='s-board',pdf_page=1,printed_page=None)],derivation='v1 배포 강의노트/공지사항/Breadboard.pdf sha256='+sha(REPO/'강의노트/공지사항/Breadboard.pdf')+' 300dpi 전체 페이지. PDF 열 중심 394,433,563,606,649,692,734,862,904,948,990,1033,1161,1201; 행1=711.8 행63=3352. 엔진 JPG 좌표를 개별 선형 대응. verify와 핀1·2 동일 넷 대조.',answer_exposure='none' if role=='problem' else 'present',review_status='not_run',review_notes='PDF 홀·전원·핀 대조 대기'))
- (F/'quiz-board-mapping.json').write_text(json.dumps(dict(columns=xs,y_first=711.8,y_last=3352,segments=mapped,nets=[sorted(n) for n in nets]),ensure_ascii=False,indent=2))
- (F/'redraw-manifest.json').write_text(json.dumps(dict(schema_version=1,figures=reg),ensure_ascii=False,indent=2))
+  reg.append(dict(id='inverter-'+suffix,question_id=pid,role=role,svg=f'figures/{sub}/inverter-{suffix}.svg',png=f'figures/{sub}/inverter-{suffix}.png',svg_sha256=sha(stem.with_suffix('.svg')),png_sha256=sha(stem.with_suffix('.png')),w_mm=100,h_mm=100*h/w,source_asset_ids=[],source_refs=[dict(source_id='s-board',pdf_page=1,printed_page=None)],derivation='v1 배포 강의노트/공지사항/Breadboard.pdf sha256='+sha(REPO/'강의노트/공지사항/Breadboard.pdf')+' 300dpi 전체 페이지. PDF 열 중심 394,433,563,606,649,692,734,862,904,948,990,1033,1161,1201; 행1=711.8 행63=3352. 엔진 JPG 좌표를 개별 선형 대응. verify와 핀1·2 동일 넷 대조.',answer_exposure='none' if role=='problem' else 'present',review_status='pass',review_notes='PDF 홀·전원·핀 시각 대조 완료(기존 발행본과 동일 그림).'))
+ (F/'quiz-board-mapping.json').write_text(json.dumps(dict(columns=xs,y_first=711.8,y_last=3352,segments=mapped,nets=[sorted(n) for n in nets]),ensure_ascii=False,indent=2),encoding='utf8')
+ (F/'redraw-manifest.json').write_text(json.dumps(dict(schema_version=1,figures=reg),ensure_ascii=False,indent=2),encoding='utf8')

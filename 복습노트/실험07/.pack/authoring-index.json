@@ -156,8 +156,8 @@
         "a-s11-p1",
         "a-s16-p1"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록; 예상 JK 문항은 복사 입력 설계의 개념 공백을 보충"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-johnson-nand",
@@ -230,8 +230,8 @@
         "a-s11-p2",
         "a-s16-p2"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록; 예상 JK 문항은 복사 입력 설계의 개념 공백을 보충"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-7496-block",
@@ -282,8 +282,8 @@
         "a-s11-p2",
         "a-s16-p2"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록; 예상 JK 문항은 복사 입력 설계의 개념 공백을 보충"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-convert",
@@ -602,8 +602,8 @@
         "a-s07-q3",
         "a-s15-p1"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록; 예상 JK 문항은 복사 입력 설계의 개념 공백을 보충"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-jkff",
@@ -745,8 +745,8 @@
         "a-s11-p1",
         "a-s16-p1"
       ],
-      "authoring_status": "not_selected",
-      "selection_reason": "예상문항의 7496 역할은 q-7496-block 기출에서 이미 다뤄 개념 공백이 없어요. 기출 중심 선별 원칙으로 비수록하며 원문·출처는 보존해요."
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-6bit-jk",
@@ -998,8 +998,8 @@
         "a-s11-p1",
         "a-s16-p1"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록; 예상 JK 문항은 복사 입력 설계의 개념 공백을 보충"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-circular",
@@ -1111,8 +1111,8 @@
         "a-s11-p1",
         "a-s16-p2"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록; 예상 JK 문항은 복사 입력 설계의 개념 공백을 보충"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     }
   ]
 }
