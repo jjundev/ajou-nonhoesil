@@ -182,8 +182,8 @@
         "a-s09-p1",
         "a-s10-p1"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "고유 기출·미확인 문항과 개념 공백을 보충하는 예상문항을 원문 조건 그대로 수록해요"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-dac-operation",
@@ -763,8 +763,8 @@
         "a-s09-p3",
         "a-s10-p3"
       ],
-      "authoring_status": "ready",
-      "selection_reason": "예상문항이지만 기출이 다루지 않은 개념(비교기 동작과 가변저항의 역할)을 보충해서 수록해요"
+      "authoring_status": "held",
+      "selection_reason": "2026-2 미실시 실험 범위 제외"
     },
     {
       "question_id": "q-converter-roles",

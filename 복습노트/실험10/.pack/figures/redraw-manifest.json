@@ -174,35 +174,6 @@
       "review_notes": "2026-11-16 PNG를 원문·교안 회로와 대조했어요. 7490 핀 번호, 7404·7405 핀 쌍, 풀업·가중 저항 값, LM741 핀(2·3·4·6·7), 분배기 R10·R9·R11, 비교기 입력 방향, 문제 그림의 답 비노출을 확인했어요."
     },
     {
-      "id": "comparator-given",
-      "question_id": "q-comparator",
-      "role": "problem",
-      "svg": "figures/questions/comparator-given.svg",
-      "png": "figures/questions/comparator-given.png",
-      "svg_sha256": "ec9212e67f5c913e17544ce1319ab3c150876df6de8e691652007cd104ddf913",
-      "png_sha256": "14581961ca427d0064aa07c56a87440afe347de199a70e71205afca95e36fa36",
-      "w_mm": 130,
-      "h_mm": 60.666666666666664,
-      "source_asset_ids": [
-        "a-s04-p2-q8"
-      ],
-      "source_refs": [
-        {
-          "source_id": "s-04be542d738ad07b",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        }
-      ],
-      "derivation": "원문의 핀·신호·연결을 읽어 직접 다시 그린 벡터 그림이에요. 문제 그림과 풀이 그림을 나눴어요.",
-      "answer_exposure": "none",
-      "review_status": "pass",
-      "review_notes": "2026-11-16 PNG를 원문·교안 회로와 대조했어요. 7490 핀 번호, 7404·7405 핀 쌍, 풀업·가중 저항 값, LM741 핀(2·3·4·6·7), 분배기 R10·R9·R11, 비교기 입력 방향, 문제 그림의 답 비노출을 확인했어요."
-    },
-    {
       "id": "counter-given",
       "question_id": "q-qp-e10-board-01",
       "role": "problem",

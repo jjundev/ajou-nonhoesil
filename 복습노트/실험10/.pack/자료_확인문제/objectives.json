@@ -73,32 +73,32 @@
     },
     {
       "id": "o8",
-      "topic_id": "t-comparator",
+      "topic_id": "t-dac",
       "kind": "신호 해석",
-      "concept": "피드백 없는 비교기의 출력 방향(DAC가 반전 입력)",
+      "concept": "7404–7405 사이 한 비트 연결을 개방했을 때 계단 파형 변화",
       "source": {
         "source_id": "s-manual10",
-        "pdf_page": 22
+        "pdf_page": 19
       }
     },
     {
       "id": "o9",
-      "topic_id": "t-adc",
-      "kind": "정의·구별",
-      "concept": "n비트 Flash ADC의 비교기 수 2ⁿ−1",
+      "topic_id": "t-dac",
+      "kind": "원리",
+      "concept": "단일 전원 반전 가산기에서 V+ 분배기가 출력 하한 포화를 피하게 해요",
       "source": {
         "source_id": "s-manual10",
-        "pdf_page": 13
+        "pdf_page": 12
       }
     },
     {
       "id": "o10",
-      "topic_id": "t-adc",
-      "kind": "상태 추적",
-      "concept": "SAR ADC의 이진 탐색",
+      "topic_id": "t-summing",
+      "kind": "규칙 적용",
+      "concept": "8:4:2:1 가중 저항 DAC에서 코드별 가산 노드 유입 전류 비율 계산",
       "source": {
         "source_id": "s-manual10",
-        "pdf_page": 13
+        "pdf_page": 11
       }
     }
   ]

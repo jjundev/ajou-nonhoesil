@@ -106,14 +106,14 @@
     {
       "id": "s-spec10",
       "path": "보고서/실험10/체크리스트/명세.md",
-      "sha256": "34bd95d73346b90421568b9b57be7fc3b27790a227af9584125aa87e1bd7636b",
+      "sha256": "d6fb89455fd56c64428129e1430618574347cf30359d73db2e6e4dc6ef3280e8",
       "kind": "record",
       "edition": "current"
     },
     {
       "id": "s-netlist10",
       "path": "보고서/실험10/결선도/netlist.md",
-      "sha256": "cf966785146e8f4fe73da27f6cbb300a8e9040a05e5ed7b6067715fb574fb152",
+      "sha256": "587bdb22c4d75cedbaefa729428405472c29933c750dccc6ab60646baeeaa6c9",
       "kind": "record",
       "edition": "current"
     }
@@ -326,11 +326,6 @@
           "printed_page": null
         },
         {
-          "source_id": "s-manual10",
-          "pdf_page": 21,
-          "printed_page": null
-        },
-        {
           "source_id": "s-netlist10",
           "pdf_page": null,
           "printed_page": null
@@ -342,59 +337,7 @@
         }
       ],
       "fragment": "sections/t-dac.html",
-      "md_notes": "p10~p12 회로, p16·p17 절차, p18 예상 결과(내림차순 계단), p19~p21 절차 4~6을 따랐어요. V+=GND에서 평평한 선 예상은 명세 T3의 판단이고, p18 두 사진의 절차 대응은 미확정이에요(netlist M13). 교안 소자값의 이상 셈이 +15V를 넘는 문제는 netlist M7, U4 7번 라벨 없음은 M3이에요(기출 예상문제 v3의 같은 회로 그림은 7번을 +15V로 적어 이 노트·명세의 +15V 연결과 맞아요), LM741 단일 전원 문제는 M11이에요. 1kHz에서 1ms·10ms, Rf 0.6배, 10.5k∥68k ≈ 9.1k는 check_values.py 셈이에요. 절차 4~6을 따로 하는 순서는 명세의 결정이에요(M9). 출력 식 V+ + Rf·Σ(V+−Vi)/Ri와 기준·입력을 하나씩 바꾸는 예시는 이상 Op-Amp의 KCL 셈으로 보충했어요."
-    },
-    {
-      "id": "t-comparator",
-      "title": "비교기: 피드백 없이 두 입력 중 큰 쪽을 알려 줘요",
-      "requires": [
-        "t-start"
-      ],
-      "sources": [
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 5,
-          "printed_page": null
-        },
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 22,
-          "printed_page": null
-        },
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 23,
-          "printed_page": null
-        },
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 24,
-          "printed_page": null
-        },
-        {
-          "source_id": "s-spec10",
-          "pdf_page": null,
-          "printed_page": null
-        }
-      ],
-      "fragment": "sections/t-comparator.html",
-      "md_notes": "p5 비교기 정의와 p22 회로(DAC OUTPUT → 2번, R13 330 가운데 단자 → 3번, 7번 +15V, 4번 0, 출력 15V 또는 0V), p23·p24 절차를 따랐어요. p5 문장(“V+ 기준 Vin(V−)이 작다면 Vs−”)은 같은 쪽 식과 반대라 식을 따랐어요(300dpi 판독). 실험 2는 보고서 범위 밖(명세)이에요. 추적표 전압은 이해를 위한 예시예요."
-    },
-    {
-      "id": "t-adc",
-      "title": "ADC의 두 종류: 한꺼번에 비교하거나, 비교하며 좁혀 가요",
-      "requires": [
-        "t-start"
-      ],
-      "sources": [
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 13,
-          "printed_page": null
-        }
-      ],
-      "fragment": "sections/t-adc.html",
-      "md_notes": "p13의 두 type과 세 feedback 방식(Ramp, Counter, SAR)을 옮겼어요. 2ⁿ−1은 p13을 300dpi로 읽어 확인했어요(텍스트 추출은 위첨자를 잃어 2n-1로 나와요). Flash 2비트 예시, SAR 예시와 비교기 수는 check_values.py가 다시 계산했어요. 실험 2를 Counter type으로 본 것과 Counter 변환 시간이 입력에 따라 달라진다는 것은 보충이에요."
+      "md_notes": "p10~p12 회로, p16·p17 절차, p18 예상 결과(내림차순 계단), p19~p20 절차 4~5를 따랐어요. V+=GND에서 평평한 선 예상은 명세 T3의 판단이고, p18 두 사진의 절차 대응은 미확정이에요(netlist M13). 교안 소자값의 이상 셈이 +15V를 넘는 문제는 netlist M7, U4 7번 라벨 없음은 M3이에요(기출 예상문제 v3의 같은 회로 그림은 7번을 +15V로 적어 이 노트·명세의 +15V 연결과 맞아요), LM741 단일 전원 문제는 M11이에요. 1kHz에서 1ms·10ms, Rf 0.6배는 check_values.py 셈이에요. 절차 4~5를 따로 하는 순서는 명세의 결정이에요(M9). 출력 식 V+ + Rf·Σ(V+−Vi)/Ri와 기준·입력을 하나씩 바꾸는 예시는 이상 Op-Amp의 KCL 셈으로 보충했어요."
     }
   ],
   "problems": [
@@ -1070,242 +1013,6 @@
       "explanation_fragment": "problem-explanations/q-rf-output.html"
     },
     {
-      "id": "q-comparator",
-      "bank_question_id": "q-comparator",
-      "kind": "predicted",
-      "status": "included",
-      "reason": "예상문항이지만 기출이 다루지 않은 개념(비교기 동작과 가변저항의 역할)을 보충해서 수록해요",
-      "topics": [
-        "t-comparator"
-      ],
-      "sources": [
-        {
-          "source_id": "s-04be542d738ad07b",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-fd1f78a90d897f62",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-20b18f3a195db4c6",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-f16052453e4cc88a",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-8b796102077543be",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-e5708daac82da7e3",
-          "pdf_page": 4,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 4",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-5af968e8c65d3c20",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 8; OOXML 본문 P28 (그림 포함); Word 읽기 전용 렌더 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-d46bd455cf88c839",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 8; OOXML 본문 P38~P39 (그림 포함); Word 읽기 전용 렌더 page 3",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        },
-        {
-          "source_id": "s-af510093c583bb96",
-          "pdf_page": 3,
-          "printed_page": null,
-          "locator": "문항 8; 원문 page 3",
-          "bbox": null,
-          "image_size": null,
-          "question": "8"
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "current",
-      "given_answer": null,
-      "derived_answer": "피드백이 없는 Op-Amp라 두 입력의 작은 차이도 크게 키워 출력이 +15V 또는 0V에 붙어요. 이 회로는 DAC OUTPUT이 반전 입력(2번), 가변저항 가운데 단자가 비반전 입력(3번)이라, DAC 출력이 기준보다 낮으면 15V, 높으면 0V예요. 가변저항(R13 330Ω)은 +15V와 GND 사이에서 기준 전압을 정해요. 기준을 바꿔 가며 출력이 바뀌는 지점을 찾으면, 그 아날로그 전압에 해당하는 디지털 값(카운트)을 알 수 있어요.",
-      "answer_status": "disputed",
-      "title": "비교기와 가변저항",
-      "workbook_fragment": "workbook/q-comparator.json",
-      "explanation_fragment": "problem-explanations/q-comparator.html"
-    },
-    {
-      "id": "q-adc-types",
-      "bank_question_id": "q-adc-types",
-      "kind": "past",
-      "status": "included",
-      "reason": "고유 기출·미확인 문항과 개념 공백을 보충하는 예상문항을 원문 조건 그대로 수록해요",
-      "topics": [
-        "t-adc"
-      ],
-      "sources": [
-        {
-          "source_id": "s-3603d8be680785b1",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 1; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "1"
-        },
-        {
-          "source_id": "s-04be542d738ad07b",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 2; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-fd1f78a90d897f62",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 2; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-20b18f3a195db4c6",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 2; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-f16052453e4cc88a",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 2; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-8b796102077543be",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 2; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-e5708daac82da7e3",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 2; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-5af968e8c65d3c20",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 2; OOXML 본문 P7; Word 읽기 전용 렌더 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-d46bd455cf88c839",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 2; OOXML 본문 P8~P9; Word 읽기 전용 렌더 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        },
-        {
-          "source_id": "s-af510093c583bb96",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 2; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "2"
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "current",
-      "given_answer": null,
-      "derived_answer": "Simultaneous(Flash) type은 feedback path가 없어 입력 전압을 여러 기준 전압과 비교기로 동시에 비교해요. 변환이 매우 빠르지만 n비트에 2ⁿ−1개의 비교기가 필요해 비경제적이에요. Feedback path type은 비교기 결과에 따라 DAC 출력(또는 내부 상태)을 조절해 점진적으로 디지털 값을 찾아요. 비교기가 적은 대신 여러 번 비교해서 Flash보다 느려요. 그중 Ramp·Counter type은 느리고, SAR type은 이진 탐색으로 빠르고 정확하며 경제적이에요.",
-      "answer_status": "verified",
-      "title": "ADC의 두 가지 type",
-      "workbook_fragment": "workbook/q-adc-types.json",
-      "explanation_fragment": "problem-explanations/q-adc-types.html"
-    },
-    {
-      "id": "q-qp-e10-tf-01",
-      "title": "비교기의 피드백",
-      "kind": "practice",
-      "question_type": "true_false",
-      "status": "included",
-      "reason": "현재 교안 개념을 다른 퀴즈 유형으로 연습하는 자체 출제",
-      "topics": [
-        "t-comparator"
-      ],
-      "sources": [
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 5,
-          "printed_page": null
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "current",
-      "given_answer": null,
-      "derived_answer": "F",
-      "answer_status": "verified",
-      "workbook_fragment": "workbook/q-qp-e10-tf-01.json",
-      "explanation_fragment": "problem-explanations/q-qp-e10-tf-01.html"
-    },
-    {
       "id": "q-qp-e10-tf-02",
       "title": "Rf를 두 배로",
       "kind": "practice",
@@ -1329,31 +1036,6 @@
       "answer_status": "verified",
       "workbook_fragment": "workbook/q-qp-e10-tf-02.json",
       "explanation_fragment": "problem-explanations/q-qp-e10-tf-02.html"
-    },
-    {
-      "id": "q-qp-e10-tf-03",
-      "title": "3비트 Flash의 비교기 수",
-      "kind": "practice",
-      "question_type": "true_false",
-      "status": "included",
-      "reason": "현재 교안 개념을 다른 퀴즈 유형으로 연습하는 자체 출제",
-      "topics": [
-        "t-adc"
-      ],
-      "sources": [
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 13,
-          "printed_page": null
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "current",
-      "given_answer": null,
-      "derived_answer": "F",
-      "answer_status": "verified",
-      "workbook_fragment": "workbook/q-qp-e10-tf-03.json",
-      "explanation_fragment": "problem-explanations/q-qp-e10-tf-03.html"
     },
     {
       "id": "q-qp-e10-tf-04",
@@ -1511,31 +1193,6 @@
       "explanation_fragment": "problem-explanations/q-qp-e10-short-01.html"
     },
     {
-      "id": "q-qp-e10-short-02",
-      "title": "SAR이 Counter type보다 빠른 이유",
-      "kind": "practice",
-      "question_type": "short_answer",
-      "status": "included",
-      "reason": "현재 교안 개념을 다른 퀴즈 유형으로 연습하는 자체 출제",
-      "topics": [
-        "t-adc"
-      ],
-      "sources": [
-        {
-          "source_id": "s-manual10",
-          "pdf_page": 13,
-          "printed_page": null
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "current",
-      "given_answer": null,
-      "derived_answer": "Counter type은 0부터 하나씩 올리며 DAC 출력과 Vin을 비교해서, 최악에는 2ⁿ−1번 가까이 비교해요. SAR type은 위 비트부터 1을 넣어 보고 남길지 정하는 이진 탐색이라 n번 비교로 끝나요. 그래서 비트가 많을수록 SAR이 훨씬 빨라요.",
-      "answer_status": "verified",
-      "workbook_fragment": "workbook/q-qp-e10-short-02.json",
-      "explanation_fragment": "problem-explanations/q-qp-e10-short-02.html"
-    },
-    {
       "id": "q-lm741",
       "bank_question_id": "q-lm741",
       "kind": "predicted",
@@ -1630,6 +1287,207 @@
       "given_answer": null,
       "derived_answer": null,
       "answer_status": "unresolved"
+    },
+    {
+      "id": "q-comparator",
+      "bank_question_id": "q-comparator",
+      "kind": "predicted",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
+      "sources": [
+        {
+          "source_id": "s-04be542d738ad07b",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 8; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-fd1f78a90d897f62",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 8; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-20b18f3a195db4c6",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 8; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-f16052453e4cc88a",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 8; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-8b796102077543be",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 8; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-e5708daac82da7e3",
+          "pdf_page": 4,
+          "printed_page": null,
+          "locator": "문항 8; 원문 page 4",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-5af968e8c65d3c20",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 8; OOXML 본문 P28 (그림 포함); Word 읽기 전용 렌더 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-d46bd455cf88c839",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 8; OOXML 본문 P38~P39 (그림 포함); Word 읽기 전용 렌더 page 3",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        },
+        {
+          "source_id": "s-af510093c583bb96",
+          "pdf_page": 3,
+          "printed_page": null,
+          "locator": "문항 8; 원문 page 3",
+          "bbox": null,
+          "image_size": null,
+          "question": "8"
+        }
+      ],
+      "duplicate_of": null,
+      "scope": "unknown",
+      "given_answer": null,
+      "derived_answer": null,
+      "answer_status": "unresolved"
+    },
+    {
+      "id": "q-adc-types",
+      "bank_question_id": "q-adc-types",
+      "kind": "past",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
+      "sources": [
+        {
+          "source_id": "s-3603d8be680785b1",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 1; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "1"
+        },
+        {
+          "source_id": "s-04be542d738ad07b",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 2; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-fd1f78a90d897f62",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 2; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-20b18f3a195db4c6",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 2; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-f16052453e4cc88a",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 2; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-8b796102077543be",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 2; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-e5708daac82da7e3",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 2; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-5af968e8c65d3c20",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 2; OOXML 본문 P7; Word 읽기 전용 렌더 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-d46bd455cf88c839",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 2; OOXML 본문 P8~P9; Word 읽기 전용 렌더 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        },
+        {
+          "source_id": "s-af510093c583bb96",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 2; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "2"
+        }
+      ],
+      "duplicate_of": null,
+      "scope": "unknown",
+      "given_answer": null,
+      "derived_answer": null,
+      "answer_status": "unresolved"
     }
   ],
   "checks": {
@@ -1644,6 +1502,12 @@
   "review_presentation_version": 2,
   "problem_explanation_version": 2,
   "quiz_practice_version": 1,
+  "quiz_practice_counts": {
+    "true_false": 2,
+    "fill_blank": 3,
+    "breadboard": 1,
+    "short_answer": 1
+  },
   "figure_manifest": "figures/redraw-manifest.json",
   "explanation_checks": {
     "source_visual": "pass",
@@ -1705,14 +1569,10 @@
     ".pack/evidence/assets/s10-p2.png",
     ".pack/evidence/assets/s10-p3.png",
     ".pack/evidence/question-bank.json",
-    ".pack/figures/comparator.svg",
     ".pack/figures/dac-block.svg",
-    ".pack/figures/flash.svg",
     ".pack/figures/network.svg",
     ".pack/figures/oc.svg",
     ".pack/figures/opamp-inv.svg",
-    ".pack/figures/questions/comparator-given.png",
-    ".pack/figures/questions/comparator-given.svg",
     ".pack/figures/questions/counter-blank.png",
     ".pack/figures/questions/counter-blank.svg",
     ".pack/figures/questions/counter-given.png",
@@ -1725,8 +1585,6 @@
     ".pack/figures/questions/dac-given.svg",
     ".pack/figures/questions/network-given.png",
     ".pack/figures/questions/network-given.svg",
-    ".pack/figures/questions/summing-given-2.png",
-    ".pack/figures/questions/summing-given-2.svg",
     ".pack/figures/questions/summing-given.png",
     ".pack/figures/questions/summing-given.svg",
     ".pack/figures/quiz-board-mapping.json",
@@ -1738,8 +1596,6 @@
     ".pack/figures/stair.svg",
     ".pack/figures/summing.svg",
     ".pack/manifest.json",
-    ".pack/problem-explanations/q-adc-types.html",
-    ".pack/problem-explanations/q-comparator.html",
     ".pack/problem-explanations/q-converter-roles.html",
     ".pack/problem-explanations/q-counter-7490.html",
     ".pack/problem-explanations/q-dac-operation.html",
@@ -1749,18 +1605,12 @@
     ".pack/problem-explanations/q-qp-e10-blank-03.html",
     ".pack/problem-explanations/q-qp-e10-board-01.html",
     ".pack/problem-explanations/q-qp-e10-short-01.html",
-    ".pack/problem-explanations/q-qp-e10-short-02.html",
-    ".pack/problem-explanations/q-qp-e10-tf-01.html",
     ".pack/problem-explanations/q-qp-e10-tf-02.html",
-    ".pack/problem-explanations/q-qp-e10-tf-03.html",
     ".pack/problem-explanations/q-qp-e10-tf-04.html",
     ".pack/problem-explanations/q-resistor-network.html",
     ".pack/problem-explanations/q-rf-output.html",
     ".pack/problem-explanations/q-summing-amp.html",
     ".pack/problem-explanations/table-layout.json",
-    ".pack/problem-explanations/검증결과.md",
-    ".pack/problem-explanations/문제설명-summary-validation.json",
-    ".pack/problem-explanations/축약-브라우저.json",
     ".pack/sections/table-layout.json",
     ".pack/workbook-answers.json",
     ".pack/workbook-problems.json",

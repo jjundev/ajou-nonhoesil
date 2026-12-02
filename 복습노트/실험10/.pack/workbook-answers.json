@@ -3,7 +3,7 @@
     "mode": "answers",
     "title": "실험 10 · 기출풀이와 퀴즈 유형 연습",
     "chapter": 0,
-    "total": 19,
+    "total": 14,
     "quiz_practice_version": 1
   },
   "problems": [
@@ -385,150 +385,9 @@
       }
     },
     {
-      "id": "q-comparator",
-      "kind": "예상문제",
-      "number": "8",
-      "title": "비교기와 가변저항",
-      "section": "실험 10 · 답안 충돌",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>. 아래 비교기 회로의 동작원리와 가변저항의 역할을 설명하시오.</p>",
-        "conditions": "<p>회로는 원문 그림(교안 p22와 같아요)을 다시 그린 그림이에요. DAC OUTPUT이 LM741(U5) 2번(−)에, +15V와 GND 사이 가변저항 R13(330Ω)의 가운데 단자가 3번(+)에 들어가요. 7번 +15V, 4번 GND, 6번이 OUTPUT이에요.</p>",
-        "ask": "<p>비교기 회로의 동작원리와 가변저항의 역할</p>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/comparator-given.png",
-          "w_mm": 130,
-          "h_mm": 60.666666666666664
-        }
-      ],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>피드백이 있는지, DAC OUTPUT이 + 와 − 중 어디로 들어가는지 먼저 봐요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "동작 원리",
-            "html": "<p>피드백이 없어 출력은 +15V 또는 0V예요. V+ > V−(DAC가 기준보다 낮음)면 15V, V+ < V−(DAC가 기준보다 높음)면 0V예요.</p>"
-          },
-          {
-            "label": "계단과 함께",
-            "html": "<p>DAC 출력이 카운트마다 한 단씩 내려가다가 기준보다 낮아지는 순간 출력이 0V에서 15V로 바뀌어요.</p>"
-          },
-          {
-            "label": "가변저항의 역할",
-            "html": "<p>R13이 3번 핀의 기준 전압을 정해요. 돌려서 기준을 바꾸면 출력이 바뀌는 카운트가 달라져, 아날로그 전압을 디지털 값으로 읽는 셈이에요.</p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p>예시: 기준 8.5V, DAC가 10, 9, 8V로 내려가면 9V까지는 0V, 8V에서 15V예요. 식 A(V+ − V−)의 부호와 맞는지 확인해요.</p>"
-          },
-          {
-            "label": "주의",
-            "html": "<p>답안 충돌: 제공 답안은 “기준보다 높으면 1”이에요. 이 회로는 DAC가 반전 입력이라 DAC가 기준보다 높으면 0V예요. 식 A(V+ − V−)와 회로도를 따랐어요.</p>"
-          }
-        ],
-        "answer": "<p>피드백이 없는 Op-Amp라 두 입력의 작은 차이도 크게 키워 출력이 +15V 또는 0V에 붙어요. 이 회로는 DAC OUTPUT이 반전 입력(2번), 가변저항 가운데 단자가 비반전 입력(3번)이라, DAC 출력이 기준보다 낮으면 15V, 높으면 0V예요. 가변저항(R13 330Ω)은 +15V와 GND 사이에서 기준 전압을 정해요. 기준을 바꿔 가며 출력이 바뀌는 지점을 찾으면, 그 아날로그 전압에 해당하는 디지털 값(카운트)을 알 수 있어요.</p>"
-      }
-    },
-    {
-      "id": "q-adc-types",
-      "kind": "기출",
-      "number": "9",
-      "title": "ADC의 두 가지 type",
-      "section": "실험 10 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>A/D converter는 feedback path의 유무에 따라 두 가지 type으로 구분할 수 있다. 이들의 차이점을 설명하시오.</p>",
-        "conditions": "",
-        "ask": "<p>feedback path 유무에 따른 두 A/D converter type의 차이점</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>비교를 “한 번에 모두” 하는지 “결과를 되돌려 여러 번” 하는지로 나눠요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "Simultaneous (Flash)",
-            "html": "<p>피드백이 없어 Vin을 2ⁿ−1개의 기준과 동시에 비교해요. 한 번에 끝나 매우 빠르지만 비교기가 많이 필요해 비경제적이에요.</p>"
-          },
-          {
-            "label": "Feedback path",
-            "html": "<p>비교기 결과를 DAC로 되돌려 출력을 조절하며 디지털 값을 점점 찾아요. 비교기가 적지만 여러 번 비교해 느려요.</p>"
-          },
-          {
-            "label": "세부 종류",
-            "html": "<p>Ramp·Counter type은 느리고, SAR type은 이진 탐색이라 n번 비교로 빠르고 정확해요.</p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p>4비트 예: Flash는 비교기 15개로 한 번, SAR은 비교기 하나로 4번, Counter는 최대 15번이에요. 제공 답안(Flash: 비교기 많음·매우 빠름 / Feedback: 느림)과 같아요.</p>"
-          },
-          {
-            "label": "주의",
-            "html": "<p>Feedback path에는 Ramp·Counter·SAR이 있어요. 변환 시간이 늘 같은 것은 SAR이에요(보충).</p>"
-          }
-        ],
-        "answer": "<p>Simultaneous(Flash) type은 feedback path가 없어 입력 전압을 여러 기준 전압과 비교기로 동시에 비교해요. 변환이 매우 빠르지만 n비트에 2ⁿ−1개의 비교기가 필요해 비경제적이에요. Feedback path type은 비교기 결과에 따라 DAC 출력(또는 내부 상태)을 조절해 점진적으로 디지털 값을 찾아요. 비교기가 적은 대신 여러 번 비교해서 Flash보다 느려요. 그중 Ramp·Counter type은 느리고, SAR type은 이진 탐색으로 빠르고 정확하며 경제적이에요.</p>"
-      }
-    },
-    {
-      "id": "q-qp-e10-tf-01",
-      "kind": "연습문제",
-      "number": "10",
-      "title": "비교기의 피드백",
-      "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>비교기는 출력 신호의 일부를 입력에 되돌려 주는 피드백 구조로, 입력에 비례하게 출력을 낸다. T/F</p>",
-        "conditions": "<p>교안 p5: Op-Amp를 비교기로 쓰는 회로예요.</p>",
-        "ask": "<p>참(T)·거짓(F) 판정</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 단서",
-          "html": "<p>비교기 = 피드백 없음</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "판정 근거",
-            "html": "<p>교안은 비교기를 피드백 구조가 없어 두 입력 간 작은 차이에도 출력이 Vs+ 또는 Vs−로 치우치는 회로라고 적어요. 입력에 비례하는 출력은 피드백이 있는 증폭기(p4)의 설명이에요.</p>"
-          },
-          {
-            "label": "문장 확인",
-            "html": "<p>바른 문장은 “비교기는 피드백이 없어 출력이 Vs+ 또는 Vs−로 치우친다”예요.</p><p>p4 증폭기·연산기(피드백 있음, 비례 출력)와 p5 비교기(피드백 없음, 전원으로 치우침)를 나란히 놓고 확인해요.</p>"
-          }
-        ],
-        "answer": "<p>F</p>"
-      }
-    },
-    {
       "id": "q-qp-e10-tf-02",
       "kind": "연습문제",
-      "number": "11",
+      "number": "8",
       "title": "Rf를 두 배로",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -563,46 +422,9 @@
       }
     },
     {
-      "id": "q-qp-e10-tf-03",
-      "kind": "연습문제",
-      "number": "12",
-      "title": "3비트 Flash의 비교기 수",
-      "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>3비트 Flash ADC는 비교기가 3개면 충분하다. T/F</p>",
-        "conditions": "<p>교안 p13 Simultaneous Type(Flash ADC)이에요.</p>",
-        "ask": "<p>참(T)·거짓(F) 판정</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 단서",
-          "html": "<p>비교기 2ⁿ−1개</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "판정 근거",
-            "html": "<p>n비트 변환에 2ⁿ−1개의 비교기가 필요해요. 3비트면 2³−1 = 7개예요.</p>"
-          },
-          {
-            "label": "문장 확인",
-            "html": "<p>바른 문장은 “3비트 Flash ADC는 비교기가 7개 필요하다”예요. 비트 수만큼으로 세지 않아요.</p><p>3비트는 8구간이라 구간 경계가 7개 필요해요.</p>"
-          }
-        ],
-        "answer": "<p>F</p>"
-      }
-    },
-    {
       "id": "q-qp-e10-tf-04",
       "kind": "연습문제",
-      "number": "13",
+      "number": "9",
       "title": "7404 + 7405의 논리값",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -639,7 +461,7 @@
     {
       "id": "q-qp-e10-blank-01",
       "kind": "연습문제",
-      "number": "14",
+      "number": "10",
       "title": "7490 출력의 무게",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -672,7 +494,7 @@
     {
       "id": "q-qp-e10-blank-02",
       "kind": "연습문제",
-      "number": "15",
+      "number": "11",
       "title": "반전 증폭기의 이득",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -705,7 +527,7 @@
     {
       "id": "q-qp-e10-blank-03",
       "kind": "연습문제",
-      "number": "16",
+      "number": "12",
       "title": "R-2R 래더와 가중 저항",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -738,7 +560,7 @@
     {
       "id": "q-qp-e10-board-01",
       "kind": "연습문제",
-      "number": "17",
+      "number": "13",
       "title": "7490을 0~9 카운터로 작도해요",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 브레드보드 작도",
       "book_page": null,
@@ -785,7 +607,7 @@
     {
       "id": "q-qp-e10-short-01",
       "kind": "연습문제",
-      "number": "18",
+      "number": "14",
       "title": "V+에 전압 분배기를 잇는 이유",
       "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,
@@ -821,47 +643,6 @@
           }
         ],
         "answer": "<p>반전 가산증폭기는 V+가 GND이면 Vout = −Rf·Σ(Vi/Ri)라 출력이 0V 이하가 돼요. 그런데 LM741의 음전원이 GND라 출력이 0V 아래로 내려갈 수 없어 계단이 나오지 않아요. 분배기로 V+를 올리면 출력이 0V보다 높은 쪽에서 움직여 카운트에 따라 내려가는 계단이 보여요.</p>"
-      }
-    },
-    {
-      "id": "q-qp-e10-short-02",
-      "kind": "연습문제",
-      "number": "19",
-      "title": "SAR이 Counter type보다 빠른 이유",
-      "section": "실험 10 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>같은 n비트 ADC에서 SAR type이 Counter type보다 빠른 이유를 비교 횟수로 두세 문장 설명하세요.</p>",
-        "conditions": "<p>교안 p13 Feedback path Type의 Counter type과 SAR type이에요.</p>",
-        "ask": "<p>이유를 담은 설명</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 단서",
-          "html": "<p>이진 탐색 = n번</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "모범 답",
-            "html": "<p>Counter type은 0부터 하나씩 올리며 DAC 출력과 Vin을 비교해서, 최악에는 2ⁿ−1번 가까이 비교해요. SAR type은 위 비트부터 1을 넣어 보고 남길지 정하는 이진 탐색이라 n번 비교로 끝나요. 그래서 비트가 많을수록 SAR이 훨씬 빨라요.</p><p>교안은 Counter type을 Slow, SAR을 이진 탐색으로 디지털 값을 정하는 Fast 방식이라고 적어요.</p>"
-          },
-          {
-            "label": "채점 핵심",
-            "html": "<p>채점 요소: Counter = 하나씩(최대 약 2ⁿ번), SAR = 이진 탐색(n번), 8비트면 255번 대 8번.</p>"
-          },
-          {
-            "label": "허용 표현",
-            "html": "<p>같은 인과와 순서를 밝힌 동치 표현을 인정해요. </p><p>SAR도 비교기와 DAC를 써요. 비교기 수가 아니라 비교 횟수가 달라요.</p>"
-          }
-        ],
-        "answer": "<p>Counter type은 0부터 하나씩 올리며 DAC 출력과 Vin을 비교해서, 최악에는 2ⁿ−1번 가까이 비교해요. SAR type은 위 비트부터 1을 넣어 보고 남길지 정하는 이진 탐색이라 n번 비교로 끝나요. 그래서 비트가 많을수록 SAR이 훨씬 빨라요.</p>"
       }
     }
   ]
