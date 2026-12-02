@@ -3,7 +3,7 @@
     "mode": "answers",
     "title": "실험 8 · 기출풀이와 퀴즈 유형 연습",
     "chapter": 0,
-    "total": 24,
+    "total": 20,
     "quiz_practice_version": 1
   },
   "problems": [
@@ -441,209 +441,9 @@
       }
     },
     {
-      "id": "q-sync-improve",
-      "kind": "출처 미확인",
-      "number": "10",
-      "title": "동기식이 보완한 점",
-      "section": "실험 8 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>동기식 카운터가 비동기식 카운터의 어떤 점을 보완한 것인지 적으시오.</p>",
-        "conditions": "",
-        "ask": "<p>동기식이 보완한 점</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>비동기식의 약점을 먼저 떠올리고 클럭 연결로 답해요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "문제",
-            "html": "<p>비동기식은 앞 단이 바뀐 뒤 다음 단이 움직여서 지연이 쌓이고, 가짜 상태를 잠깐 지나요.</p>"
-          },
-          {
-            "label": "해결",
-            "html": "<p>동기식은 모든 F/F가 같은 클럭 엣지에서 함께 바뀌어요. 지연이 쌓이지 않아 더 빠른 클럭에 쓰기 좋아요.</p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p>AB가 11에서 00으로 갈 때를 비교해요. 비동기는 01을 지나고, 공통 클럭이면 두 F/F가 같은 엣지에서 바뀌어요.</p>"
-          },
-          {
-            "label": "주의",
-            "html": "<p>“지연이 0”이라고 쓰지 않아요. F/F마다의 지연은 있어요. 없어지는 것은 단마다 쌓이는 지연이에요. 제공 답의 “없다”도 이 뜻으로 읽어요.</p>"
-          }
-        ],
-        "answer": "<p>모든 F/F에 같은 클럭을 넣어 동시에 바뀌게 해요. 그래서 비동기식에서 단마다 쌓이던 전달(전파) 지연을 없애요.</p>"
-      }
-    },
-    {
-      "id": "q-async-sync-compare",
-      "kind": "기출",
-      "number": "11",
-      "title": "비동기식과 동기식 설명·보완점",
-      "section": "실험 8 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>비동기식 카운터와 동기식 카운터에 대해서 설명하고 동기식 카운터가 비동기식 카운터의 어떤점을 보완한 것인지 적으시오 (3점)</p>",
-        "conditions": "",
-        "ask": "<p>두 방식의 설명과 보완점</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>두 방식을 클럭 연결로 한 문장씩 쓰고 마지막에 보완점을 써요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "비동기식",
-            "html": "<p>첫 F/F만 외부 클럭을 받고 나머지는 앞 F/F의 출력을 클럭으로 받아요. 차례로 바뀌며 지연이 쌓여요.</p>"
-          },
-          {
-            "label": "동기식",
-            "html": "<p>모든 F/F의 CLK가 같은 클럭에 묶여 동시에 바뀌어요.</p>"
-          },
-          {
-            "label": "보완점",
-            "html": "<p>비동기식의 쌓이는 전달 지연 문제를 없앴어요.</p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p>세 요소(비동기 설명, 동기 설명, 보완점)가 다 있는지 세어 봐요. 채점본 손글씨 답도 같은 세 줄 구성이에요(부분 판독).</p>"
-          },
-          {
-            "label": "주의",
-            "html": "<p>보완점만 쓰면 3점짜리 문제의 앞 두 요소가 빠져요. 동기식의 장단점을 길게 나열할 필요는 없어요.</p>"
-          }
-        ],
-        "answer": "<p>비동기식: 앞 F/F의 출력이 다음 F/F의 클럭이라 차례로 바뀌고 전달 지연이 쌓여요. 동기식: 모든 F/F가 같은 클럭으로 동시에 바뀌어요. 동기식은 쌓이는 전달 지연 문제를 보완했어요.</p>"
-      }
-    },
-    {
-      "id": "q-sync-wave",
-      "kind": "기출",
-      "number": "12",
-      "title": "74HC76 동기 회로의 A·B 파형",
-      "section": "실험 8 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>아래의 카운터 회로를 보고 A, B핀의 출력파형을 Clock에 맞추어 그리시오.</p>",
-        "conditions": "<div class=\"work-board\"><img src=\".pack/figures/questions/sync-blank.png\" alt=\"A, B 파형 답란과 6주기 Clock\"></div>",
-        "ask": "<p>Clock에 맞춘 A, B 파형</p>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/sync-given.png",
-          "w_mm": 150,
-          "h_mm": 75.0
-        }
-      ],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>두 CLK가 같은 선인지 먼저 보고, J에 무엇이 들어가는지 찾아요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "다음 상태 계산",
-            "html": "<p>AB=00이면 J1=1이라 A 반전, J2=0이라 B=0이에요. 다음은 10이에요. 이어서 10→01, 01→00이에요.</p><div class=\"table-wrap\"><table><thead><tr><th>CLK 하강</th><th>J1=B′</th><th>J2=A</th><th>다음 A</th><th>다음 B</th><th>AB (A부터)</th></tr></thead><tbody><tr><td>시작(가정)</td><td>—</td><td>—</td><td>0</td><td>0</td><td>00</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>10</td></tr><tr><td>2</td><td>1</td><td>1</td><td>0</td><td>1</td><td>01</td></tr><tr><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>00</td></tr><tr><td>4</td><td>1</td><td>0</td><td>1</td><td>0</td><td>10</td></tr><tr><td>5</td><td>1</td><td>1</td><td>0</td><td>1</td><td>01</td></tr><tr><td>6</td><td>0</td><td>0</td><td>0</td><td>0</td><td>00</td></tr></tbody></table></div>"
-          },
-          {
-            "label": "완성 파형",
-            "html": "<p><img src=\".pack/figures/solutions/sync-wave.png\" width=\"500\" style=\"max-width:100%;height:auto\" alt=\"Clock, A, B 완성 파형\"></p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p>세 번째 하강마다 00으로 돌아와 주기가 Clock의 3배예요. AB=11이 한 번도 나오지 않아요. 11에서 시작해도 다음은 00이에요.</p>"
-          },
-          {
-            "label": "주의",
-            "html": "<p>B를 A의 하강에 맞춰 그리면 비동기 회로로 착각한 거예요. 공통 클럭이라 두 출력은 같은 엣지에서 바뀌어요. 시작값은 가정이에요.</p>"
-          }
-        ],
-        "answer": "<p>시작 AB=00 가정에서 Clock 하강마다 10→01→00을 반복해요. A는 1번·4번 하강 뒤 한 주기 동안 1, B는 2번·5번 하강 뒤 한 주기 동안 1이에요.</p>"
-      }
-    },
-    {
-      "id": "q-mod-and-double",
-      "kind": "기출",
-      "number": "13",
-      "title": "몇 진인지와 2배 진수로 바꾸는 법",
-      "section": "실험 8 · 답안 충돌",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>위 3번 문제에 주어진 회로는 몇진 카운터인지 적으시오. 만약에 ‘X’진 카운터라면 회로의 수정 없이 ‘2*X’(2배)진 카운터로 바꾸고 싶으면 어떻게 하면 되는지 적으시오.</p>",
-        "conditions": "<p>원문의 ‘위 3번 문제에 주어진 회로’는 앞의 74HC76 동기 회로예요. 아래 그림이 그 회로예요.</p>",
-        "ask": "<p>몇 진인지와 2배로 바꾸는 방법</p>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/sync-given-2.png",
-          "w_mm": 150,
-          "h_mm": 75.0
-        }
-      ],
-      "hints": [
-        {
-          "label": "접근 순서",
-          "html": "<p>F/F 두 개로 구분할 수 있는 상태가 최대 몇 개인지 먼저 세요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "몇 진",
-            "html": "<p>앞 문제 추적처럼 00→10→01→00이에요. 상태 3개라서 3진이고, 공통 클럭이라 동기식이에요.</p>"
-          },
-          {
-            "label": "6진의 조건",
-            "html": "<p>F/F 2개의 상태는 최대 4개예요. 그래서 기존 두 F/F의 배선만 바꿔서는 6진이 될 수 없어요.</p>"
-          },
-          {
-            "label": "방법",
-            "html": "<p>기존 3진 회로는 그대로 두고 J=K=1인 T F/F를 하나 더해요. 새 F/F의 클럭에 B를 넣으면 B가 떨어질 때(세 번째 하강마다) 뒤집혀요.</p><p><img src=\".pack/figures/solutions/mod6.png\" width=\"320\" style=\"max-width:100%;height:auto\" alt=\"3진 회로 뒤에 T F/F를 붙인 블록도\"></p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p>ABC가 000, 100, 010, 001, 101, 011 여섯 상태를 돌고 6번째 하강에서 000으로 돌아와요. 파이썬 상태 전이로도 같은 결과를 확인했어요.</p>"
-          },
-          {
-            "label": "주의",
-            "html": "<p>답안 충돌: 2배 방법의 제공 답이 네 가지로 갈려요. F/F 2개 그대로인 답은 2²=4를 넘을 수 없어요. ‘플립플롭을 하나 더 단다’가 계산과 맞지만 출제 의도는 미확정이에요. 자세한 비교는 문제설명에 있어요.</p>"
-          }
-        ],
-        "answer": "<p>3진 동기 카운터예요. 2배인 6진은 F/F 2개로 만들 수 없어요(2²=4<6). 기존 회로를 그대로 두고 T F/F 하나를 뒤에 붙여 3×2=6상태로 만들어요. (제공 답안이 갈려 출제 의도는 미확정)</p>"
-      }
-    },
-    {
       "id": "q-7447",
       "kind": "출처 미확인",
-      "number": "14",
+      "number": "10",
       "title": "7447 입력 0101의 핀 출력",
       "section": "실험 8 · 답안 충돌",
       "book_page": null,
@@ -694,7 +494,7 @@
     {
       "id": "q-qp-e08-tf-01",
       "kind": "연습문제",
-      "number": "15",
+      "number": "11",
       "title": "둘째 단이 바뀌는 순간",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -731,7 +531,7 @@
     {
       "id": "q-qp-e08-tf-02",
       "kind": "연습문제",
-      "number": "16",
+      "number": "12",
       "title": "단 수와 상태 수",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -768,7 +568,7 @@
     {
       "id": "q-qp-e08-tf-03",
       "kind": "연습문제",
-      "number": "17",
+      "number": "13",
       "title": "R0로 0에 고정",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -805,7 +605,7 @@
     {
       "id": "q-qp-e08-tf-04",
       "kind": "연습문제",
-      "number": "18",
+      "number": "14",
       "title": "LT 입력의 동작",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -842,7 +642,7 @@
     {
       "id": "q-qp-e08-blank-01",
       "kind": "연습문제",
-      "number": "19",
+      "number": "15",
       "title": "켜지는 출력 찾기",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -875,7 +675,7 @@
     {
       "id": "q-qp-e08-blank-02",
       "kind": "연습문제",
-      "number": "20",
+      "number": "16",
       "title": "7490의 두 연결",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -908,7 +708,7 @@
     {
       "id": "q-qp-e08-blank-03",
       "kind": "연습문제",
-      "number": "21",
+      "number": "17",
       "title": "입력 0011의 표시",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -941,7 +741,7 @@
     {
       "id": "q-qp-e08-board-01",
       "kind": "연습문제",
-      "number": "22",
+      "number": "18",
       "title": "출력 3의 AND를 작도해요",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 브레드보드 작도",
       "book_page": null,
@@ -988,7 +788,7 @@
     {
       "id": "q-qp-e08-short-01",
       "kind": "연습문제",
-      "number": "23",
+      "number": "19",
       "title": "가짜 상태가 생기는 이유",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,
@@ -1029,7 +829,7 @@
     {
       "id": "q-qp-e08-short-02",
       "kind": "연습문제",
-      "number": "24",
+      "number": "20",
       "title": "L일 때 켜지는 이유",
       "section": "실험 8 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,

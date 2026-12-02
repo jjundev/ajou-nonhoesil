@@ -176,14 +176,14 @@
     {
       "id": "s-spec08",
       "path": "보고서/실험08/체크리스트/명세.md",
-      "sha256": "02914ade1661ee93a5f80ba3a6e611f0381291791c1e5695b13f39b95043a077",
+      "sha256": "01bdfc3b99dc8d498c7775428c23db9b11078fc10c30e66275ef695127cfcd88",
       "kind": "record",
       "edition": "current"
     },
     {
       "id": "s-netlist08",
       "path": "보고서/실험08/결선도/netlist.md",
-      "sha256": "0bcee4f80b470483cc866f5dd70ec0b3b64ad4e9fd979ecff3cb94481a47c712",
+      "sha256": "4ea6c7b543637a199ba83206f141515aa8fe97ce7b2f8c2847c6f174a6aacc2e",
       "kind": "record",
       "edition": "current"
     }
@@ -300,27 +300,6 @@
       ],
       "fragment": "sections/t-decode.html",
       "md_notes": "Y0~Y3은 교안 이름이 아니라 명세의 이름이에요. 출력 번호 0~3은 p5 그림을 따랐어요."
-    },
-    {
-      "id": "t-sync",
-      "title": "동기 카운터: 같은 클럭을 함께 받아요",
-      "requires": [
-        "t-start"
-      ],
-      "sources": [
-        {
-          "source_id": "s-manual08",
-          "pdf_page": 4,
-          "printed_page": null
-        },
-        {
-          "source_id": "s-manual08",
-          "pdf_page": 10,
-          "printed_page": null
-        }
-      ],
-      "fragment": "sections/t-sync.html",
-      "md_notes": "실험 2는 보고서 범위 밖이에요. J1=B′, K1=1, J2=A, K2=1은 p10 회로를 직접 읽었고 2017-1 기출 회로와 같아요."
     },
     {
       "id": "t-7490",
@@ -1570,14 +1549,167 @@
       "explanation_fragment": "problem-explanations/q-mod5-pins.html"
     },
     {
-      "id": "q-sync-improve",
-      "bank_question_id": "q-sync-improve",
+      "id": "q-7447",
+      "bank_question_id": "q-7447",
       "kind": "unknown",
       "status": "included",
       "reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요",
       "topics": [
-        "t-sync"
+        "t-7447"
       ],
+      "sources": [
+        {
+          "source_id": "s-b7381c0ee527df55",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-9c6ca141f8475d1f",
+          "pdf_page": 3,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 3-4",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-fa7ab4dd2bc28a6d",
+          "pdf_page": 3,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 3-4",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-718c4a6ba72b4038",
+          "pdf_page": 4,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 4",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-7d63a5c62f57cac4",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-fbbf0ea12478970d",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-b3c2de5d0bb8f61d",
+          "pdf_page": 5,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 5",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-bbbe28e7c471eccf",
+          "pdf_page": 5,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 5",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-726021656009d2bd",
+          "pdf_page": 3,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 3-4",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-5af593bff3e6dc58",
+          "pdf_page": 5,
+          "printed_page": null,
+          "locator": "문항 10; 원문 page 5-6",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-250e0df7dc05e2ce",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 10; OOXML 본문 P775; Word 읽기 전용 렌더 page 5",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-2aecdfde78ab15bd",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 10; OOXML 본문 P794; Word 읽기 전용 렌더 page 5",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-e6babbe279107a23",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 10; OOXML 본문 P25; Word 읽기 전용 렌더 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-249174edd17568f0",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 10; OOXML 본문 P25; Word 읽기 전용 렌더 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        },
+        {
+          "source_id": "s-3017b82a31543770",
+          "pdf_page": null,
+          "printed_page": null,
+          "locator": "문항 10; OOXML 본문 P33; Word 읽기 전용 렌더 page 4",
+          "bbox": null,
+          "image_size": null,
+          "question": "10"
+        }
+      ],
+      "duplicate_of": null,
+      "scope": "current",
+      "given_answer": null,
+      "derived_answer": "7447 기준 13:L, 12:H, 11:L, 10:L, 9:H, 14:L, 15:L이에요(숫자 5, a·c·d·f·g 켜짐).",
+      "answer_status": "disputed",
+      "title": "7447 입력 0101의 핀 출력",
+      "workbook_fragment": "workbook/q-7447.json",
+      "explanation_fragment": "problem-explanations/q-7447.html"
+    },
+    {
+      "id": "q-sync-improve",
+      "bank_question_id": "q-sync-improve",
+      "kind": "unknown",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
       "sources": [
         {
           "source_id": "s-9116682d36250bcc",
@@ -1743,23 +1875,18 @@
         }
       ],
       "duplicate_of": null,
-      "scope": "current",
+      "scope": "unknown",
       "given_answer": null,
-      "derived_answer": "모든 F/F에 같은 클럭을 넣어 동시에 바뀌게 해요. 그래서 비동기식에서 단마다 쌓이던 전달(전파) 지연을 없애요.",
-      "answer_status": "verified",
-      "title": "동기식이 보완한 점",
-      "workbook_fragment": "workbook/q-sync-improve.json",
-      "explanation_fragment": "problem-explanations/q-sync-improve.html"
+      "derived_answer": null,
+      "answer_status": "unresolved"
     },
     {
       "id": "q-async-sync-compare",
       "bank_question_id": "q-async-sync-compare",
       "kind": "past",
-      "status": "included",
-      "reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요",
-      "topics": [
-        "t-sync"
-      ],
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
       "sources": [
         {
           "source_id": "s-8aed96409f108624",
@@ -1772,23 +1899,18 @@
         }
       ],
       "duplicate_of": null,
-      "scope": "current",
+      "scope": "unknown",
       "given_answer": null,
-      "derived_answer": "비동기식: 앞 F/F의 출력이 다음 F/F의 클럭이라 차례로 바뀌고 전달 지연이 쌓여요. 동기식: 모든 F/F가 같은 클럭으로 동시에 바뀌어요. 동기식은 쌓이는 전달 지연 문제를 보완했어요.",
-      "answer_status": "verified",
-      "title": "비동기식과 동기식 설명·보완점",
-      "workbook_fragment": "workbook/q-async-sync-compare.json",
-      "explanation_fragment": "problem-explanations/q-async-sync-compare.html"
+      "derived_answer": null,
+      "answer_status": "unresolved"
     },
     {
       "id": "q-sync-wave",
       "bank_question_id": "q-sync-wave",
       "kind": "past",
-      "status": "included",
-      "reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요",
-      "topics": [
-        "t-sync"
-      ],
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
       "sources": [
         {
           "source_id": "s-b4d97ab8183cd9ff",
@@ -1945,23 +2067,18 @@
         }
       ],
       "duplicate_of": null,
-      "scope": "current",
+      "scope": "unknown",
       "given_answer": null,
-      "derived_answer": "시작 AB=00 가정에서 Clock 하강마다 10→01→00을 반복해요. A는 1번·4번 하강 뒤 한 주기 동안 1, B는 2번·5번 하강 뒤 한 주기 동안 1이에요.",
-      "answer_status": "verified",
-      "title": "74HC76 동기 회로의 A·B 파형",
-      "workbook_fragment": "workbook/q-sync-wave.json",
-      "explanation_fragment": "problem-explanations/q-sync-wave.html"
+      "derived_answer": null,
+      "answer_status": "unresolved"
     },
     {
       "id": "q-mod-and-double",
       "bank_question_id": "q-mod-and-double",
       "kind": "past",
-      "status": "included",
-      "reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요",
-      "topics": [
-        "t-sync"
-      ],
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
       "sources": [
         {
           "source_id": "s-b4d97ab8183cd9ff",
@@ -2118,168 +2235,10 @@
         }
       ],
       "duplicate_of": null,
-      "scope": "current",
+      "scope": "unknown",
       "given_answer": null,
-      "derived_answer": "3진 동기 카운터예요. 2배인 6진은 F/F 2개로 만들 수 없어요(2²=4<6). 기존 회로를 그대로 두고 T F/F 하나를 뒤에 붙여 3×2=6상태로 만들어요. (제공 답안이 갈려 출제 의도는 미확정)",
-      "answer_status": "disputed",
-      "title": "몇 진인지와 2배 진수로 바꾸는 법",
-      "workbook_fragment": "workbook/q-mod-and-double.json",
-      "explanation_fragment": "problem-explanations/q-mod-and-double.html"
-    },
-    {
-      "id": "q-7447",
-      "bank_question_id": "q-7447",
-      "kind": "unknown",
-      "status": "included",
-      "reason": "고유 기출·미확인 문항을 원문 조건 그대로 수록해요",
-      "topics": [
-        "t-7447"
-      ],
-      "sources": [
-        {
-          "source_id": "s-b7381c0ee527df55",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-9c6ca141f8475d1f",
-          "pdf_page": 3,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 3-4",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-fa7ab4dd2bc28a6d",
-          "pdf_page": 3,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 3-4",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-718c4a6ba72b4038",
-          "pdf_page": 4,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 4",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-7d63a5c62f57cac4",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-fbbf0ea12478970d",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-b3c2de5d0bb8f61d",
-          "pdf_page": 5,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 5",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-bbbe28e7c471eccf",
-          "pdf_page": 5,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 5",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-726021656009d2bd",
-          "pdf_page": 3,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 3-4",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-5af593bff3e6dc58",
-          "pdf_page": 5,
-          "printed_page": null,
-          "locator": "문항 10; 원문 page 5-6",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-250e0df7dc05e2ce",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 10; OOXML 본문 P775; Word 읽기 전용 렌더 page 5",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-2aecdfde78ab15bd",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 10; OOXML 본문 P794; Word 읽기 전용 렌더 page 5",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-e6babbe279107a23",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 10; OOXML 본문 P25; Word 읽기 전용 렌더 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-249174edd17568f0",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 10; OOXML 본문 P25; Word 읽기 전용 렌더 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        },
-        {
-          "source_id": "s-3017b82a31543770",
-          "pdf_page": null,
-          "printed_page": null,
-          "locator": "문항 10; OOXML 본문 P33; Word 읽기 전용 렌더 page 4",
-          "bbox": null,
-          "image_size": null,
-          "question": "10"
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "current",
-      "given_answer": null,
-      "derived_answer": "7447 기준 13:L, 12:H, 11:L, 10:L, 9:H, 14:L, 15:L이에요(숫자 5, a·c·d·f·g 켜짐).",
-      "answer_status": "disputed",
-      "title": "7447 입력 0101의 핀 출력",
-      "workbook_fragment": "workbook/q-7447.json",
-      "explanation_fragment": "problem-explanations/q-7447.html"
+      "derived_answer": null,
+      "answer_status": "unresolved"
     },
     {
       "id": "q-qp-e08-tf-01",
@@ -2556,9 +2515,8 @@
     "independent": "not_run",
     "browser": "pass"
   },
+  "workbook_delivery": "pdf",
   "generated_files": [
-    ".pack/assets/explanation-panel.css",
-    ".pack/assets/explanation-panel.js",
     ".pack/assets/note-template.html",
     ".pack/assets/review-interaction.css",
     ".pack/assets/review-interaction.js",
@@ -2660,16 +2618,8 @@
     ".pack/figures/questions/pin7447-given.svg",
     ".pack/figures/questions/ripple-blank.png",
     ".pack/figures/questions/ripple-blank.svg",
-    ".pack/figures/questions/ripple-given-2.png",
-    ".pack/figures/questions/ripple-given-2.svg",
     ".pack/figures/questions/ripple-given.png",
     ".pack/figures/questions/ripple-given.svg",
-    ".pack/figures/questions/sync-blank.png",
-    ".pack/figures/questions/sync-blank.svg",
-    ".pack/figures/questions/sync-given-2.png",
-    ".pack/figures/questions/sync-given-2.svg",
-    ".pack/figures/questions/sync-given.png",
-    ".pack/figures/questions/sync-given.svg",
     ".pack/figures/questions/xbit-given.png",
     ".pack/figures/questions/xbit-given.svg",
     ".pack/figures/quiz-board-mapping.json",
@@ -2680,27 +2630,16 @@
     ".pack/figures/seven-seg-5.svg",
     ".pack/figures/solutions/and-complete.png",
     ".pack/figures/solutions/and-complete.svg",
-    ".pack/figures/solutions/mod6.png",
-    ".pack/figures/solutions/mod6.svg",
     ".pack/figures/solutions/ripple-solution.png",
     ".pack/figures/solutions/ripple-solution.svg",
     ".pack/figures/solutions/seven5-solution.png",
     ".pack/figures/solutions/seven5-solution.svg",
-    ".pack/figures/solutions/sync-wave.png",
-    ".pack/figures/solutions/sync-wave.svg",
-    ".pack/figures/sync-block.svg",
-    ".pack/figures/sync-states.svg",
     ".pack/manifest.json",
-    ".pack/problem-explanations/browser-results.json",
-    ".pack/problem-explanations/calculation-results.json",
-    ".pack/problem-explanations/panel-results.json",
     ".pack/problem-explanations/q-7447.html",
     ".pack/problem-explanations/q-and-gates.html",
     ".pack/problem-explanations/q-async-char.html",
-    ".pack/problem-explanations/q-async-sync-compare.html",
     ".pack/problem-explanations/q-jk-toggle-3pin.html",
     ".pack/problem-explanations/q-jk-toggle.html",
-    ".pack/problem-explanations/q-mod-and-double.html",
     ".pack/problem-explanations/q-mod5-pins-graded.html",
     ".pack/problem-explanations/q-mod5-pins.html",
     ".pack/problem-explanations/q-qp-e08-blank-01.html",
@@ -2715,15 +2654,8 @@
     ".pack/problem-explanations/q-qp-e08-tf-04.html",
     ".pack/problem-explanations/q-ripple-mod.html",
     ".pack/problem-explanations/q-ripple-wave.html",
-    ".pack/problem-explanations/q-sync-improve.html",
-    ".pack/problem-explanations/q-sync-wave.html",
     ".pack/problem-explanations/q-xbit-ymod.html",
-    ".pack/problem-explanations/summary-audit.md",
     ".pack/problem-explanations/table-layout.json",
-    ".pack/problem-explanations/검증결과.md",
-    ".pack/problem-explanations/문제설명-summary-validation.json",
-    ".pack/problem-explanations/실험설명-summary-validation.json",
-    ".pack/problem-explanations/축약-브라우저.json",
     ".pack/sections/table-layout.json",
     ".pack/workbook-answers.json",
     ".pack/workbook-problems.json",
@@ -2738,6 +2670,5 @@
     "실험08_기출풀이.pdf",
     "실험08_문제설명.html",
     "실험08_실험설명.html"
-  ],
-  "workbook_delivery": "pdf"
+  ]
 }
