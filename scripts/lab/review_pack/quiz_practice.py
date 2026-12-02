@@ -10,11 +10,23 @@ def validate_quiz_practice(manifest: dict) -> list[str]:
     rows=[p for p in rows if isinstance(p,dict)] if isinstance(rows,list) else []
     errors=[]
     if 'quiz_practice_version' not in manifest:
-        return [str(p.get('id'))+': question_type requires quiz_practice_version' for p in rows if 'question_type' in p]
+        errors = [str(p.get('id'))+': question_type requires quiz_practice_version' for p in rows if 'question_type' in p]
+        if 'quiz_practice_counts' in manifest:
+            errors.append('quiz_practice_counts requires quiz_practice_version')
+        return errors
     if type(manifest['quiz_practice_version']) is not int or manifest['quiz_practice_version']!=1:
         errors.append('quiz_practice_version must be 1 or absent')
     if manifest.get('review_presentation_version')!=2 or manifest.get('problem_explanation_version')!=2:
         errors.append('quiz_practice_version requires workbook 2 and explanation 2')
+    expected_counts=QUIZ_COUNTS
+    if 'quiz_practice_counts' in manifest:
+        raw=manifest['quiz_practice_counts']
+        if (not isinstance(raw,dict)
+                or set(raw.keys())!=set(QUIZ_COUNTS.keys())
+                or not all(type(v) is int and 0<=v<=QUIZ_COUNTS[k] for k,v in raw.items())):
+            errors.append('quiz_practice_counts: invalid counts override')
+            return errors
+        expected_counts=raw
     counts=Counter(); started=False
     for p in rows:
         ident=str(p.get('id')); kind=p.get('question_type')
@@ -34,6 +46,6 @@ def validate_quiz_practice(manifest: dict) -> list[str]:
         answer=p.get('derived_answer')
         if not isinstance(answer,str) or not answer.strip() or (kind=='true_false' and answer not in ('T','F')):
             errors.append(ident+': invalid quiz derived_answer')
-    for kind,expected in QUIZ_COUNTS.items():
+    for kind,expected in expected_counts.items():
         if counts[kind]!=expected: errors.append(f'quiz {kind}: expected {expected}, included {counts[kind]}')
     return errors

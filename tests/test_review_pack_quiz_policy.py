@@ -39,3 +39,34 @@ def test_held_and_untyped_practice_do_not_fill_quota():
     m=quiz_manifest(); m['problems'][1].update(status='held',reason='보류')
     p=deepcopy(m['problems'][0]);p['id']='q-other';m['problems'].insert(1,p)
     assert any('true_false' in e for e in validate_manifest(m))
+
+
+def test_scoped_quiz_practice_counts_accepts_exact_subset():
+    m = quiz_manifest()
+    # true_false 1개, short_answer 1개 제거
+    removed = []
+    for target in ('true_false', 'short_answer'):
+        idx = next(i for i, p in enumerate(m['problems']) if p.get('question_type') == target)
+        removed.append(m['problems'].pop(idx))
+    m['quiz_practice_counts'] = {'true_false': 3, 'fill_blank': 3, 'breadboard': 1, 'short_answer': 1}
+    assert validate_manifest(m) == []
+
+
+@pytest.mark.parametrize('override', [
+    {'true_false': 5, 'fill_blank': 3, 'breadboard': 1, 'short_answer': 2},  # 초과
+    {'true_false': -1, 'fill_blank': 3, 'breadboard': 1, 'short_answer': 2}, # 음수
+    {'true_false': True, 'fill_blank': 3, 'breadboard': 1, 'short_answer': 2}, # bool
+    {'true_false': 4, 'fill_blank': 3, 'breadboard': 1},                     # 키 누락
+    {'true_false': 4, 'fill_blank': 3, 'breadboard': 1, 'short_answer': 2, 'extra': 0}, # 미등록 키
+    'invalid',                                                               # dict 아님
+])
+def test_invalid_quiz_practice_counts_rejected(override):
+    m = quiz_manifest()
+    m['quiz_practice_counts'] = override
+    assert validate_manifest(m)
+
+
+def test_quiz_practice_counts_requires_quiz_practice_version():
+    m = fixture()
+    m['quiz_practice_counts'] = {'true_false': 0, 'fill_blank': 0, 'breadboard': 0, 'short_answer': 0}
+    assert validate_manifest(m)
