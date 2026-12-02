@@ -12,7 +12,7 @@ if str(REPO) not in sys.path:
 ASSET_HASHES = {
     "review-template.html": "b8df4750f44ce1e6e4487133049e480cf1be2236d92bd6d8af8a56df2d400927",
     "review-interaction.css": "5700e02b9a686b4c2af0b00a3deee81a8531a52c5c1bd2ec5f1e6bb1e44ab37f",
-    "review-interaction.js": "654facf47d19f68f4c0e9ed5a87b03333c9d70aedfe17e15353fae22fcbb20f5",
+    "review-interaction.js": "24fc87c36811fec8be82311d6ac917154479d3184d0fa149c1e8ea9d602de748",
     "review-prompt.js": "344d3a7bc4ffad6eb84c9e2fa6951185de42a6feb28d2ce5a9793d203606ef45",
 }
 
