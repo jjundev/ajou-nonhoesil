@@ -1,11 +1,11 @@
 {
   "topic_id": "t-sr-enable",
-  "html_sha256": "350280500a30714a540dbf858a7745829d858149231ae8fc1a40b8eef1c3fed9",
-  "lesson_sha256": "373f03c9182ee45a48c4ee64f7e5ddbf66b6237dd6bdb814200268adc412aa50",
+  "html_sha256": "bdb567a466adbc8a09c191c02f391f293d0e7ed552093d1fb8a3afbd5fb60ec6",
+  "lesson_sha256": "9e16c6554d19365e0118436c19f31228238c5ee925983477c9c4c4ea73b5c7e3",
   "sources": [
     {
       "path": "강의노트/실험6. Latch & Flip-Flop.pdf",
-      "section": "7쪽 실험 1과 8쪽 실험 2-1의 회로·표, 10쪽 실험 3-1의 3입력 NAND와 교차 되먹임, 11쪽 실험 3-2의 하강 엣지",
+      "section": "7쪽 실험 1과 8쪽 실험 2-1의 회로·표, 11쪽 실험 3-2의 하강 엣지",
       "sha256": "dbacbefa5f6ef60738f2749aabd7ccbaeaa55d9c87416dee368d5d231e52de37"
     },
     {
@@ -15,20 +15,20 @@
     },
     {
       "path": "docs/learning-pack-source/실험06/problems.py",
-      "section": "basic_step, sr_step, jk_step, jk_pulse, hc76의 검산",
-      "sha256": "b5bbc7f572493a41b37c3cc48dadecafe74dabef73a92090e5d005a318e57773"
+      "section": "basic_step, sr_step, hc76의 검산",
+      "sha256": "1d7ca80d90fc37ffab880e0f8bfeb5ff84495cea1f4a555864b0f4c101ced439"
     },
     {
       "path": "docs/learning-pack-source/실험06/explanations.py",
-      "section": "q-sr-nand-00, q-rs-latch, q-dff-table, q-dff-design, q-rs-quiz, q-jkff-short, q-jkff-design, q-tff의 회로와 검산",
-      "sha256": "c30ccb69f3f7961eac72a0e29b313e843cb750057f34c736524cb11e1b65f699"
+      "section": "q-sr-nand-00, q-rs-latch, q-dff-table, q-dff-design, q-tff의 회로와 검산",
+      "sha256": "e9902a4ae48006d5f4b4d0d866cf8d8a8c23177bee30161ba2ab424baa657b72"
     }
   ],
   "lesson_id": "latch-to-jk-patch",
   "checks": {
     "logic": {
       "status": "pass",
-      "observed": "교안 7·8·10·11쪽 및 T1~T3에서 구한 식으로 외부 Enable SR 5행의 내부 두 입력과 출력 쌍, D 래치 4개·직전 상태 JK 6개·하강 엣지 T 9개 벡터를 검산했다. 금지 행은 내부 00, 출력 11이다. JK=11에서 직전 Q 양쪽을 모두 반전했다. D·JK·T에서 가능한 16·256·16개 결선을 전수 검사했다. 각 단계에 정답 결선이 하나였고, 1,744개 벡터와 결선 조합에서 두 평가기의 상태·넷·충돌 위치가 일치했다. OR의 다른 입력을 1로 고정한 폐회로 JK는 마스킹한 입력의 미결선/0 두 경우 모두 발진을 검출했다. 수동 고임피던스 단자끼리 이은 회로는 고정선과 학생 결선 모두 Z로 채점했다.",
+      "observed": "교안 7·8·11쪽 및 T1~T3에서 구한 식으로 외부 Enable SR 5행의 내부 두 입력과 출력 쌍, D 래치 4개·하강 엣지 T 9개 벡터를 검산했다. 금지 행은 내부 00, 출력 11이다. D·T에서 가능한 16·16개 결선을 전수 검사해 각 단계에 정답 결선이 하나임을 확인했다.",
       "regression": [
         "tests/test_interactive_v2_engine.py",
         "tests/test_logic_lab_interactive.py"
@@ -46,26 +46,24 @@
       "solved_after_counterexample_in_each": [
         "sr-forbidden",
         "d-latch-synth",
-        "jk-feedback-patch",
         "t-from-jk-patch"
       ],
       "bonus_in_each": [],
       "observed": "각 출발 토픽에서 실습을 열고 오른쪽 퀴즈의 오답을 수정한 뒤 손풀이로 이동했다. 모든 단계에서 첫 반례와 정답을 확인했다. 오른쪽 패널의 외부 이동 링크는 0개였다. SR 상태표의 S̅·R̅·Q·Q′ 네 열 모두에서 각 칸의 0·1 버튼으로 입력과 수정을 확인했다. 데스크톱에서 바로 답을 고르고 모바일에서 상단 퀴즈 버튼으로 패널을 열었다.",
       "measured_in_each_viewport_theme": {
-        "completed_steps": 4,
+        "completed_steps": 3,
         "solved_bonus": 0,
         "external_requests": 0,
         "page_errors": 0,
         "page_overflow": 0,
         "undersized_checked_controls": 0,
-        "topic_entries": 4,
+        "topic_entries": 3,
         "outgoing_panel_links": 0
       },
       "topic_entries_in_each": [
         "t-sr-enable",
         "t-sr-basic",
-        "t-d-latch",
-        "t-jk-latch"
+        "t-d-latch"
       ]
     },
     "visual": {

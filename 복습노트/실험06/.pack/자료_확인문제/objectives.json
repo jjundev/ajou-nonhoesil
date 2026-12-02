@@ -55,10 +55,10 @@
       "id": "o6",
       "topic_id": "t-edge",
       "kind": "정의·구별",
-      "concept": "공통 제어 신호로 구동한 D 래치와 74HC74의 입력 반영 시점",
+      "concept": "공통 제어 신호로 구동한 D 래치와 74HC76의 입력 반영 시점",
       "source": {
         "source_id": "s-a9792f60486135b0",
-        "pdf_page": 9
+        "pdf_page": 5
       }
     },
     {

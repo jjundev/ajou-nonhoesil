@@ -17,12 +17,12 @@
       {
         "path": "docs/learning-pack-source/실험06/problems.py",
         "section": "hc76 및 TRACE/TRACE_Q의 8단계 입력열·검산값",
-        "sha256": "b5bbc7f572493a41b37c3cc48dadecafe74dabef73a92090e5d005a318e57773"
+        "sha256": "1d7ca80d90fc37ffab880e0f8bfeb5ff84495cea1f4a555864b0f4c101ced439"
       },
       {
         "path": "docs/learning-pack-source/실험06/explanations.py",
         "section": "q-74hc76의 PR·CLR 극성과 q-p-76-trace의 단계 1–8, 생략된 상승 엣지",
-        "sha256": "c30ccb69f3f7961eac72a0e29b313e843cb750057f34c736524cb11e1b65f699"
+        "sha256": "e9902a4ae48006d5f4b4d0d866cf8d8a8c23177bee30161ba2ab424baa657b72"
       },
       {
         "path": "docs/learning-pack-source/실험06/quiz.py",

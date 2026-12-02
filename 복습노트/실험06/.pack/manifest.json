@@ -228,22 +228,6 @@
       "md_notes": "그림 재제작: 교안 p8 회로(74HC04 1→2, 74HC00 4개)를 읽고 새로 그렸어요. 기출 자료의 같은 회로는 입력 이름이 S·C로 적혀 있어요.\n\n한눈에 보기 표·SR 규칙 대응표·앞단 A·B 식과 대입표는 교안 밖 보충이에요. 표의 값은 NAND 모델로 계산해 확인했어요."
     },
     {
-      "id": "t-jk-latch",
-      "title": "JK 래치는 1, 1을 뒤집기로 바꿔요",
-      "requires": [
-        "t-sr-enable"
-      ],
-      "sources": [
-        {
-          "source_id": "s-a9792f60486135b0",
-          "pdf_page": 10,
-          "printed_page": null
-        }
-      ],
-      "fragment": "sections/t-jk-latch.html",
-      "md_notes": "그림 재제작: 교안 p10 회로(74HC10 1·2·13→12, 3·4·5→6, 74HC00 1·2→3, 4·5→6)를 읽고 새로 그렸어요. 1번 핀은 Q′, 5번 핀은 Q 되먹임이에요. race-around 설명은 게이트 지연 모델로 계산한 보충이에요(J=K=E=1을 유지하면 상태가 반복). 실험 3-1은 이번 수행 범위가 아니에요.\n\n한눈에 보기 표·앞단 A·B 식·J=K=1 추적표는 교안 밖 보충이에요. 표의 값은 NAND 모델로 계산해 확인했어요."
-    },
-    {
       "id": "t-edge",
       "title": "래치와 플립플롭: 레벨과 엣지",
       "requires": [
@@ -264,21 +248,15 @@
           "source_id": "s-a9792f60486135b0",
           "pdf_page": 5,
           "printed_page": null
-        },
-        {
-          "source_id": "s-a9792f60486135b0",
-          "pdf_page": 9,
-          "printed_page": null
         }
       ],
       "fragment": "sections/t-edge.html",
-      "md_notes": "74HC574 문단은 저장소에 데이터시트가 없어 일반적인 사양 기준의 보충이에요. 교안 p5 SR F/F 회로는 CLK와 NOT(CLK)를 NAND에 넣어요. NAND(CLK, CLK′)는 지연 순간을 빼면 늘 1이라 그림 그대로는 엣지 펄스로 동작하지 않아요. 원리 설명은 AND 펄스 기준의 보충으로 적었어요. 74HC74 표는 교안 p9 그대로예요. 타이밍도는 직접 만든 입력으로 그렸어요.\n\n열린 문·카메라 셔터 비유와 규칙표, 시점별 비교표, 클록 단자 모양 표, race-around 해소 설명, “플립플롭에는 E가 없다” 문단은 교안 밖 보충이에요. 시점별 비교표는 타이밍도와 같은 입력(figs.py level_edge_fig)에서 계산해 그림의 Q 구간과 대조했어요.\n\n교안 p5 경고의 펄스·NOT 지연 설명과 AND·NAND 비교표는 교안 밖 보충이에요. 이상 게이트에 NOT 지연 한 단계를 둔 모델로 평소·상승 순간 출력을 계산해 확인했어요."
+      "md_notes": "교안 p5 SR F/F 회로는 CLK와 NOT(CLK)를 NAND에 넣어요. NAND(CLK, CLK′)는 지연 순간을 빼면 늘 1이라 그림 그대로는 엣지 펄스로 동작하지 않아요. 원리 설명은 AND 펄스 기준의 보충으로 적었어요. 타이밍도는 직접 만든 입력으로 그렸어요.\n\n열린 문·카메라 셔터 비유와 규칙표, 시점별 비교표, 클록 단자 모양 표, race-around 해소 설명, “플립플롭에는 E가 없다” 문단은 교안 밖 보충이에요. 시점별 비교표는 타이밍도와 같은 입력(figs.py level_edge_fig)에서 계산해 그림의 Q 구간과 대조했어요.\n\n교안 p5 경고의 펄스·NOT 지연 설명과 AND·NAND 비교표는 교안 밖 보충이에요. 이상 게이트에 NOT 지연 한 단계를 둔 모델로 평소·상승 순간 출력을 계산해 확인했어요."
     },
     {
       "id": "t-74hc76",
       "title": "실험 3-2: 74HC76 JK 플립플롭",
       "requires": [
-        "t-jk-latch",
         "t-edge"
       ],
       "sources": [
@@ -332,7 +310,7 @@
         }
       ],
       "fragment": "sections/t-lab.html",
-      "md_notes": "판본 기록: 준비물과 항목은 교안 p6~p11 기준이에요. LED·저항의 연결 방향은 교안에 없어 적지 않았어요."
+      "md_notes": "판본 기록: 준비물과 항목은 교안 p6~p11 중 수행 범위(실험 1·2-1·3-2) 기준이에요. LED·저항의 연결 방향은 교안에 없어 적지 않았어요."
     }
   ],
   "problems": [
@@ -717,36 +695,6 @@
       "explanation_fragment": "problem-explanations/q-rs-latch.html"
     },
     {
-      "id": "q-rs-quiz",
-      "bank_question_id": "q-rs-quiz",
-      "kind": "unknown",
-      "status": "included",
-      "reason": "읽을 수 있는 고유 문항의 원문 조건을 수록하고 게이트 모델 계산으로 대조",
-      "topics": [
-        "t-sr-enable",
-        "t-jk-latch"
-      ],
-      "sources": [
-        {
-          "source_id": "s-b59202fea5b522c8",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "1. 퀴즈 해설 안의 문제 상자 1)·2)·(1)의 결과 질문; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "1"
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "supplement",
-      "given_answer": null,
-      "derived_answer": "S쪽 NAND에 Q′, R쪽 NAND에 Q 되먹임(3입력); Q=Q′=1·다음 상태 예측 불가로 금지; JK Latch",
-      "answer_status": "verified",
-      "title": "R-S Latch를 Toggle 되게 바꾸기",
-      "workbook_fragment": "workbook/q-rs-quiz.json",
-      "explanation_fragment": "problem-explanations/q-rs-quiz.html"
-    },
-    {
       "id": "q-dff-table",
       "bank_question_id": "q-dff-table",
       "kind": "predicted",
@@ -812,64 +760,6 @@
       "title": "D F/F 진리표를 만족하는 회로 설계",
       "workbook_fragment": "workbook/q-dff-design.json",
       "explanation_fragment": "problem-explanations/q-dff-design.html"
-    },
-    {
-      "id": "q-jkff-short",
-      "bank_question_id": "q-jkff-short",
-      "kind": "unknown",
-      "status": "included",
-      "reason": "읽을 수 있는 고유 문항의 원문 조건을 수록하고 게이트 모델 계산으로 대조",
-      "topics": [
-        "t-jk-latch"
-      ],
-      "sources": [
-        {
-          "source_id": "s-1d5b9fb1a3509c42",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 6 및 회로도; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "6"
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "supplement",
-      "given_answer": null,
-      "derived_answer": "00→Q(t−1), 01→0, 10→1, 11→Q(t−1)′, C=0→Q(t−1)",
-      "answer_status": "verified",
-      "title": "회로가 주어진 J-K F/F 진리표",
-      "workbook_fragment": "workbook/q-jkff-short.json",
-      "explanation_fragment": "problem-explanations/q-jkff-short.html"
-    },
-    {
-      "id": "q-jkff-design",
-      "bank_question_id": "q-jkff-design",
-      "kind": "past",
-      "status": "included",
-      "reason": "읽을 수 있는 고유 문항의 원문 조건을 수록하고 게이트 모델 계산으로 대조",
-      "topics": [
-        "t-jk-latch"
-      ],
-      "sources": [
-        {
-          "source_id": "s-98abb18838dcedd6",
-          "pdf_page": 1,
-          "printed_page": null,
-          "locator": "문항 3; 원문 page 1",
-          "bbox": null,
-          "image_size": null,
-          "question": "3"
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "supplement",
-      "given_answer": null,
-      "derived_answer": "J·C·Q′, K·C·Q 3입력 NAND 2 + 교차 NAND 2 (JK 래치)",
-      "answer_status": "verified",
-      "title": "J-K F/F 진리표를 만족하는 회로 설계",
-      "workbook_fragment": "workbook/q-jkff-design.json",
-      "explanation_fragment": "problem-explanations/q-jkff-design.html"
     },
     {
       "id": "q-tff",
@@ -1074,35 +964,6 @@
       "explanation_fragment": "problem-explanations/q-74hc76.html"
     },
     {
-      "id": "q-74hc574",
-      "bank_question_id": "q-74hc574",
-      "kind": "unknown",
-      "status": "included",
-      "reason": "읽을 수 있는 고유 문항의 원문 조건을 수록하고 게이트 모델 계산으로 대조",
-      "topics": [
-        "t-edge"
-      ],
-      "sources": [
-        {
-          "source_id": "s-1d5b9fb1a3509c42",
-          "pdf_page": 2,
-          "printed_page": null,
-          "locator": "문항 9; 원문 page 2",
-          "bbox": null,
-          "image_size": null,
-          "question": "9"
-        }
-      ],
-      "duplicate_of": null,
-      "scope": "supplement",
-      "given_answer": null,
-      "derived_answer": "클록 상승 엣지(Low→High) 순간",
-      "answer_status": "verified",
-      "title": "74HC574에서 입력이 반영되는 시점",
-      "workbook_fragment": "workbook/q-74hc574.json",
-      "explanation_fragment": "problem-explanations/q-74hc574.html"
-    },
-    {
       "id": "q-p-76-trace",
       "kind": "practice",
       "status": "included",
@@ -1119,6 +980,30 @@
       "title": "74HC76 하강 엣지 따라가기",
       "workbook_fragment": "workbook/q-p-76-trace.json",
       "explanation_fragment": "problem-explanations/q-p-76-trace.html"
+    },
+    {
+      "id": "q-jkff-design",
+      "bank_question_id": "q-jkff-design",
+      "kind": "past",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
+      "sources": [
+        {
+          "source_id": "s-98abb18838dcedd6",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "문항 3; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "3"
+        }
+      ],
+      "duplicate_of": null,
+      "scope": "current",
+      "given_answer": null,
+      "derived_answer": null,
+      "answer_status": "unresolved"
     },
     {
       "id": "q-dlatch-design",
@@ -1184,8 +1069,8 @@
       "id": "q-jklatch-design",
       "bank_question_id": "q-jklatch-design",
       "kind": "predicted",
-      "status": "duplicate",
-      "reason": "주어진 J·K·C·Q(t) 진리표와 요구가 q-jkff-design 과 같아요. 대상 이름만 “J-K Latch”/“J-K F/F”로 달라요. 설계 답(JK 래치)도 같아요.",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
       "topics": [],
       "sources": [
         {
@@ -1234,7 +1119,7 @@
           "question": "4"
         }
       ],
-      "duplicate_of": "q-jkff-design",
+      "duplicate_of": null,
       "scope": "current",
       "given_answer": null,
       "derived_answer": null,
@@ -1278,7 +1163,7 @@
       "bank_question_id": "q-jkff-table",
       "kind": "predicted",
       "status": "held",
-      "reason": "대표 등장(예상 v3 4번)과 종합본 등장 모두 부분 판독이에요. v3에서는 J-K 회로가 4·5번 문장 뒤에 있어 어느 문항의 그림인지 확정할 수 없고, 종합본 4번 아래 그림은 D 회로예요. 조건을 추측해 채우지 않았어요. 같은 요구는 회로 소속이 분명한 q-jkff-short 로 다뤄요.",
+      "reason": "대표 등장(예상 v3 4번)과 종합본 등장 모두 부분 판독이에요. v3에서는 J-K 회로가 4·5번 문장 뒤에 있어 어느 문항의 그림인지 확정할 수 없고, 종합본 4번 아래 그림은 D 회로예요. 조건을 추측해 채우지 않았고 2026-2 미실시 실험 범위(실험 3-1)에도 해당해 제외했어요.",
       "topics": [],
       "sources": [
         {
@@ -1349,6 +1234,78 @@
         }
       ],
       "duplicate_of": "q-dff-table",
+      "scope": "current",
+      "given_answer": null,
+      "derived_answer": null,
+      "answer_status": "unresolved"
+    },
+    {
+      "id": "q-jkff-short",
+      "bank_question_id": "q-jkff-short",
+      "kind": "unknown",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
+      "sources": [
+        {
+          "source_id": "s-1d5b9fb1a3509c42",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 6 및 회로도; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "6"
+        }
+      ],
+      "duplicate_of": null,
+      "scope": "current",
+      "given_answer": null,
+      "derived_answer": null,
+      "answer_status": "unresolved"
+    },
+    {
+      "id": "q-74hc574",
+      "bank_question_id": "q-74hc574",
+      "kind": "unknown",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
+      "sources": [
+        {
+          "source_id": "s-1d5b9fb1a3509c42",
+          "pdf_page": 2,
+          "printed_page": null,
+          "locator": "문항 9; 원문 page 2",
+          "bbox": null,
+          "image_size": null,
+          "question": "9"
+        }
+      ],
+      "duplicate_of": null,
+      "scope": "current",
+      "given_answer": null,
+      "derived_answer": null,
+      "answer_status": "unresolved"
+    },
+    {
+      "id": "q-rs-quiz",
+      "bank_question_id": "q-rs-quiz",
+      "kind": "unknown",
+      "status": "held",
+      "reason": "2026-2 미실시 실험 범위 제외",
+      "topics": [],
+      "sources": [
+        {
+          "source_id": "s-b59202fea5b522c8",
+          "pdf_page": 1,
+          "printed_page": null,
+          "locator": "1. 퀴즈 해설 안의 문제 상자 1)·2)·(1)의 결과 질문; 원문 page 1",
+          "bbox": null,
+          "image_size": null,
+          "question": "1"
+        }
+      ],
+      "duplicate_of": null,
       "scope": "current",
       "given_answer": null,
       "derived_answer": null,
@@ -1624,14 +1581,13 @@
   "explanation_checks": {
     "source_visual": "pass",
     "content": "self_review",
-    "browser": "pass",
-    "independent": "not_run"
+    "independent": "not_run",
+    "browser": "pass"
   },
   "figure_manifest": "figures/redraw-manifest.json",
   "quiz_practice_version": 1,
+  "workbook_delivery": "pdf",
   "generated_files": [
-    ".pack/assets/explanation-panel.css",
-    ".pack/assets/explanation-panel.js",
     ".pack/assets/note-template.html",
     ".pack/assets/review-interaction.css",
     ".pack/assets/review-interaction.js",
@@ -1715,34 +1671,25 @@
     ".pack/evidence/question-bank.json",
     ".pack/figures/d-latch.svg",
     ".pack/figures/hc76-pinout.svg",
-    ".pack/figures/jk-latch.svg",
     ".pack/figures/level-vs-edge.svg",
     ".pack/figures/memory-sr-timing.svg",
     ".pack/figures/not-loop.svg",
     ".pack/figures/questions/q-dff-table-given-01.png",
     ".pack/figures/questions/q-dff-table-given-01.svg",
-    ".pack/figures/questions/q-jkff-short-given-01.png",
-    ".pack/figures/questions/q-jkff-short-given-01.svg",
     ".pack/figures/questions/q-qp-e06-board-01-blank.png",
     ".pack/figures/questions/q-qp-e06-board-01-blank.svg",
     ".pack/figures/questions/q-qp-e06-board-01-circuit.png",
     ".pack/figures/questions/q-qp-e06-board-01-circuit.svg",
     ".pack/figures/questions/q-rs-latch-given-01.png",
     ".pack/figures/questions/q-rs-latch-given-01.svg",
-    ".pack/figures/questions/q-rs-quiz-given-01.png",
-    ".pack/figures/questions/q-rs-quiz-given-01.svg",
     ".pack/figures/questions/q-sr-nand-00-given-01.png",
     ".pack/figures/questions/q-sr-nand-00-given-01.svg",
     ".pack/figures/quiz-board-mapping.json",
     ".pack/figures/redraw-manifest.json",
     ".pack/figures/solutions/q-dff-design-solution-01.png",
     ".pack/figures/solutions/q-dff-design-solution-01.svg",
-    ".pack/figures/solutions/q-jkff-design-solution-01.png",
-    ".pack/figures/solutions/q-jkff-design-solution-01.svg",
     ".pack/figures/solutions/q-qp-e06-board-01-complete.png",
     ".pack/figures/solutions/q-qp-e06-board-01-complete.svg",
-    ".pack/figures/solutions/q-rs-quiz-solution-01.png",
-    ".pack/figures/solutions/q-rs-quiz-solution-01.svg",
     ".pack/figures/solutions/q-tff-solution-01.png",
     ".pack/figures/solutions/q-tff-solution-01.svg",
     ".pack/figures/sr-basic-nand.svg",
@@ -1750,14 +1697,11 @@
     ".pack/figures/tff-from-jk-note.svg",
     ".pack/figures/tff-from-jk.svg",
     ".pack/manifest.json",
-    ".pack/problem-explanations/q-74hc574.html",
     ".pack/problem-explanations/q-74hc76.html",
     ".pack/problem-explanations/q-dff-design.html",
     ".pack/problem-explanations/q-dff-table.html",
     ".pack/problem-explanations/q-diff.html",
     ".pack/problem-explanations/q-ff.html",
-    ".pack/problem-explanations/q-jkff-design.html",
-    ".pack/problem-explanations/q-jkff-short.html",
     ".pack/problem-explanations/q-latch.html",
     ".pack/problem-explanations/q-p-76-trace.html",
     ".pack/problem-explanations/q-qp-e06-blank-01.html",
@@ -1771,11 +1715,9 @@
     ".pack/problem-explanations/q-qp-e06-tf-03.html",
     ".pack/problem-explanations/q-qp-e06-tf-04.html",
     ".pack/problem-explanations/q-rs-latch.html",
-    ".pack/problem-explanations/q-rs-quiz.html",
     ".pack/problem-explanations/q-sr-nand-00.html",
     ".pack/problem-explanations/q-tff.html",
     ".pack/problem-explanations/table-layout.json",
-    ".pack/problem-explanations/검증결과.md",
     ".pack/sections/note-summaries.json",
     ".pack/sections/table-layout.json",
     ".pack/workbook-answers.json",
@@ -1800,6 +1742,5 @@
     "실험06_인터랙티브_74hc76-trace.html",
     "실험06_인터랙티브_latch-to-jk-patch.html",
     "실험06_인터랙티브_level-edge-diff.html"
-  ],
-  "workbook_delivery": "pdf"
+  ]
 }

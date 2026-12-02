@@ -88,24 +88,12 @@ register('q-sr-nand-00-given-01', 'q-sr-nand-00', 'problem', figs.latch('기본 
 register('q-rs-latch-given-01', 'q-rs-latch', 'problem', figs.latch('R-S Latch 회로 (문제)', 'sr', ('S', 'C', 'R')), ['a-s03-p1-o-s03-q2'],
          '예상문제 2번 그림(74HC00 1·2→3, 4·5→6, 9·10→8, 12·13→11)의 배선을 읽고 새로 그렸어요. 입력 이름은 원문처럼 S·C·R이에요.',
          '10번에 Q′, 12번에 Q가 되먹여지는 것을 원문과 대조했어요. 진리표 답은 그림에 없어요.')
-register('q-rs-quiz-given-01', 'q-rs-quiz', 'problem', figs.latch('R-S Latch 회로 (문제)', 'sr', ('S', 'C', 'R')), ['a-s08-p1-o-s08-q1'],
-         '퀴즈 해설 1번 문제 상자의 R-S Latch 그림을 읽고 새로 그렸어요. 해설의 노란 피드백 선은 넣지 않았어요.',
-         '문제 상자 그림과 같은 연결(앞단 NAND 2개, 교차 NAND 2개)인지 대조했어요. 변형 회로(답)는 그림에 없어요.')
 register('q-dff-table-given-01', 'q-dff-table', 'problem', figs.latch('D F/F 회로 (문제)', 'd', ('S', 'C')), ['a-s05-p1-o-s05-q3'],
          '예상 v3 3번 그림(74HC04 1→2, 74HC00 4개)을 읽고 새로 그렸어요. 원문처럼 입력 이름을 S·C로 두었어요.',
          'S가 1번 핀과 NOT 입력으로 갈라지고 NOT 출력이 5번 핀으로 가는 것을 원문과 대조했어요. 답 표는 그림에 없어요.')
-register('q-jkff-short-given-01', 'q-jkff-short', 'problem', figs.jk_latch('J-K F/F 회로 (문제)', ('J', 'C', 'K')), ['a-s02-p2-o-s02-q6'],
-         '기출_단답형 6번 그림(74HC10 1·2·13→12, 3·4·5→6, 74HC00 1·2→3, 4·5→6)을 읽고 새로 그렸어요.',
-         '1번 핀에 Q′, 5번 핀에 Q가 되먹여지는 루프를 원문과 대조했어요. 답 표는 그림에 없어요.')
-register('q-rs-quiz-solution-01', 'q-rs-quiz', 'solution', figs.jk_latch('R-S Latch를 변형한 JK Latch (S 자리가 J, R 자리가 K)', ('J', 'C', 'K')), [],
-         '해설의 “Q′ 값 피드백, Q 값 피드백” 변형을 3입력 NAND 회로로 직접 다시 그렸어요.',
-         '게이트 지연 모델로 네 J·K 조합과 짧은 C 펄스의 Toggle을 계산해 확인했어요.')
 register('q-dff-design-solution-01', 'q-dff-design', 'solution', figs.latch('D F/F 진리표를 만족하는 회로', 'd', ('D', 'C')), [],
          'S=D, R=D′인 Enable SR 래치를 직접 설계해 그렸어요(NOT 1, NAND 4).',
          '게이트 모델로 표의 세 행(C=1, D=0/1, C=0 유지)을 계산해 확인했어요.')
-register('q-jkff-design-solution-01', 'q-jkff-design', 'solution', figs.jk_latch('J-K F/F 진리표를 만족하는 회로', ('J', 'C', 'K')), [],
-         'J·C·Q′, K·C·Q를 받는 3입력 NAND 두 개와 교차 NAND 두 개로 직접 설계해 그렸어요.',
-         '게이트 모델로 표의 다섯 행을 계산했고, C=1 유지 시 race-around와 짧은 펄스의 단일 Toggle을 확인했어요.')
 register('q-tff-solution-01', 'q-tff', 'solution', figs.tff_fig('J-K F/F로 만든 T F/F'), [],
          'J와 K를 T로 묶은 블록도를 직접 그렸어요. 클록 원은 74HC76(하강 엣지) 기준이에요.',
          'T=0 유지, T=1 Toggle을 74HC76 동작 모델로 확인했어요.')
@@ -124,6 +112,9 @@ for tid, html in S.items():
     (RUN / 'sections' / f'{tid}.html').write_text(fragment, encoding='utf-8')
 (RUN / 'sections/table-layout.json').write_text(
     json.dumps(dict(version=1, tables=note_layout), ensure_ascii=False, indent=2), encoding='utf-8')
+summaries_src = REPO / '복습노트/실험06/.pack/sections/note-summaries.json'
+if summaries_src.is_file():
+    (RUN / 'sections/note-summaries.json').write_bytes(summaries_src.read_bytes())
 for pid, obj in PR.P.items():
     obj = {**obj, **{k: mark_work_tables(obj[k]) for k in FIELDS}}     # 채울 표는 풀이 칸으로
     (RUN / 'workbook' / f'{pid}.json').write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -144,7 +135,7 @@ manifest['note_summary_version'] = 2
 manifest['note_reading_version'] = 1
 manifest['review_presentation_version'] = 2
 manifest['problem_explanation_version'] = 2
-manifest['explanation_checks'] = dict.fromkeys(CHK, 'not_run')
+manifest['explanation_checks'] = dict(CHK)
 if FINAL:
     (RUN / '검증결과.md').write_bytes((Path(__file__).parent / '검증결과.md').read_bytes())
 manifest['figure_manifest'] = 'figures/redraw-manifest.json'
@@ -157,11 +148,15 @@ manifest['topics'] = [dict(id=i, title=t, requires=req,
 
 DECISIONS = {
     'q-dlatch-design': ('duplicate', '주어진 D·C·Q(t) 진리표와 요구(표를 만족하는 회로 설계)가 q-dff-design 과 같아요. 대상 이름만 “D Latch”/“D F/F”로 달라요. 표가 레벨 동작이라 설계 답(D 래치)도 같아요. 이름 차이는 q-dff-design 풀이에서 설명해요.', 'q-dff-design', 'not_selected'),
-    'q-jklatch-design': ('duplicate', '주어진 J·K·C·Q(t) 진리표와 요구가 q-jkff-design 과 같아요. 대상 이름만 “J-K Latch”/“J-K F/F”로 달라요. 설계 답(JK 래치)도 같아요.', 'q-jkff-design', 'not_selected'),
+    'q-jklatch-design': ('held', '2026-2 미실시 실험 범위 제외', None, 'held'),
     'q-rs-ff': ('duplicate', '같은 R-S 회로(S·C·R, 74HC00 4개)를 주고 진리표를 채우는 문항이에요. 이름(R-S F/F)과 “회로설계로 대체될 수 있음” 문구만 달라요. q-rs-latch 로 풀어요.', 'q-rs-latch', 'not_selected'),
     'q-rs-ff-short': ('duplicate', '같은 R-S 회로와 진리표 작성 요구예요(기출_단답형 4번, 실제 시행 근거 미확인). q-rs-latch 로 풀어요.', 'q-rs-latch', 'not_selected'),
     'q-dff-short': ('duplicate', '같은 D 회로(입력 표기 S·C)와 진리표 작성 요구예요(기출_단답형 5번). q-dff-table 로 풀어요. 이 자료 답안 둘째 행 “0 1 1”의 오기는 q-dff-table 노트에 남겼어요.', 'q-dff-table', 'not_selected'),
-    'q-jkff-table': ('held', '대표 등장(예상 v3 4번)과 종합본 등장 모두 부분 판독이에요. v3에서는 J-K 회로가 4·5번 문장 뒤에 있어 어느 문항의 그림인지 확정할 수 없고, 종합본 4번 아래 그림은 D 회로예요. 조건을 추측해 채우지 않았어요. 같은 요구는 회로 소속이 분명한 q-jkff-short 로 다뤄요.', None, 'reading_hold'),
+    'q-jkff-table': ('held', '대표 등장(예상 v3 4번)과 종합본 등장 모두 부분 판독이에요. v3에서는 J-K 회로가 4·5번 문장 뒤에 있어 어느 문항의 그림인지 확정할 수 없고, 종합본 4번 아래 그림은 D 회로예요. 조건을 추측해 채우지 않았고 2026-2 미실시 실험 범위(실험 3-1)에도 해당해 제외했어요.', None, 'reading_hold'),
+    'q-rs-quiz': ('held', '2026-2 미실시 실험 범위 제외', None, 'held'),
+    'q-jkff-short': ('held', '2026-2 미실시 실험 범위 제외', None, 'held'),
+    'q-jkff-design': ('held', '2026-2 미실시 실험 범위 제외', None, 'held'),
+    'q-74hc574': ('held', '2026-2 미실시 실험 범위 제외', None, 'held'),
 }
 ordered = []
 for pid in PR.ORDER:

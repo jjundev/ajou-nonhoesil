@@ -3,7 +3,7 @@
     "mode": "answers",
     "title": "실험 6 · 기출풀이와 퀴즈 유형 연습",
     "chapter": 0,
-    "total": 24,
+    "total": 20,
     "quiz_practice_version": 1
   },
   "problems": [
@@ -79,7 +79,7 @@
         "steps": [
           {
             "label": "풀이",
-            "html": "<ul><li>2진 정보 1비트를 저장하는 기억소자예요. 출력 Q와 Q′은 서로 반대인 두 안정 상태 중 하나를 유지해요.</li><li>출력을 입력으로 되먹이는 구조라서 입력이 사라진 뒤에도 마지막 상태를 지켜요.</li><li>레벨 트리거예요. Enable이 활성(1)인 동안 입력이 바뀌면 출력이 바로 따라 바뀌고, Enable이 0이면 유지해요. 교안은 비동기 기억소자로 분류해요.</li><li>예: SR 래치, D 래치, JK 래치</li></ul>"
+            "html": "<ul><li>2진 정보 1비트를 저장하는 기억소자예요. 출력 Q와 Q′은 서로 반대인 두 안정 상태 중 하나를 유지해요.</li><li>출력을 입력으로 되먹이는 구조라서 입력이 사라진 뒤에도 마지막 상태를 지켜요.</li><li>레벨 트리거예요. Enable이 활성(1)인 동안 입력이 바뀌면 출력이 바로 따라 바뀌고, Enable이 0이면 유지해요. 교안은 비동기 기억소자로 분류해요.</li><li>예: SR 래치, D 래치</li></ul>"
           },
           {
             "label": "검산",
@@ -120,7 +120,7 @@
         "steps": [
           {
             "label": "풀이",
-            "html": "<ul><li>2진 정보 1비트를 저장하는 기억소자이고 Q와 Q′은 서로 반대인 두 안정 상태 중 하나를 유지해요.</li><li>클록을 입력받는 동기 기억소자예요. 클록의 상승 엣지 또는 하강 엣지 순간에만 입력이 출력에 반영되고, 그 사이에는 입력이 바뀌어도 출력이 그대로예요(Edge-triggered).</li><li>예: SR F/F, D F/F(74HC74, 상승 엣지), JK F/F(74HC76, 하강 엣지)</li></ul>"
+            "html": "<ul><li>2진 정보 1비트를 저장하는 기억소자이고 Q와 Q′은 서로 반대인 두 안정 상태 중 하나를 유지해요.</li><li>클록을 입력받는 동기 기억소자예요. 클록의 상승 엣지 또는 하강 엣지 순간에만 입력이 출력에 반영되고, 그 사이에는 입력이 바뀌어도 출력이 그대로예요(Edge-triggered).</li><li>예: SR F/F, D F/F(상승 엣지), JK F/F(74HC76, 하강 엣지)</li></ul>"
           },
           {
             "label": "검산",
@@ -241,64 +241,9 @@
       }
     },
     {
-      "id": "q-rs-quiz",
-      "kind": "출처 미확인",
-      "number": "6",
-      "title": "R-S Latch를 Toggle 되게 바꾸기",
-      "section": "실험 6 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>1) R-S Latch 회로로부터 (R,S가 1 일때), Q의 값이 Toggle 되게 하려면 회로를 어떻게 변형해야 하는가?</p><p>2) R-S Latch 회로에서 (R,S 가 1일 때) 갖는 문제점이 무엇인가?</p><p>(1)의 결과와 같이 변형된 회로를 무슨 회로라고 부르는가?</p>",
-        "conditions": "<p>주어진 회로는 S·C, R·C를 받는 NAND 두 개와 서로 되먹임된 NAND 두 개로 된 R-S Latch예요.</p>",
-        "ask": "<p>세 소문항, 1) 변형 방법, 2) 문제점, 3) 변형된 회로의 이름(원문의 “(1)의 결과와 같이…” 문장)에 모두 답하세요.</p>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/q-rs-quiz-given-01.png",
-          "w_mm": 150.0,
-          "h_mm": 95.0
-        }
-      ],
-      "hints": [
-        {
-          "label": "Toggle 조건",
-          "html": "<p>Toggle은 “지금 Q가 0이면 Set, 1이면 Reset”이에요. S 쪽 NAND가 Q가 0일 때만, R 쪽 NAND가 Q가 1일 때만 열리게 하려면 각 NAND에 무엇을 하나 더 넣으면 될지 생각해요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "1) 변형",
-            "html": "<p>S 쪽 앞단 NAND를 3입력으로 바꿔 Q′을 되먹이고, R 쪽 앞단 NAND도 3입력으로 바꿔 Q를 되먹여요. Q=0이면 Q′=1이라 S 쪽만 열려 Set, Q=1이면 R 쪽만 열려 Reset이 되어 S=R=1(C=1)에서 Q가 뒤집혀요.</p><p><img src=\".pack/figures/solutions/q-rs-quiz-solution-01.png\" width=\"400\" style=\"max-width:100%;height:auto\" alt=\"S 쪽 3입력 NAND에 Q′, R 쪽 3입력 NAND에 Q를 되먹인 변형 회로\"></p>"
-          },
-          {
-            "label": "2) 문제점",
-            "html": "<p>C=1, S=R=1이면 앞단 NAND 출력이 모두 0이라 Q=1, Q′=1이 돼요. Q와 Q′이 서로 보수여야 한다는 관계가 깨지고, 이 상태에서 S·R을 동시에 0으로 되돌리면 다음 상태를 예측할 수 없어요. 그래서 이 입력을 금지(부정, Not Allowed)해요.</p>"
-          },
-          {
-            "label": "3) 이름",
-            "html": "<p>J-K Latch(JK 래치)예요. S 자리가 J, R 자리가 K가 돼요.</p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p><strong>검산:</strong> Q=0에서 J=K=C=1: J 쪽 NAND=(1·1·1)′=0 → Q=1. Q=1에서: K 쪽 NAND=(1·1·1)′=0 → Q=0. 매번 반대로 바뀌어요.</p>"
-          },
-          {
-            "label": "흔한 실수",
-            "html": "<p><strong>흔한 실수:</strong> 되먹임 선을 반대로 연결(S 쪽에 Q)하면 Q가 이미 1일 때 다시 Set을 시도해 Toggle이 되지 않아요. 또 C=1이 길게 유지되면 계속 뒤집히는 race-around가 생겨요.</p>"
-          }
-        ],
-        "answer": "<p>1) S 쪽 NAND에 Q′, R 쪽 NAND에 Q를 되먹여 3입력으로 바꿔요. 2) Q=Q′=1이 되어 보수 관계가 깨지고 다음 상태를 예측할 수 없어 사용 금지예요. 3) JK Latch예요.</p>"
-      }
-    },
-    {
       "id": "q-dff-table",
       "kind": "예상문제",
-      "number": "7",
+      "number": "6",
       "title": "회로가 주어진 D F/F 진리표",
       "section": "실험 6 · 풀이 검토됨",
       "book_page": null,
@@ -353,7 +298,7 @@
     {
       "id": "q-dff-design",
       "kind": "기출",
-      "number": "8",
+      "number": "7",
       "title": "D F/F 진리표를 만족하는 회로 설계",
       "section": "실험 6 · 풀이 검토됨",
       "book_page": null,
@@ -396,117 +341,9 @@
       }
     },
     {
-      "id": "q-jkff-short",
-      "kind": "출처 미확인",
-      "number": "9",
-      "title": "회로가 주어진 J-K F/F 진리표",
-      "section": "실험 6 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>J-K F/F의 Truth table을 완성하시오.</p>",
-        "conditions": "<p>회로는 아래 그림과 같아요. J·C와 Q′을 받는 3입력 NAND, K·C와 Q를 받는 3입력 NAND(74HC10)가 서로 되먹임된 NAND 두 개(74HC00)로 가요. Toggle 행은 C를 짧게 1로 하는 이상적인 경우로 읽어요. 원문에는 빈 표가 없어요. 풀이하기 쉽게 입력 행만 정리했어요.</p>",
-        "ask": "<p>표의 Q(t)를 채우세요.</p><div class=\"table-wrap work-table\"><table><thead><tr><th>J</th><th>K</th><th>C</th><th>Q(t)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td><td></td></tr><tr><td>0</td><td>1</td><td>1</td><td></td></tr><tr><td>1</td><td>0</td><td>1</td><td></td></tr><tr><td>1</td><td>1</td><td>1</td><td></td></tr><tr><td>X</td><td>X</td><td>0</td><td></td></tr></tbody></table></div>"
-      },
-      "figures": [
-        {
-          "src": ".pack/figures/questions/q-jkff-short-given-01.png",
-          "w_mm": 150.0,
-          "h_mm": 95.0
-        }
-      ],
-      "hints": [
-        {
-          "label": "되먹임 선",
-          "html": "<p>J 쪽 NAND에는 Q′, K 쪽 NAND에는 Q가 들어가요. J=K=1일 때 Q=0인 경우와 Q=1인 경우를 따로 계산해요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "C=0과 J=K=0",
-            "html": "<p>앞단 NAND에 0이 있어 출력이 모두 1이라 유지예요.</p>"
-          },
-          {
-            "label": "J=0,K=1과 J=1,K=0",
-            "html": "<p>K=1이면 Q=1일 때 K 쪽이 열려 Q=0이 되고, Q가 이미 0이면 그대로 0이에요. 그래서 Reset. J=1이면 같은 방식으로 Set이에요.</p>"
-          },
-          {
-            "label": "J=K=1",
-            "html": "<p>Q=0이면 Q′=1이라 J 쪽 NAND만 0 → Q=1. Q=1이면 K 쪽 NAND만 0 → Q=0. 결과는 이전 값의 반대(Toggle)예요.</p>"
-          },
-          {
-            "label": "완성한 표",
-            "html": "<div class=\"table-wrap\"><table><thead><tr><th>J</th><th>K</th><th>C</th><th>Q(t)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td><td>Q(t−1)</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0 : Reset</td></tr><tr><td>1</td><td>0</td><td>1</td><td>1 : Set</td></tr><tr><td>1</td><td>1</td><td>1</td><td>Q(t−1)′ : Toggle</td></tr><tr><td>X</td><td>X</td><td>0</td><td>Q(t−1)</td></tr></tbody></table></div>"
-          },
-          {
-            "label": "검산",
-            "html": "<p><strong>검산:</strong> J=1, K=0에서 Q=1이었다면 J 쪽 NAND는 Q′=0 때문에 1, K 쪽은 K=0 때문에 1이라 Q=1 유지예요. Set 결과와 같아요.</p>"
-          },
-          {
-            "label": "흔한 실수",
-            "html": "<p><strong>흔한 실수:</strong> 이 회로는 C가 1인 동안 동작하는 래치예요. J=K=1에서 C를 오래 1로 두면 Q가 계속 뒤집혀요(race-around). 표의 Toggle은 C를 Q가 한 번 뒤집힐 만큼은 길고 되먹임이 다시 돌아오기 전에 끝날 만큼 짧게 1로 하는 이상적인 조건의 결과예요.</p>"
-          }
-        ],
-        "answer": "<p>00→Q(t−1), 01→0(Reset), 10→1(Set), 11→Q(t−1)′(Toggle), C=0→Q(t−1)</p>"
-      }
-    },
-    {
-      "id": "q-jkff-design",
-      "kind": "기출",
-      "number": "10",
-      "title": "J-K F/F 진리표를 만족하는 회로 설계",
-      "section": "실험 6 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>J-K F/F의 Truth table을 만족하는 회로를 설계하시오.</p><div class=\"table-wrap\"><table><thead><tr><th>J</th><th>K</th><th>C</th><th>Q(t)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td><td>Q(t-1)</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0 : Reset</td></tr><tr><td>1</td><td>0</td><td>1</td><td>1 : Set</td></tr><tr><td>1</td><td>1</td><td>1</td><td>Q(t-1)′ : Toggle</td></tr><tr><td>x</td><td>x</td><td>0</td><td>Q(t-1)</td></tr></tbody></table></div>",
-        "conditions": "<p>표는 원문 그대로이고 이미 채워져 있어요. 원문은 F/F라고 부르지만 표에는 C가 1인 동안의 동작이 적혀 있어요. Toggle 행은 C를 짧게 1로 하는 이상적인 경우로 읽어요.</p>",
-        "ask": "<p>이 표를 만족하는 게이트 회로를 그리세요.</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "SR에서 출발",
-          "html": "<p>J=S, K=R로 두면 1·1 행만 다르게 만들면 돼요. 그 행에서 지금 Q에 따라 S 쪽과 R 쪽 중 한쪽만 열리게 하려면 무엇을 되먹일지 생각해요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "생각",
-            "html": "<p>Enable SR 래치의 앞단 NAND를 3입력으로 바꿔요. J 쪽에는 J·C·Q′, K 쪽에는 K·C·Q를 넣어요. 지금 Q가 0이면 J 쪽만, 1이면 K 쪽만 열려서 1·1 행이 Toggle이 돼요.</p>"
-          },
-          {
-            "label": "완성 회로",
-            "html": "<p>3입력 NAND 2개(74HC10)와 2입력 NAND 2개(74HC00)로 만들어요.</p><p><img src=\".pack/figures/solutions/q-jkff-design-solution-01.png\" width=\"400\" style=\"max-width:100%;height:auto\" alt=\"J와 C와 Q′이 첫 3입력 NAND, K와 C와 Q가 둘째 3입력 NAND로 들어가고 교차된 NAND 두 개가 Q와 Q′을 내는 JK 래치\"></p>"
-          },
-          {
-            "label": "특성식",
-            "html": "<p>$$Q(t)=J\\,\\overline{Q(t-1)}+\\overline{K}\\,Q(t-1)$$</p><p>C=1일 때의 식이에요.</p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p><strong>검산:</strong> 네 J·K 조합과 Q=0, 1 두 경우를 모두 계산하면 표와 같아요. 예: J=K=1, Q=1 → K 쪽 (1·1·1)′=0 → Q=0.</p>"
-          },
-          {
-            "label": "흔한 실수",
-            "html": "<p><strong>흔한 실수:</strong> Q와 Q′의 되먹임을 바꾸어 연결하면 1·1 행에서 Toggle이 되지 않고 같은 값을 다시 Set해요. 또 C=1이 길면 race-around가 생긴다는 한계도 함께 알아 둬요.</p>"
-          }
-        ],
-        "answer": "<p>J·C·Q′, K·C·Q를 받는 3입력 NAND 두 개 + 교차 NAND 두 개로 된 JK 래치예요.</p>"
-      }
-    },
-    {
       "id": "q-tff",
       "kind": "기출",
-      "number": "11",
+      "number": "8",
       "title": "J-K F/F로 T F/F 만들기",
       "section": "실험 6 · 풀이 검토됨",
       "book_page": null,
@@ -555,7 +392,7 @@
     {
       "id": "q-74hc76",
       "kind": "기출",
-      "number": "12",
+      "number": "9",
       "title": "74HC76의 CLR·PR 핀 기능",
       "section": "실험 6 · 풀이 검토됨",
       "book_page": null,
@@ -598,50 +435,9 @@
       }
     },
     {
-      "id": "q-74hc574",
-      "kind": "출처 미확인",
-      "number": "13",
-      "title": "74HC574에서 입력이 반영되는 시점",
-      "section": "실험 6 · 풀이 검토됨",
-      "book_page": null,
-      "difficulty": null,
-      "sol": null,
-      "original_lang": "ko",
-      "depends_on": [],
-      "html": {
-        "original": "<p>74HC574는 D F/F이다. 어느 시점에서 입력이 출력에 반영되는지 설명하시오.</p>",
-        "conditions": "",
-        "ask": "<p>입력 D가 출력 Q에 반영되는 순간을 쓰세요.</p>"
-      },
-      "figures": [],
-      "hints": [
-        {
-          "label": "F/F이면",
-          "html": "<p>플립플롭은 클록의 “순간”에 동작해요. 클록 단자 기호에 원이 있는지 없는지로 엣지 방향을 떠올려요.</p>"
-        }
-      ],
-      "solution": {
-        "steps": [
-          {
-            "label": "풀이",
-            "html": "<p>74HC574는 상승 엣지에서 동작하는 8비트 D 플립플롭이에요. 클록이 Low에서 High로 오르는 순간의 D 값이 저장되어 Q에 나타나고(출력 enable OE′가 Low일 때), 그 밖의 시간(클록이 High나 Low로 머무는 동안)에는 D가 바뀌어도 Q가 그대로예요.</p>"
-          },
-          {
-            "label": "검산",
-            "html": "<p><strong>검산:</strong> 교안 p9의 74HC74 표에서 CLK가 ↑일 때만 Q=D이고 CLK=0이면 Q(t−1)인 것과 같은 원리예요.</p>"
-          },
-          {
-            "label": "흔한 실수",
-            "html": "<p><strong>흔한 실수:</strong> “클록이 High인 동안 반영된다”라고 쓰면 레벨 동작(래치) 설명이 돼요. 엣지 순간만 반영돼요.</p>"
-          }
-        ],
-        "answer": "<p>클록이 Low에서 High로 상승하는 순간(Rising Edge)에 입력 D가 출력에 반영돼요.</p>"
-      }
-    },
-    {
       "id": "q-p-76-trace",
       "kind": "연습문제",
-      "number": "14",
+      "number": "10",
       "title": "74HC76 하강 엣지 따라가기",
       "section": "실험 6 · 풀이 검토됨",
       "book_page": null,
@@ -698,7 +494,7 @@
     {
       "id": "q-qp-e06-tf-01",
       "kind": "연습문제",
-      "number": "15",
+      "number": "11",
       "title": "Enable이 꺼진 SR 래치",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -735,7 +531,7 @@
     {
       "id": "q-qp-e06-tf-02",
       "kind": "연습문제",
-      "number": "16",
+      "number": "12",
       "title": "D 래치의 투명 구간",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -772,7 +568,7 @@
     {
       "id": "q-qp-e06-tf-03",
       "kind": "연습문제",
-      "number": "17",
+      "number": "13",
       "title": "74HC76의 동작 엣지",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -809,7 +605,7 @@
     {
       "id": "q-qp-e06-tf-04",
       "kind": "연습문제",
-      "number": "18",
+      "number": "14",
       "title": "SR 부정 상태의 두 출력",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · T/F",
       "book_page": null,
@@ -846,7 +642,7 @@
     {
       "id": "q-qp-e06-blank-01",
       "kind": "연습문제",
-      "number": "19",
+      "number": "15",
       "title": "SR 래치의 세 명령",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -879,7 +675,7 @@
     {
       "id": "q-qp-e06-blank-02",
       "kind": "연습문제",
-      "number": "20",
+      "number": "16",
       "title": "D 래치의 입력과 기억",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -912,7 +708,7 @@
     {
       "id": "q-qp-e06-blank-03",
       "kind": "연습문제",
-      "number": "21",
+      "number": "17",
       "title": "74HC76의 비동기 우선순위",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 빈칸",
       "book_page": null,
@@ -945,7 +741,7 @@
     {
       "id": "q-qp-e06-board-01",
       "kind": "연습문제",
-      "number": "22",
+      "number": "18",
       "title": "Enable SR 래치 작도",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 브레드보드 작도",
       "book_page": null,
@@ -988,7 +784,7 @@
     {
       "id": "q-qp-e06-short-01",
       "kind": "연습문제",
-      "number": "23",
+      "number": "19",
       "title": "SR 래치는 어떻게 기억할까요",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,
@@ -1025,7 +821,7 @@
     {
       "id": "q-qp-e06-short-02",
       "kind": "연습문제",
-      "number": "24",
+      "number": "20",
       "title": "74HC76에서 비동기 제어를 High로 두는 이유",
       "section": "실험 6 · 풀이 검토됨 · 퀴즈 유형 연습 — 자체 출제 · 짧은 서술형",
       "book_page": null,

@@ -294,7 +294,6 @@ def draw_note_schematics(output_dir: Path) -> tuple[Path, ...]:
         'sr-basic-nand': latch('NAND 두 개로 만든 기본 S-R 래치', 'basic', w=835, note=True),
         'sr-latch-enable': latch('Enable이 있는 SR 래치 (실험 1)', 'sr', note=True),
         'd-latch': latch('Enable이 있는 D 래치 (실험 2-1)', 'd', note=True),
-        'jk-latch': jk_latch('Enable이 있는 JK 래치 (실험 3-1, 보충)', note=True),
         'tff-from-jk-note': tff_fig('J-K 플립플롭으로 만든 T 플립플롭', note=True),
     })
 
