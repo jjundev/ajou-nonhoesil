@@ -63,32 +63,32 @@
     },
     {
       "id": "o7",
-      "topic_id": "t-7496",
-      "kind": "원리",
-      "concept": "7496 preset에서 선택되지 않은 칸의 상태 보존",
+      "topic_id": "t-jk",
+      "kind": "상태 추적",
+      "concept": "74HC00 보수 입력을 쓰는 6비트 회로에서 연속 두 하강 엣지 출력 추적",
       "source": {
         "source_id": "s-manual07",
-        "pdf_page": 14
+        "pdf_page": 8
       }
     },
     {
       "id": "o8",
-      "topic_id": "t-7496",
-      "kind": "신호 해석",
-      "concept": "Negative Logic 표시에서 출력 핀의 논리값 해석",
+      "topic_id": "t-jk",
+      "kind": "규칙 적용",
+      "concept": "둘째 단 K 입력이 High로 고정된 결선 오류에서 하강 엣지 뒤 출력 판별",
       "source": {
         "source_id": "s-manual07",
-        "pdf_page": 12
+        "pdf_page": 8
       }
     },
     {
       "id": "o9",
-      "topic_id": "t-counters",
+      "topic_id": "t-shift",
       "kind": "상태 추적",
-      "concept": "일반 이동과 순환 이동에서 상태가 처음 달라지는 시점",
+      "concept": "6비트 회로에서 BIT1의 1이 BIT6 출력 LED까지 도달하는 하강 엣지 수 계산",
       "source": {
         "source_id": "s-manual07",
-        "pdf_page": 16
+        "pdf_page": 10
       }
     },
     {
