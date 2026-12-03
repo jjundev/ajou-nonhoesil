@@ -100,3 +100,37 @@ def test_template_has_one_reading_block():
     block = re.search(r'/\* note-reading:start \*/(.*?)/\* note-reading:end \*/', text, re.S).group(1)
     for selector in ('.gist', 'tr[data-row="compare"]', 'tr[data-row="avoid"]'):
         assert selector in block
+
+
+def test_rejects_summary_only_signal_and_term():
+    bad_sig = layer('제어 핀', GIST) + '<div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li><b>LT=L</b> → 전체 ON</li></ul></div>'
+    assert any('LT' in e for e in reading_structure_errors('t', bad_sig))
+
+    bad_term = layer('Toggle 동작', GIST) + '<div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li><b>하강 엣지</b> → 반전</li></ul></div>'
+    assert any('하강 엣지' in e for e in reading_structure_errors('t', bad_term))
+
+
+def test_summary_body_signal_normalization_and_korean_particles():
+    ok = (
+        layer('비동기 제어', '<p class="gist"><strong>PR과 CLR은 1로 둬요.</strong> R0(1)과 R0(2)도 해제해요.</p>')
+        + '<div class="sum" hidden><p class="sum-label">외울 규칙</p>'
+        + '<ul class="sum-rules"><li><b>$\\mathrm{PR}=1$, $\\overline{\\mathrm{CLR}}=1$, $R_0(1)=\\mathrm{H}$</b> → 동작</li></ul></div>'
+    )
+    assert reading_structure_errors('t', ok) == []
+
+
+def test_traps_contrast_terms_do_not_trigger_rule_error():
+    ok = (
+        layer('래치', '<p class="gist"><strong>Active Low로 동작해요.</strong> S=0이면 켜져요.</p>')
+        + '<div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li><b>Active Low</b> → 0에서 동작</li></ul>'
+        + '<p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>Active High와 헷갈리지 마요.</li></ul></div>'
+    )
+    assert reading_structure_errors('t', ok) == []
+
+
+def test_rejects_overbar_claim_without_markup_and_accepts_with_markup():
+    bad = layer('제어 핀', '<p class="gist"><strong>LT는 이름 위에 줄이 있어서 L일 때 눌려요.</strong></p>') + SUM.replace('S=0', 'LT=L')
+    assert any('overbar' in e for e in reading_structure_errors('t', bad))
+
+    ok = layer('제어 핀', '<p class="gist"><strong>$\\overline{\\mathrm{LT}}$는 이름 위에 줄이 있어서 L일 때 눌려요.</strong></p>') + SUM.replace('S=0', '$\\overline{\\mathrm{LT}}=\\mathrm{L}$')
+    assert reading_structure_errors('t', ok) == []
