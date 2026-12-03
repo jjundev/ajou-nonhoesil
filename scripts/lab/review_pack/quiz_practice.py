@@ -16,8 +16,8 @@ def validate_quiz_practice(manifest: dict) -> list[str]:
         return errors
     if type(manifest['quiz_practice_version']) is not int or manifest['quiz_practice_version']!=1:
         errors.append('quiz_practice_version must be 1 or absent')
-    if manifest.get('review_presentation_version')!=2 or manifest.get('problem_explanation_version')!=2:
-        errors.append('quiz_practice_version requires workbook 2 and explanation 2')
+    if manifest.get('review_presentation_version')!=2 or manifest.get('problem_explanation_version') not in (2,3):
+        errors.append('quiz_practice_version requires workbook 2 and explanation 2 or 3')
     expected_counts=QUIZ_COUNTS
     if 'quiz_practice_counts' in manifest:
         raw=manifest['quiz_practice_counts']

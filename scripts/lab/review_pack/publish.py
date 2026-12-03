@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import uuid
 from .checks import check_pack
-from .manifest import load_manifest,DATA,VENDOR_DIR,sync_shared_vendor
+from .manifest import load_manifest,DATA,EXPLANATION_VERSIONS,VENDOR_DIR,sync_shared_vendor
 from .sources import file_sha256
 from scripts.lab import config
 from .bank_provenance import check_bank_import
@@ -22,7 +22,7 @@ def _publish_locked(stage,destination,root):
     errors=check_pack(stage)
     if errors:raise ValueError('\n'.join(errors))
     data=load_manifest(stage/DATA/'manifest.json')
-    if data.get('problem_explanation_version') in (1,2):
+    if data.get('problem_explanation_version') in EXPLANATION_VERSIONS:
         checks=data['explanation_checks']
         if checks['source_visual']!='pass' or checks['content'] not in {'pass','self_review'} or checks['browser']!='pass':
             raise ValueError('문제설명 검토: 원문·내용·브라우저 확인이 필요합니다')

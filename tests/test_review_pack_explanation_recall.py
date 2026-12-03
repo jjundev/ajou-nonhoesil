@@ -65,7 +65,7 @@ def test_v2_concept_summary_needs_one_body(replacement):
         validate_fragment(FRAGMENT_V2.replace(SUMMARY, replacement), 'q', 'verified', version=2)
 
 
-@pytest.mark.parametrize('version', [0, 3, True, '2'])
+@pytest.mark.parametrize('version', [0, 4, True, '2'])
 def test_unknown_versions_rejected(tmp_path, version):
     m, root, data = setup_v2(tmp_path)
     m['problem_explanation_version'] = version

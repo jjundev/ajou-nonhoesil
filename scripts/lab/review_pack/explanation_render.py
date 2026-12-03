@@ -83,9 +83,12 @@ def write_explanations(manifest: dict, question_data: dict, author_root: Path, f
     title=f"실험 {manifest['experiment']} · 문제 설명"
     content='<section id="learning"><h2>문제를 함께 풀어요</h2>'+''.join(bodies)+'</section>'
     toc=render_navigation(names,'note',[dict(id=r.problem['id'],title=f"문제 {r.problem['number']} · {r.problem['title']}") for r in rows])
-    values=dict(PAGE_TITLE=title,DESCRIPTION='이론을 문제풀이에 연결해요',BRAND='문제 설명',TITLE=title,SUBTITLE='첫 줄부터 완성 답과 검산까지 함께 풀어요.',INTRO='문제지와 같은 번호로 읽어요. 설명을 읽은 뒤 문제지에서 다시 풀어 보세요.',SECTIONS=content,PARTS=content,FOOTER='',SCRIPTS=f'<script src="{DATA}/assets/widgets.js"></script>',RANGE=f"logic-lab-{manifest['experiment']:02d}-problem-explanation",NOTE_HREF=names['note_html'],**toc)
+    version=manifest['problem_explanation_version']
+    subtitle='핵심 풀이와 정답을 간결하게 정리해요.' if version==3 else '첫 줄부터 완성 답과 검산까지 함께 풀어요.'
+    values=dict(PAGE_TITLE=title,DESCRIPTION='이론을 문제풀이에 연결해요',BRAND='문제 설명',TITLE=title,SUBTITLE=subtitle,INTRO='문제지와 같은 번호로 읽어요. 설명을 읽은 뒤 문제지에서 다시 풀어 보세요.',SECTIONS=content,PARTS=content,FOOTER='',SCRIPTS=f'<script src="{DATA}/assets/widgets.js"></script>',RANGE=f"logic-lab-{manifest['experiment']:02d}-problem-explanation",NOTE_HREF=names['note_html'],**toc)
     document=(note_template or assets/'note-template.html').read_text(encoding='utf-8')
-    document=document.replace('<body', '<body data-problem-explanation="true"',1)
+    body_open='<body data-problem-explanation="true" data-explanation-version="3"' if version==3 else '<body data-problem-explanation="true"'
+    document=document.replace('<body', body_open, 1)
     for key,value in values.items():document=document.replace('{{'+key+'}}',value)
     if panel_assets:
         css, script = (f'{DATA}/assets/{name}' for name in panel_assets)

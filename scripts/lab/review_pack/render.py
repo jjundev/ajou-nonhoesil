@@ -131,7 +131,8 @@ def assemble(manifest,run,out,assets):
                 path.write_text(render_workbook_html(data,assets),encoding='utf-8')
                 paths[key+'_html']=path
             paths[key+'_md']=write_workbook_md(data,manifest,out/DATA/names[key+'_md'])
-    if manifest.get('problem_explanation_version') in (1,2):
+    from .manifest import EXPLANATION_VERSIONS
+    if manifest.get('problem_explanation_version') in EXPLANATION_VERSIONS:
         from .explanation_render import PROBLEM_PANEL_FIRST_EXPERIMENT, copy_problem_panel_assets, write_explanations
         from .workbook_render import read_workbook_payload
         explanation_assets = data_out / 'assets'

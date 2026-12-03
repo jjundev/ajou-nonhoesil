@@ -70,3 +70,9 @@ def test_quiz_practice_counts_requires_quiz_practice_version():
     m = fixture()
     m['quiz_practice_counts'] = {'true_false': 0, 'fill_blank': 0, 'breadboard': 0, 'short_answer': 0}
     assert validate_manifest(m)
+
+
+def test_quiz_practice_accepts_explanation_v3():
+    m = quiz_manifest()
+    m['problem_explanation_version'] = 3
+    assert validate_manifest(m) == []

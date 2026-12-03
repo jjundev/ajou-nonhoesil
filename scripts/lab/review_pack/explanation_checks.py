@@ -3,7 +3,7 @@ from pathlib import Path
 from collections import Counter
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote,urlsplit
-from .manifest import output_names,DATA,resolve_shared_vendor
+from .manifest import output_names,DATA,EXPLANATION_VERSIONS,resolve_shared_vendor
 from .explanation_render import write_explanations
 from .html2md import Parser,check_md
 from .navigation import check_navigation
@@ -11,7 +11,7 @@ from .workbook_render import read_workbook_payload, workbook_source_path
 from .explanation_content import within
 
 def check_explanations(folder: Path, manifest: dict) -> list[str]:
-    if manifest.get('problem_explanation_version') not in (1,2):return []
+    if manifest.get('problem_explanation_version') not in EXPLANATION_VERSIONS:return []
     folder=Path(folder);errors=[]
     names=output_names(manifest['experiment'],review_presentation_version=2,problem_explanation_version=manifest['problem_explanation_version'])
     try:

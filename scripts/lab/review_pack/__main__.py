@@ -29,7 +29,7 @@ def main(argv=None):
         if cmd=='explain-stage':
             p.add_argument('--sync-explanation-template',action='store_true')
             p.add_argument('--problem-panel',action='store_true',help='실험 01~09의 기존 팩에 문제 패널 자산을 적용하거나 갱신')
-            p.add_argument('--explanation-version',type=int,choices=(1,2),default=2)
+            p.add_argument('--explanation-version',type=int,choices=(1,2,3),default=3)
             p.add_argument('--author-root',type=Path,required=True)
             p.add_argument('--stage',type=Path,required=True)
     args=parser.parse_args(argv)

@@ -9,10 +9,13 @@ from tests.test_review_pack_explanation_browser import browser
 
 @pytest.fixture(scope='module')
 def pilot(tmp_path_factory):
+    import json
     original = Path('복습노트/실험09').resolve()
+    version = json.loads((original / '.pack/manifest.json').read_text(encoding='utf-8'))['problem_explanation_version']
     stage = tmp_path_factory.mktemp('problem-panel') / '실험09'
     prepare_explanation_stage(
-        original, original / '.pack/problem-explanations', stage, problem_panel=True,
+        original, original / '.pack/problem-explanations', stage,
+        explanation_version=version, problem_panel=True,
     )
     return original, stage
 
@@ -21,7 +24,8 @@ def pilot(tmp_path_factory):
 def test_experiment_10_gets_problem_panel_by_default(browser, tmp_path, entry_point):
     from scripts.lab.review_pack.__main__ import main
     from scripts.lab.review_pack.render import assemble
-    from tests._explanation_recall_fixture import FRAGMENT_V2, setup_v2
+    from tests._explanation_recall_fixture import setup_v2
+    from tests.test_review_pack_explanation_content import FRAGMENT_V3
     from tests.test_review_pack_explanation_stage import ASSETS, pack
 
     stage = tmp_path / 'stage'
@@ -31,7 +35,7 @@ def test_experiment_10_gets_problem_panel_by_default(browser, tmp_path, entry_po
         assemble(manifest, run, stage, ASSETS)
     else:
         original, author = pack(tmp_path, experiment=10)
-        (author / 'q-mux-001.html').write_text(FRAGMENT_V2, encoding='utf-8')
+        (author / 'q-mux-001.html').write_text(FRAGMENT_V3, encoding='utf-8')
         assert main(['explain-stage', '--folder', str(original), '--author-root', str(author), '--stage', str(stage)]) == 0
 
     for name in ('explanation-panel.css', 'explanation-panel.js'):

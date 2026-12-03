@@ -88,7 +88,7 @@ def test_v2_stage_preserves_others_and_resets_review(tmp_path):
     folder, author = pack(tmp_path)
     before = hashes(folder)
     (author/'q-mux-001.html').write_text(FRAGMENT_V2, encoding='utf-8')
-    first = prepare_explanation_stage(folder, author, tmp_path/'first')
+    first = prepare_explanation_stage(folder, author, tmp_path/'first', explanation_version=2)
     m = json.loads((first/'.pack/manifest.json').read_text(encoding='utf-8'))
     assert m['problem_explanation_version'] == 2
     assert set(m['explanation_checks'].values()) == {'not_run'}
@@ -100,7 +100,7 @@ def test_v2_stage_preserves_others_and_resets_review(tmp_path):
     (first/'.pack/manifest.json').write_text(json.dumps(m), encoding='utf-8')
     changed = FRAGMENT_V2.replace('선택선이라는 단서', '입력 선택이라는 단서')
     (author/'q-mux-001.html').write_text(changed, encoding='utf-8')
-    second = prepare_explanation_stage(first, author, tmp_path/'second')
+    second = prepare_explanation_stage(first, author, tmp_path/'second', explanation_version=2)
     newer = json.loads((second/'.pack/manifest.json').read_text(encoding='utf-8'))
     assert set(newer['explanation_checks'].values()) == {'not_run'}
 
@@ -108,7 +108,7 @@ def test_v2_invalid_author_does_not_write_stage_or_source(tmp_path):
     folder, author = pack(tmp_path)
     before = hashes(folder)
     with pytest.raises(ValueError):
-        prepare_explanation_stage(folder, author, tmp_path/'bad')
+        prepare_explanation_stage(folder, author, tmp_path/'bad', explanation_version=2)
     assert not (tmp_path/'bad').exists()
     assert hashes(folder) == before
 
@@ -117,26 +117,58 @@ def test_unreviewed_v2_cannot_publish(tmp_path):
     from scripts.lab.review_pack.publish import publish
     folder, author = pack(tmp_path)
     (author/'q-mux-001.html').write_text(FRAGMENT_V2, encoding='utf-8')
-    stage = prepare_explanation_stage(folder, author, tmp_path/'stage')
+    stage = prepare_explanation_stage(folder, author, tmp_path/'stage', explanation_version=2)
     with pytest.raises(ValueError, match='문제설명 검토'):
         publish(stage, tmp_path/'복습노트/실험04', tmp_path)
 
 
-def test_explain_stage_cli_defaults_to_v2_and_allows_v1(tmp_path):
+def test_explain_stage_cli_defaults_to_v3_and_allows_v1_v2(tmp_path):
     from scripts.lab.review_pack.__main__ import main
     from tests._explanation_recall_fixture import FRAGMENT_V2
-    folder,author=pack(tmp_path)
-    (author/'q-mux-001.html').write_text(FRAGMENT_V2,encoding='utf-8')
-    stage=tmp_path/'cli'
-    assert main(['explain-stage','--folder',str(folder),'--author-root',str(author),
-                 '--stage',str(stage)])==0
-    assert json.loads((stage/'.pack/manifest.json').read_text(encoding='utf-8'))['problem_explanation_version']==2
-    variant=tmp_path/'v1'; variant.mkdir()
-    folder,author=pack(variant)
-    stage=variant/'cli'
-    assert main(['explain-stage','--folder',str(folder),'--author-root',str(author),
-                 '--stage',str(stage),'--explanation-version','1'])==0
-    assert json.loads((stage/'.pack/manifest.json').read_text(encoding='utf-8'))['problem_explanation_version']==1
+    from tests.test_review_pack_explanation_content import FRAGMENT_V3
+    folder, author = pack(tmp_path)
+    (author/'q-mux-001.html').write_text(FRAGMENT_V3, encoding='utf-8')
+    stage = tmp_path/'cli-v3'
+    assert main(['explain-stage', '--folder', str(folder), '--author-root', str(author),
+                 '--stage', str(stage)]) == 0
+    assert json.loads((stage/'.pack/manifest.json').read_text(encoding='utf-8'))['problem_explanation_version'] == 3
+
+    v2 = tmp_path/'v2'; v2.mkdir()
+    folder, author = pack(v2)
+    (author/'q-mux-001.html').write_text(FRAGMENT_V2, encoding='utf-8')
+    stage = v2/'cli'
+    assert main(['explain-stage', '--folder', str(folder), '--author-root', str(author),
+                 '--stage', str(stage), '--explanation-version', '2']) == 0
+    assert json.loads((stage/'.pack/manifest.json').read_text(encoding='utf-8'))['problem_explanation_version'] == 2
+
+    v1 = tmp_path/'v1'; v1.mkdir()
+    folder, author = pack(v1)
+    stage = v1/'cli'
+    assert main(['explain-stage', '--folder', str(folder), '--author-root', str(author),
+                 '--stage', str(stage), '--explanation-version', '1']) == 0
+    assert json.loads((stage/'.pack/manifest.json').read_text(encoding='utf-8'))['problem_explanation_version'] == 1
+
+
+def test_v3_stage_auto_syncs_v3_css_without_leaking_to_note_layout(tmp_path):
+    import re
+    from tests.test_review_pack_explanation_content import FRAGMENT_V3
+    from scripts.lab.review_pack.table_layout_upgrade import _layout_css
+    folder, author = pack(tmp_path)
+    (author/'q-mux-001.html').write_text(FRAGMENT_V3, encoding='utf-8')
+    template = folder/'.pack/assets/note-template.html'
+    stripped = re.sub(r'    /\* explanation-v3:start \*/.*?/\* explanation-v3:end \*/\n?', '',
+                      template.read_text(encoding='utf-8'), flags=re.S)
+    template.write_text(stripped, encoding='utf-8')
+    stage = prepare_explanation_stage(folder, author, tmp_path/'stage-v3',
+                                      sync_explanation_template=False, explanation_version=3)
+    stage_template = (stage/'.pack/assets/note-template.html').read_text(encoding='utf-8')
+    stage_html = (stage/'실험04_문제설명.html').read_text(encoding='utf-8')
+    assert '/* explanation-v3:start */' in stage_template
+    assert '/* explanation-v3:start */' in stage_html
+    assert 'data-explanation-version="3"' in stage_html
+    assert 'explanation-v3' not in '\n'.join(_layout_css())
+    m = json.loads((stage/'.pack/manifest.json').read_text(encoding='utf-8'))
+    assert check_explanations(stage, m) == []
 
 def test_stage_copies_layout_and_syncs_explanation_css(tmp_path):
     folder,author=pack(tmp_path)

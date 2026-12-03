@@ -8,7 +8,19 @@ from .explanation_render import (
 )
 from .workbook_render import read_workbook_payload, workbook_source_path
 
-def prepare_explanation_stage(folder: Path, author_root: Path, stage: Path, *, sync_explanation_template: bool = False, explanation_version: int = 2, problem_panel: bool = False) -> Path:
+def _sync_css_block(template: Path, common: Path, block_name: str) -> None:
+    pattern=rf'    /\* {block_name}:start \*/.*?/\* {block_name}:end \*/\n'
+    block=re.search(pattern,common.read_text(encoding='utf-8'),re.S)
+    if not block:raise ValueError('Missing explanation CSS block: '+block_name)
+    source=template.read_text(encoding='utf-8')
+    if re.search(pattern,source,re.S):source=re.sub(pattern,lambda _:block.group(),source,flags=re.S)
+    else:
+        marker='    /* 위젯 */'
+        if marker not in source:raise ValueError('Missing explanation CSS insertion marker')
+        source=source.replace(marker,block.group()+'\n'+marker,1)
+    template.write_text(source,encoding='utf-8')
+
+def prepare_explanation_stage(folder: Path, author_root: Path, stage: Path, *, sync_explanation_template: bool = False, explanation_version: int = 3, problem_panel: bool = False) -> Path:
     folder,author_root,stage=map(lambda p:Path(p).resolve(),(folder,author_root,stage))
     if stage.exists() or stage.is_relative_to(folder) or folder.is_relative_to(stage):raise ValueError('Existing/overlapping explanation stage')
     m=load_manifest(folder/DATA/'manifest.json')
@@ -46,19 +58,12 @@ def prepare_explanation_stage(folder: Path, author_root: Path, stage: Path, *, s
             target=stage/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(folder/relative,target)
         if problem_panel:
             copy_problem_panel_assets(stage / DATA / 'assets')
-        if sync_explanation_template:
+        if sync_explanation_template or explanation_version == 3:
             template=stage/DATA/'assets/note-template.html'
-            common=Path(__file__).resolve().parents[3]/'.agents/skills/logic-lab-review-pack/assets/note-template.html'
-            pattern=r'    /\* explanation-table-layout:start \*/.*?/\* explanation-table-layout:end \*/\n'
-            block=re.search(pattern,common.read_text(encoding='utf-8'),re.S)
-            if not block:raise ValueError('Missing explanation CSS block')
-            source=template.read_text(encoding='utf-8')
-            if re.search(pattern,source,re.S):source=re.sub(pattern,lambda _:block.group(),source,flags=re.S)
-            else:
-                marker='    /* 위젯 */'
-                if marker not in source:raise ValueError('Missing explanation CSS insertion marker')
-                source=source.replace(marker,block.group()+'\n'+marker,1)
-            template.write_text(source,encoding='utf-8')
+            common=Path(__file__).resolve().parents[3]/'.claude/skills/logic-lab-review-pack/assets/note-template.html'
+            if sync_explanation_template:
+                _sync_css_block(template, common, 'explanation-table-layout')
+            _sync_css_block(template, common, 'explanation-v3')
         write_explanations(m,question,Path(temp),stage,stage/DATA/'assets')
         report=author_root/'검증결과.md'
         if report.is_file():shutil.copy2(report,stage/DATA/'problem-explanations/검증결과.md')

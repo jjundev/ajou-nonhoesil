@@ -11,6 +11,7 @@ from .manifest import safe_relative
 SECTIONS_BY_VERSION = {
     1: ('understand','start','solve','verify','pitfall','retry'),
     2: ('understand','recall','start','solve','verify','pitfall','retry'),
+    3: ('solve',),
 }
 SECTIONS = SECTIONS_BY_VERSION[1]
 RECALL_CUE_MAX = 60
@@ -86,6 +87,64 @@ def _validate_v2(root, ident: str) -> None:
         raise ValueError(ident+': summary needs recall body')
 
 
+def _has_visible_content(node, *, exclude_ids=(), ignore_hidden=None) -> bool:
+    if isinstance(node, str):
+        return bool(node.replace('\xa0', ' ').strip())
+    if id(node) in exclude_ids:
+        return False
+    if (node.tag in {'h1','h2','h3','h4','h5','h6'}
+            or 'layer-title' in node.attrs.get('class','').split()
+            or ('hidden' in node.attrs and node is not ignore_hidden)
+            or node.attrs.get('aria-hidden') == 'true'):
+        return False
+    if node.tag in {'img','svg','table'}:
+        return True
+    return any(_has_visible_content(child, exclude_ids=exclude_ids, ignore_hidden=ignore_hidden)
+               for child in node.children)
+
+
+def _validate_v3(root, ident: str, state: str) -> None:
+    all_sections = [n for n in root.walk() if 'data-explanation' in n.attrs]
+    direct = [n for n in root.children if isinstance(n, Node) and 'data-explanation' in n.attrs]
+    if len(all_sections) != len(direct):
+        raise ValueError(ident+': nested explanation section')
+    if tuple(n.attrs['data-explanation'] for n in direct) != SECTIONS_BY_VERSION[3]:
+        raise ValueError(ident+': v3 explanation requires a single direct solve section')
+    solve = direct[0]
+    solve_classes = solve.attrs.get('class','').split()
+    if solve.tag != 'div' or 'layer' not in solve_classes or 'formal' not in solve_classes:
+        raise ValueError(ident+': v3 solve requires div.layer.formal')
+    meaningful = [c for c in root.children if isinstance(c, Node) or (isinstance(c, str) and c.strip())]
+    sums = [n for n in root.children if isinstance(n, Node) and 'sum' in n.attrs.get('class','').split()]
+    if (len(sums) != 1 or sums[0].tag != 'div' or 'hidden' not in sums[0].attrs
+            or len(meaningful) != 2 or meaningful[0] is not solve or meaningful[1] is not sums[0]):
+        raise ValueError(ident+': v3 requires direct solve followed by direct div.sum[hidden]')
+    if not _has_visible_content(sums[0], ignore_hidden=sums[0]):
+        raise ValueError(ident+': missing summary body')
+    all_answers = [n for n in root.walk() if 'data-explanation-answer' in n.attrs]
+    answers = [n for n in solve.walk() if n.attrs.get('data-explanation-answer') == 'true']
+    if len(all_answers) != 1 or len(answers) != 1:
+        raise ValueError(ident+': v3 requires exactly one answer-card')
+    answer = answers[0]
+    if answer.tag != 'div' or 'answer-card' not in answer.attrs.get('class','').split():
+        raise ValueError(ident+': answer-card must be div.answer-card')
+    if not any(isinstance(c, Node) and c.tag == 'h4' and text(c).strip() for c in answer.children):
+        raise ValueError(ident+': answer-card requires heading')
+    if not _has_visible_content(answer):
+        raise ValueError(ident+': answer-card requires visible answer body')
+    exclude_ids = {id(answer), *(id(n) for n in solve.walk() if 'concept-ref' in n.attrs.get('class','').split())}
+    if not _has_visible_content(solve, exclude_ids=exclude_ids):
+        raise ValueError(ident+': solve requires visible explanation body')
+    if state != 'verified':
+        warns = ' '.join(
+            text(n) for n in solve.walk()
+            if {'warn', 'note-warn'} & set(n.attrs.get('class','').split())
+        )
+        expected = '답안 충돌' if state == 'disputed' else '정답 미확정'
+        if expected not in warns:
+            raise ValueError(ident+': missing uncertainty warning')
+
+
 def validate_fragment(fragment: str, ident: str, state: str, *, version: int = 1) -> None:
     required = explanation_sections(version)
     parser=Parser();parser.feed(fragment);nodes=list(parser.root.walk())
@@ -99,6 +158,9 @@ def validate_fragment(fragment: str, ident: str, state: str, *, version: int = 1
                 parts=urlsplit(unquote(value or ''))
                 if parts.scheme or parts.netloc or (parts.path and not safe_relative(parts.path)):
                     raise ValueError(ident+': unsafe explanation resource '+str(value))
+    if version == 3:
+        _validate_v3(parser.root, ident, state)
+        return
     has_recall = any(n.attrs.get('data-explanation')=='recall' for n in nodes)
     if version == 1 and (has_recall or cues(nodes)):
         required = ('recall',) + required
