@@ -7,8 +7,9 @@ def img(name, alt, width=500):
 
 
 RAM1_COND = p('회로는 원문 그림을 다시 그린 그림이에요. 교안 p4의 1 bit RAM과 연결이 같아요. 가운데 RS 플립플롭은 S=1이면 Set, R=1이면 Reset, 둘 다 0이면 유지예요.')
+RAM2_LEGEND = p('교안 범례: OE는 Read Select(0: Off, 1: On), IN은 Write Select(0: Off, 1: On), WR은 Write Value(0 or 1)예요. 범례는 OE0, IN0, WR0을 A part, OE1, IN1, WR1을 B part라고 적어요.')
 RAM2_COND = (p('회로는 교안 p6(원문 그림과 같은 회로)을 다시 그린 그림이에요. 입력 스위치는 단자로 줄였고 핀 번호는 원문 그대로예요.') +
-             p('교안 범례: OE는 Read Select(0: Off, 1: On), IN은 Write Select(0: Off, 1: On), WR은 Write Value(0 or 1)예요. 범례는 OE0, IN0, WR0을 A part, OE1, IN1, WR1을 B part라고 적어요.'))
+             RAM2_LEGEND)
 
 SIX = ['OE0', 'OE1', 'IN0', 'IN1', 'WR0', 'WR1']
 
@@ -133,7 +134,7 @@ Q = {
   '회로도에서 A의 Set 쪽 NAND(1·2번)는 IN0과 WR1을, Reset 쪽 NAND(4·5번)는 IN0과 WR0을 받아요. S′_A=(IN0·WR1)′이 0이려면 IN0=1, WR1=1이에요.',
   'WR0, WR1은 B에도 함께 들어가요. B가 바뀌지 않으려면 IN1=0이어야 해요. OE는 출력 문이라 저장에는 영향이 없어요. 제공 답안은 OE0=1로 두어 쓰는 값이 OUT0에 바로 보이게 했어요.'],
  start='S′_A = (IN0·WR1)′ = 0을 적어요.',
- steps=[('A의 래치', p('Set하려면 S′_A=0, R′_A=1이에요. IN0=1, WR1=1, WR0=0이면 S′_A=(1·1)′=0, R′_A=(1·0)′=1이에요.')), ('B 지키기', p('IN1=0이면 S′_B=R′_B=1이라 B는 유지돼요.')), ('OE', p('OE0=1이면 OUT0=OE0·Q로 쓰는 값 1이 바로 보이고, OE1=0이면 OUT1=0이에요. OE를 바꿔도 저장값은 같아요.') + six([1, 0, 1, 0, 0, 1]) + img('ram2-apart1', 'A에 1 쓰기 때 각 선의 값', 560))],
+ steps=[('A의 래치', p('Set하려면 S′_A=0, R′_A=1이에요. IN0=1, WR1=1, WR0=0이면 S′_A=(1·1)′=0, R′_A=(1·0)′=1이에요.')), ('B 지키기', p('IN1=0이면 S′_B=R′_B=1이라 B는 유지돼요.')), ('OE', p('OE0=1이면 OUT0=OE0·Q로 쓰는 값 1이 바로 보이고, OE1=0이면 OUT1=0이에요. 기출 답안은 쓰는 값을 바로 보려고 OE0=1, IN0=1을 함께 켠 상태이고, 실험설명 약속 3처럼 저장값만 따로 확인하는 읽기는 IN0=0으로 내린 뒤 OE0=1로 해요. OE를 바꿔도 저장값은 같아요.') + six([1, 0, 1, 0, 0, 1]) + img('ram2-apart1', 'A에 1 쓰기 때 각 선의 값', 560))],
  verify='처음 A, B가 0이든 1이든, OE를 어떻게 두든 S′_A=0, R′_A=1, S′_B=R′_B=1이라 A=1이 되고 B는 그대로예요. 제공 답안 일곱 개도 같은 값이에요.',
  pitfall='범례만 보고 “A의 값 = WR0”이라 여겨 WR0=1로 쓰면 A에 0이 써져요. 회로도대로 저장값은 WR1과 같아요. IN1까지 1로 두면 B에도 1이 써져요.',
  wb_pitfall='범례만 보면 WR0=1로 착각해요. 회로도대로 저장값은 WR1과 같아요. IN1=1이면 B도 바뀌어요.',
@@ -142,7 +143,8 @@ Q = {
 
 'q-bpart1': dict(wb_noimg=True, ask='B part에 1을 쓰기 위한 OE0, OE1, IN0, IN1, WR0, WR1 값', title='2bit RAM의 B에 1 쓰기', topic='t-2bit', status='verified', scope='current',
  answer='OE0=0, OE1=1, IN0=0, IN1=1, WR0=0, WR1=1',
- conditions=RAM2_COND + p('원문 그림은 은행에 답 표시 없는 사본이 없어 다시 싣지 않았어요. 회로는 앞 문항(A part에 1 쓰기)의 그림과 같은 교안 p6 2bit RAM이에요. B의 Set 쪽 NAND(1·2번)는 IN1과 WR1, Reset 쪽 NAND(4·5번)는 IN1과 WR0을 받아요.'), figs=[],
+ conditions=(p('원문 그림은 은행에 답 표시 없는 사본이 없어 다시 싣지 않았어요. 회로는 앞 문항(A part에 1 쓰기)의 그림과 같은 교안 p6 2bit RAM이에요. B의 Set 쪽 NAND(1·2번)는 IN1과 WR1, Reset 쪽 NAND(4·5번)는 IN1과 WR0을 받아요.') +
+             RAM2_LEGEND), figs=[],
  hint='B의 Set 쪽 NAND 두 입력을 찾고, A를 지키려면 무엇을 0으로 둘지 생각해요.',
  understand='2bit RAM의 칸 B에만 1을 넣는 여섯 입력을 찾는 문제예요.',
  cue='B의 Set 쪽 NAND = IN1과 WR1',
@@ -150,7 +152,7 @@ Q = {
   'B의 Set 쪽 NAND(1·2번)는 IN1과 WR1, Reset 쪽(4·5번)은 IN1과 WR0을 받아요. WR 두 선은 A와 같이 써요.',
   'A를 지키려면 IN0=0이에요. OE1=1이면 OUT1이 B를 바로 보여 주고, OE0=0이면 OUT0=0이에요.'],
  start='S′_B = (IN1·WR1)′ = 0을 적어요.',
- steps=[('B의 래치', p('IN1=1, WR1=1, WR0=0이면 S′_B=0, R′_B=1이라 B가 Set돼요.')), ('A 지키기', p('IN0=0이면 A의 두 NAND가 1을 내서 A는 유지돼요.') + six([0, 1, 0, 1, 0, 1]) + img('ram2-bpart1', 'B에 1 쓰기 때 각 선의 값', 560))],
+ steps=[('B의 래치', p('IN1=1, WR1=1, WR0=0이면 S′_B=0, R′_B=1이라 B가 Set돼요.')), ('A 지키기와 OE', p('IN0=0이면 A의 두 NAND가 1을 내서 A는 유지돼요. 기출 답안은 쓰는 값을 바로 보려고 OE1=1, IN1=1을 함께 켠 상태이고, 실험설명 약속 3처럼 저장값만 따로 확인하는 읽기는 IN1=0으로 내린 뒤 OE1=1로 해요.') + six([0, 1, 0, 1, 0, 1]) + img('ram2-bpart1', 'B에 1 쓰기 때 각 선의 값', 560))],
  verify='처음 값과 OE에 관계없이 S′_B=0, R′_B=1, S′_A=R′_A=1이라 B=1, A 유지예요. 제공 답안 두 개도 같은 값이에요(덧쓴 수기 두 장은 WR 값 판독 보류).',
  pitfall='WR은 A와 B가 같이 써요. 칸을 고르는 것은 IN뿐이에요. 범례대로 WR1만 B의 값이라고 생각해도 이 문항의 값은 같지만, B에 0을 쓸 때는 WR0=1도 필요해요.',
  retry=['B의 Set 쪽 NAND 입력을 찾아요.', 'IN1, WR1, WR0을 정해요.', 'IN0=0으로 A를 지켜요.'],
@@ -166,7 +168,7 @@ Q = {
   'B의 Reset 쪽 NAND(4·5번)는 IN1과 WR0을 받아요. R′_B=(IN1·WR0)′=0이려면 IN1=1, WR0=1이에요. S′_B가 1로 남으려면 WR1=0이에요.',
   '교안 주의 2대로 WR0과 WR1은 반대예요. A를 지키려면 IN0=0이에요.'],
  start='R′_B = (IN1·WR0)′ = 0을 적어요.',
- steps=[('B의 래치', p('IN1=1, WR0=1, WR1=0이면 R′_B=0, S′_B=1이라 B가 Reset(Q=0)돼요.')), ('A 지키기와 OE', p('IN0=0이라 A는 유지돼요. OE1=1이면 OUT1이 0을 보여 줘요.') + six([0, 1, 0, 1, 1, 0]) + img('ram2-bpart0', 'B에 0 쓰기 때 각 선의 값', 560))],
+ steps=[('B의 래치', p('IN1=1, WR0=1, WR1=0이면 R′_B=0, S′_B=1이라 B가 Reset(Q=0)돼요.')), ('A 지키기와 OE', p('IN0=0이라 A는 유지돼요. 기출 답안은 쓰는 값 0을 OUT1에서 바로 확인하려고 OE1=1, IN1=1을 함께 켠 상태이고, 실험설명 약속 3처럼 저장값만 따로 확인하는 읽기는 IN1=0으로 내린 뒤 OE1=1로 해요.') + six([0, 1, 0, 1, 1, 0]) + img('ram2-bpart0', 'B에 0 쓰기 때 각 선의 값', 560))],
  verify='처음 값과 OE에 관계없이 R′_B=0, S′_B=1, S′_A=R′_A=1이라 B=0, A 유지예요. 제공 답안 여섯 개(덧쓴 수기 두 장 제외)도 같은 값이에요.',
  pitfall='범례를 그대로 읽어 “B의 값 WR1=0”만 두고 WR0을 0으로 두면 R′_B=1이라 아무것도 써지지 않아요. WR0=1이 필요해요.',
  retry=['B의 Reset 쪽 NAND 입력을 찾아요.', 'R′=0, S′=1이 되게 WR0, WR1을 정해요.', 'IN0=0으로 A를 지켜요.'],

@@ -119,7 +119,7 @@ for typ, suffix, title, topic, page, cond, ask, answer, reason, verify, pitfall,
         x['sources'] += [dict(source_id='s-board', pdf_page=1, printed_page=None)]
         pf = ['latch-given']
         steps = [('연결 기준', p(answer) + table(['넷', '핀'], BOARD_NETS, 'tb') + p('외부 S′, R′는 신호원이고 Q는 측정점이에요. IC 위치·홀 좌표가 달라도 같은 넷이면 인정해요.')),
-                 ('완성 결선도', '<p>그림은 S′, R′ 점퍼를 GND 레일에 둔 모습이에요. 실제로 쓸 때는 쉬는 값 1(+5V)로 옮겨 두고, Set·Reset할 때만 해당 점퍼를 0V로 내려요. 둘을 함께 0V에 두지 않아요.</p><img src="figures/solutions/latch-complete.png" width="270" style="max-width:100%;height:auto" alt="완성 결선도: 74HC00 NAND SR 래치">'),
+                 ('완성 결선도', '<p>그림은 S′, R′ 점퍼를 정상 대기(유지) 상태인 +5V(1) 레일에 꽂아 둔 모습이에요. Set·Reset할 때만 해당 점퍼 하나를 GND(0V)로 내리고, 둘을 동시에 0V에 두면 금지 상태(Q=Q′=1)가 되므로 피해요.</p><img src="figures/solutions/latch-complete.png" width="270" style="max-width:100%;height:auto" alt="완성 결선도: 74HC00 NAND SR 래치">'),
                  ('논리 검산', p(reason) + p(verify) + p(pitfall))]
     q = dict(title=title, topic=topic, answer=answer, hint=cue, understand=f'{title}: 조건을 읽고 판단 근거를 말로 설명하는 연습이에요.', cue=cue, recall=[f'“{title}”에 쓰인 조건이 단서예요. {reason}'], start=start, verify=verify, pitfall=pitfall, retry=['조건을 다시 적어요.', start, verify], sum_key=cue, steps=steps)
     obj = dict(original=p(ask), conditions=conditions, ask=p({'true_false': '참(T)·거짓(F) 판정', 'fill_blank': '빈칸의 값', 'short_answer': '이유를 담은 설명', 'breadboard': '완성한 작도'}[typ]), problem_figures=pf, hints=[dict(label='접근 단서', html=p(cue))], solution=dict(steps=[dict(label=a, html=b) for a, b in steps], answer=p(answer)), notes=[])

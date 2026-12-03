@@ -150,7 +150,6 @@
     tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
     tr[data-row="avoid"] > td { color: var(--warn); }
     /* note-reading:end */
-
     /* explanation-v3:start */
     body[data-explanation-version="3"] details.problem-inline[hidden] + [data-explanation="solve"] { margin-top: var(--s4); padding-top: 0; border-top: 0; }
     .answer-card { margin-top: var(--s5); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
@@ -487,7 +486,7 @@
 </div>
 <div class="sum" hidden><p class="sum-lead">4비트는 F/F 4개(7476 2칩), SIPO는 $Q \to D$ 직렬 연결·공통 CLK·$Q_0 \sim Q_3$ 병렬 출력이에요.</p><p>정답: 1) 7476 2개·JK 4개 / 2) 4단 D F/F SIPO 완성 회로</p></div>
 </article><article class="topic" id="q-jkff"><h3>문제 4 · 시프트용 JK 입력을 정해요</h3><div class="layer formal" data-problem-reading="q-jkff"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>시프트레지스터에 사용할 JK Flip-Flop에 대해서 설명하시오. Explain about a JK Flip-Flop used in the Shift Register.</p><h4>구할 것</h4><p>시프트 레지스터의 한 단계로 동작하기 위한 JK 입력 조건</p></div><div class="layer formal" data-explanation="solve">
-<p>시프트 레지스터의 각 칸은 이전 상태 $Q_{\text{이전}}$과 무관하게 들어온 비트 $D$를 그대로 복사($Q_{\text{다음}}=D$)해야 해요. 비동기 $\overline{\text{SET}}$·$\overline{\text{RESET}}$이 비활성일 때, JK 특성에서 $D=0$이면 Reset($J=0, K=1$), $D=1$이면 Set($J=1, K=0$)이 되도록 $J=D$, $K=\overline{D}$로 연결해요.</p>
+<p>시프트 레지스터의 각 칸은 이전 상태 $Q_{\text{이전}}$과 무관하게 들어온 비트 $D$를 그대로 복사($Q_{\text{다음}}=D$)해야 해요. 74HC76의 비동기 강제 입력 PR($\overline{\text{SET}}$)·CLR($\overline{\text{RESET}}$)이 모두 1(비활성)일 때, 동기 JK 특성에서 $D=0$이면 Reset($J=0, K=1$), $D=1$이면 Set($J=1, K=0$)이 되도록 $J=D$, $K=\overline{D}$로 연결해요.</p>
 <p>이렇게 묶으면 $(D, Q_{\text{이전}})$의 네 조합 $(0,0),(0,1),(1,0),(1,1)$에서 $Q_{\text{다음}}$이 차례로 $(0,0,1,1)$이 되어 D F/F처럼 동작해요. 실제 시프트 레지스터에서는 첫 칸에 $J_0=S, K_0=\overline{S}$를 넣고, 이후 칸은 앞 단의 $Q$와 $\overline{Q}$를 각각 다음 단의 $J$와 $K$에 연결해요.</p>
 <div class="note-warn"><p>보충 예상문항이에요. $J=K=1$은 Set이 아니라 반전(Toggle)이므로 $J$와 $K$를 같은 신호로 묶으면 복사 칸이 되지 않아요.</p></div>
 <div class="answer-card" data-explanation-answer="true">
@@ -496,7 +495,7 @@
 </div>
 <p class="concept-ref"><a href="실험07_실험설명.html#t-jk">관련 개념 보기</a></p>
 </div>
-<div class="sum" hidden><p class="sum-lead">비동기 제어 비활성 시 $D=0 \to JK=01$, $D=1 \to JK=10$으로 복사해요.</p><p>정답: $J=D$, $K=\overline{D}$로 데이터 복사 단계를 만들어요.</p></div>
+<div class="sum" hidden><p class="sum-lead">비동기 PR($\overline{\text{SET}}$)·CLR($\overline{\text{RESET}}$) 비활성 시 $D=0 \to JK=01$, $D=1 \to JK=10$으로 복사해요.</p><p>정답: $J=D$, $K=\overline{D}$로 데이터 복사 단계를 만들어요.</p></div>
 </article><article class="topic" id="q-6bit-jk"><h3>문제 5 · 6비트에 필요한 JK 개수</h3><div class="layer formal" data-problem-reading="q-6bit-jk"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>6bit shift right register를 구현하기 위해 필요한 JK Flip-Flop의 개수는 몇 개인가?</p><h4>구할 것</h4><p>필요한 JK Flip-Flop의 개수</p></div><div class="layer formal" data-explanation="solve">
 <p>플립플롭 1개가 독립된 1비트를 저장하므로 6비트 시프트 레지스터에는 저장 칸 6개가 필요해요. 7476 계열처럼 한 칩에 JK가 2개 들어 있는 IC를 쓰면 칩은 3개($3 \times 2 = 6$)지만, 이 문항은 칩 수가 아니라 JK 플립플롭 자체의 개수를 물어요.</p>
 <div class="answer-card" data-explanation-answer="true">
@@ -536,12 +535,12 @@
 </div>
 <div class="sum" hidden><p class="sum-lead">공통 클록의 유효 엣지에서 모든 칸이 엣지 직전 값을 동시에 받아요($Q_{1,\text{다음}}=Q_{0,\text{이전}}$).</p><p>정답: T</p></div>
 </article><article class="topic" id="q-qp-e07-tf-04"><h3>문제 9 · JK의 복사 조건</h3><div class="layer formal" data-problem-reading="q-qp-e07-tf-04"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>J=K=D로 묶으면 모든 이전 Q에서 Q다음=D가 된다. T/F</p><h4>주어진 조건</h4><p>교안 74HC76의 SET·RESET이 비활성이며 하강 엣지 입력 시간 조건을 만족해요.</p><h4>구할 것</h4><p>참(T)·거짓(F) 판정</p></div><div class="layer formal" data-explanation="solve">
-<p>비동기 SET·RESET이 비활성일 때 $J=K=D$로 묶으면 두 경우 모두 반례가 생겨요.</p>
+<p>74HC76의 비동기 강제 입력 PR($\overline{\text{SET}}$)·CLR($\overline{\text{RESET}}$)이 모두 1(비활성)일 때 $J=K=D$로 묶으면 두 경우 모두 반례가 생겨요.</p>
 <ul>
 <li>$D=1$이면 $JK=11$(Toggle)이 되어 $Q_{\text{이전}}=1$일 때 $Q_{\text{다음}}=0 \neq D$로 반전돼요.</li>
 <li>$D=0$이면 $JK=00$(유지)이 되어 $Q_{\text{이전}}=1$일 때 $Q_{\text{다음}}=1 \neq D$로 그대로 남아요.</li>
 </ul>
-<p>이전 $Q$와 무관하게 $D$를 복사하려면 $JK=10$(Set)과 $JK=01$(Reset)만 쓰도록 $J=D$, $K=\overline{D}$로 연결해야 해요.</p>
+<p>이전 $Q$와 무관하게 $D$를 복사하려면 동기 JK 동작의 $JK=10$(Set)과 $JK=01$(Reset)만 쓰도록 $J=D$, $K=\overline{D}$로 연결해야 해요.</p>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>
 <p><strong>F</strong> — $J=K=D$는 $D=1$에서 반전($JK=11$), $D=0$에서 유지($JK=00$)가 되어 복사되지 않아요. 복사 조건은 $J=D$, $K=\overline{D}$예요.</p>

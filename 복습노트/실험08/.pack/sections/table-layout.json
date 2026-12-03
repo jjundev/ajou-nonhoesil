@@ -5,7 +5,7 @@
       "key": "t-start/0",
       "expected_headers": [
         "순서",
-        "CLK 하강",
+        "클럭",
         "A",
         "B",
         "AB (A부터)",

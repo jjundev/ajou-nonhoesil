@@ -189,7 +189,7 @@ E['q-p-76-trace'] = build_v3(
         '<strong>1단계:</strong> 처음 Q는 미정이지만 PR=0, CLR=1이라 클록과 무관하게 즉시 Q=1로 정해져요.',
         '<strong>2~4단계:</strong> 2단계(↓, J=K=0) 유지 1 → 3단계(↑)는 74HC76이 반응하지 않아 1 유지 → 4단계(↓, J=0, K=1) Reset 0.',
         '<strong>5~7단계:</strong> 5단계(↓, J=K=1) Toggle 1 → 6단계(↓, J=K=1) 다시 Toggle 0 → 7단계(↓, J=1, K=0) Set 1.',
-        '<strong>8단계:</strong> J=K=1이어도 CLR=0이 최우선이므로 즉시 Q=0이에요(직전 Q=0과 ↓를 가정해도 Toggle 결과 1이 아니라 Q=0).',
+        '<strong>8단계:</strong> J=K=1이어도 CLR=0이 최우선이므로 직전 상태가 무엇이든 즉시 Q=0이에요.',
     ]),
     p('<strong>단계 1~8의 출력 Q는 차례로 1, 1, 1, 0, 1, 0, 1, 0이에요.</strong>')
     + table(

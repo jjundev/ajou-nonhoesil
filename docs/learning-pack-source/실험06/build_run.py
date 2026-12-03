@@ -49,6 +49,7 @@ note_figs = {
 for name, fg in note_figs.items():
     figs.save(fg, F / f'{name}.svg')
 figs.draw_note_schematics(F)
+figs.draw_extra_note_figures(F)
 
 W_MM = 150.0
 registry = []

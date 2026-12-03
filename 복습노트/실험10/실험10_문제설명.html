@@ -150,7 +150,6 @@
     tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
     tr[data-row="avoid"] > td { color: var(--warn); }
     /* note-reading:end */
-
     /* explanation-v3:start */
     body[data-explanation-version="3"] details.problem-inline[hidden] + [data-explanation="solve"] { margin-top: var(--s4); padding-top: 0; border-top: 0; }
     .answer-card { margin-top: var(--s5); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
@@ -509,12 +508,12 @@
 <div class="sum" hidden><p class="sum-lead">CLKA(14) 입력과 QA(12)→CLKB(1) 연결로 0~9를 세는 BCD 카운터예요.</p><p>정답: 10진(BCD) 카운터(0~9 반복), QA·QB·QC·QD 무게 = 1·2·4·8 (QA=LSB, QD=MSB)</p></div>
 </article><article class="topic" id="q-dac-operation"><h3>문제 6 · DAC 회로의 동작 원리</h3><div class="layer formal" data-problem-reading="q-dac-operation"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>아래 D/A converter의 동작 원리를 설명하시오.</p><h4>주어진 조건</h4><p>회로는 원문 그림(교안 p12 회로와 같아요)을 다시 그린 그림이에요. 7490의 QA·QB·QC·QD가 각각 7404 → 7405를 지나고, 7405 출력마다 +5V로 가는 1.5kΩ 풀업(R1~R4)이 있어요. 가중 저항 R5 22.6k(QA)·R6 10.5k(QB)·R7 4.5k(QC)·R8 1.5k(QD)가 LM741(U4) 2번에 모이고, 귀환 저항 R12 4.5k가 6번(DAC OUTPUT)과 2번 사이에 있어요. 3번은 +15V–R10 1k–R9 330(가변)–R11 1k–GND 분배기의 가운데 단자, 4번은 GND, 7번은 +15V예요.</p><h4>구할 것</h4><p>주어진 D/A converter의 동작 원리</p><figure class="figure"><img src=".pack/figures/questions/dac-given.png" alt="DAC 회로의 동작 원리 · 주어진 그림"></figure></div><div class="layer formal" data-explanation="solve">
 <p>신호는 7490 → 7404·7405(+1.5kΩ 풀업) → 가중 저항(R5~R8) → LM741 반전 가산증폭기 순서로 흘러요.</p>
-<p><strong>0V/5V 버퍼:</strong> 7404가 먼저 뒤집고 오픈 컬렉터 7405가 한 번 더 뒤집어 논리값은 그대로 유지돼요. 비트가 1이면 7405 입력이 0이라 출력이 열리고 1.5kΩ 풀업 경로가 작동하며, 비트가 0이면 출력이 GND로 당겨져 정확한 0V 또는 5V가 돼요.</p>
+<p><strong>0V/5V 버퍼:</strong> 7404가 먼저 뒤집고 오픈 컬렉터 7405가 한 번 더 뒤집어 논리값은 그대로 유지돼요. 비트가 1이면 7405 입력이 0이라 출력이 열리고 1.5kΩ 풀업 경로가 작동하며, 비트가 0이면 출력이 GND로 당겨져 무부하 기준 0V 또는 +5V 경로를 만들어요. 실제 가중 저항을 연결해 전류가 흐르면 1.5kΩ 풀업이 가지 저항에 직렬로 합산돼 풀업에도 전압이 걸려요.</p>
 <p><strong>가중 저항·반전 가산·분배기:</strong> QA~QD의 가지 저항 22.6k·10.5k·4.5k·1.5kΩ에 풀업 1.5kΩ을 합하면 약 24k·12k·6k·3kΩ이라 0V 가산 노드 기준 전류 무게가 약 1:2:4:8이에요. LM741이 $R_f = 4.5\text{ k}\Omega$로 가지 전류 합을 반전하므로 0→9 동안 계단이 내려가고 9→0에서 맨 위로 돌아와요. 전압 분배기는 음전원이 GND인 회로에서 $V_+$를 올려 출력이 0V 위에서 움직이게 해요.</p>
 <div class="note-warn"><p>7405만 있다고 쓰면 비트가 뒤집혀요. 7404가 반전을 되돌린다는 점까지 함께 써요. 각 단의 정확한 전압 숫자는 교안에 없어 지어내지 않아요.</p></div>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>
-<p>클럭이 들어올 때마다 7490이 0~9를 세어 QA~QD로 내고, 각 비트는 7404와 오픈 컬렉터 7405(두 번 반전으로 논리 유지) 및 1.5kΩ 풀업을 거쳐 정확한 0V 또는 5V가 돼요. 가중 저항(22.6k·10.5k·4.5k·1.5kΩ)이 비트마다 $2^0 \sim 2^3$의 무게를 주고, LM741 반전 가산증폭기가 가지 전류를 더해 $R_f$(4.5kΩ)로 반전 출력하므로 0~9 동안 내림차순 계단 전압이 나와요. 전압 분배기는 $V_+$를 올려 출력이 0V 아래로 내려가지 않게 해요.</p>
+<p>클럭이 들어올 때마다 7490이 0~9를 세어 QA~QD로 내고, 각 비트는 7404와 오픈 컬렉터 7405(두 번 반전으로 논리 유지) 및 1.5kΩ 풀업을 거쳐 무부하 기준 0V 또는 +5V 경로를 만들어요(실제 가중 저항 연결 시 1.5kΩ 풀업이 가지 저항에 직렬로 합산돼요). 가중 저항(22.6k·10.5k·4.5k·1.5kΩ)이 비트마다 $2^0 \sim 2^3$의 무게를 주고, LM741 반전 가산증폭기가 가지 전류를 더해 $R_f$(4.5kΩ)로 반전 출력하므로 0~9 동안 내림차순 계단 전압이 나와요. 전압 분배기는 $V_+$를 올려 출력이 0V 아래로 내려가지 않게 해요.</p>
 </div>
 <p class="concept-ref"><a href="실험10_실험설명.html#t-dac">관련 개념 보기</a></p>
 </div>
@@ -543,7 +542,7 @@
 <div class="sum" hidden><p class="sum-lead">선형 동작에서 $V_{\text{out}} = -(R_f/R_1)V_{\text{in}} \propto R_f$예요.</p><p>정답: T</p></div>
 </article><article class="topic" id="q-qp-e10-tf-04"><h3>문제 9 · 7404 + 7405의 논리값</h3><div class="layer formal" data-problem-reading="q-qp-e10-tf-04"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>7405 출력(풀업 쪽 전압)의 논리값은 7490 출력과 같다. T/F</p><h4>주어진 조건</h4><p>교안 p9 DAC 회로예요. 7490 출력이 7404를 거쳐 7405로 가고, 7405 출력에는 +5V로 가는 1.5kΩ 풀업이 있어요.</p><h4>구할 것</h4><p>참(T)·거짓(F) 판정</p></div><div class="layer formal" data-explanation="solve">
 <p>7404가 한 번 반전하고, 1.5kΩ 풀업 저항이 달린 오픈 컬렉터 7405가 한 번 더 반전하므로 두 번 반전되어 원래 논리값으로 돌아와요.</p>
-<p>$Q=1$이면 7404 출력이 0 → 7405가 열려 풀업이 5V(1)를 만들고, $Q=0$이면 7404 출력이 1 → 7405가 GND로 당겨 0V(0)가 돼요(풀업 저항이 있어야 1이 만들어져요).</p>
+<p>$Q=1$이면 7404 출력이 0 → 7405가 열려 풀업이 무부하 기준 +5V(1)를 만들고, $Q=0$이면 7404 출력이 1 → 7405가 GND로 당겨 0V(0)가 돼요(풀업 저항이 있어야 1이 만들어져요). 실제 가중 저항이 연결돼 전류가 흐르면 1.5kΩ 풀업이 가지 저항에 직렬로 합산되어 접점 전압은 +5V보다 낮아져요.</p>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>
 <p><strong>T</strong> — 7404와 풀업이 연결된 7405를 거쳐 두 번 반전되므로 최종 논리값은 7490 출력과 같아요.</p>

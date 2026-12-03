@@ -329,7 +329,7 @@ def pin670():
 
 
 def block670():
-    f = Fig(1100, 470, '74670 안의 4워드 × 4비트 저장 블록도', '쓰기 쪽 D1~D4·WA·WB·WE′, 읽기 쪽 RA·RB·RE′·Q1~Q4')
+    f = Fig(1100, 470, '74670 안의 4주소(워드) × 4비트 저장 블록도', '쓰기 쪽 D4~D1·WB WA·WE′, 읽기 쪽 RB RA·RE′·Q4~Q1')
     f.rect(330, 60, 420, 330, fill='#fff', rx=4)
     f.text(540, 48, '74670 (4×4 레지스터 파일)', size=22, anchor='middle', weight='bold')
     for i, addr in enumerate(('00', '01', '10', '11')):
@@ -338,20 +338,20 @@ def block670():
         for j in range(4):
             f.rect(420 + j * 70, y, 60, 52, fill=BLUEBG, rx=4, sw=2)
         f.text(720, y + 34, f'워드{i}', size=18, anchor='middle', fill=GREY)
-    f.text(560, 412, '칸 하나가 1비트, 줄 하나가 4비트 워드', size=20, anchor='middle', fill=GREY)
-    for i, (t, c) in enumerate((('D1~D4 (데이터)', BLUE), ('WA·WB (쓰기 주소)', BLUE), ("WE′ (쓰기 켜기, 0=On)", BLUE))):
+    f.text(540, 424, '1비트 셀 4개가 모여 4비트 워드(주소 1칸)를 이뤄요', size=20, anchor='middle', fill=GREY)
+    for i, (t, c) in enumerate((('D4~D1 (데이터)', BLUE), ('WB WA (쓰기 주소)', BLUE), ("WE′ (쓰기 켜기, 0=On)", BLUE))):
         y = 120 + i * 90
         f.text(20, y + 8, t, size=20, fill=c, weight='bold')
         f.line([(250, y), (330, y)], color=c)
         f.path(f'M330,{y} l-14,-7 v14 z', fill=c, stroke=c)
-    for i, (t, c) in enumerate((('RA·RB (읽기 주소)', RED), ("RE′ (읽기 켜기, 0=On)", RED))):
+    for i, (t, c) in enumerate((('RB RA (읽기 주소)', RED), ("RE′ (읽기 켜기, 0=On)", RED))):
         y = 140 + i * 90
         f.text(1080, y + 8, t, size=20, anchor='end', fill=c, weight='bold')
         f.line([(750, y), (830, y)], color=c)
         f.path(f'M750,{y} l14,-7 v14 z', fill=c, stroke=c)
     f.line([(750, 340), (830, 340)], color=RED)
     f.path('M830,340 l-14,-7 v14 z', fill=RED, stroke=RED)
-    f.text(1080, 348, 'Q1~Q4 (출력→LED)', size=20, anchor='end', fill=RED, weight='bold')
+    f.text(1080, 348, 'Q4~Q1 (출력→LED)', size=20, anchor='end', fill=RED, weight='bold')
     return f
 
 
@@ -452,7 +452,7 @@ REVIEW_NOTE = '2026-11-12 PNG를 원문·교안 회로와 대조했어요. 입�
 
 
 def board(F, reg, pid):
-    from render_breadboard import BreadboardRenderer, _input_jumper
+    from render_breadboard import BreadboardRenderer
     from scripts.lab.review_pack.breadboard_template import template_png
     b = BreadboardRenderer(board='v1')
     c = b.cols['left']
@@ -461,8 +461,12 @@ def board(F, reg, pid):
     b.connect_jacks()
     b.bridge_rails(c['vcc'], c['mid_vcc'], 35, kind='vcc')
     b.connect_power(10)
-    _input_jumper(b, c, 10, "S'", "external input S' (pin1)")
-    _input_jumper(b, c, 14, "R'", "external input R' (pin5)")
+    # S′, R′는 0일 때 눌리는 입력이므로 정상 대기(유지) 상태인 +5V(1) 레일에 꽂아 둬요.
+    for row, name, target in ((10, "S'", "external input S' (pin1)"), (14, "R'", "external input R' (pin5)")):
+        r_rail = b.free_rail_row(row, c['vcc'])
+        b.step_wire([(c['vcc'], y(r_rail)), (c['b'], y(row))], 'sig', f'입력 {name} -> {target} (+5V 대기)')
+        b.touch_rail('vcc', c['vcc'])
+        b.input_node(name, c['b'], row)
     b.mark_unused_inputs([9, 10, 12, 13], 10)
     b.mark_unused_outputs([8, 11], 10)
     # 되먹임: 3번(행12) → 4번(행13), 6번(행15) → 2번(행11)
@@ -521,5 +525,5 @@ def board(F, reg, pid):
             stem.with_suffix('.png').write_bytes(png)
         else:
             render_png(stem.with_suffix('.svg'), stem.with_suffix('.png'), 100)
-        reg.append(dict(id='latch-' + suffix, question_id=pid, role=role, svg=f'figures/{sub}/latch-{suffix}.svg', png=f'figures/{sub}/latch-{suffix}.png', svg_sha256=sha(stem.with_suffix('.svg')), png_sha256=sha(stem.with_suffix('.png')), w_mm=100, h_mm=100 * h / w, source_asset_ids=[], source_refs=[dict(source_id='s-board', pdf_page=1, printed_page=None)], derivation='v1 배포 강의노트/공지사항/Breadboard.pdf sha256=' + sha(REPO / '강의노트/공지사항/Breadboard.pdf') + ' 300dpi 전체 페이지. PDF 열 중심 394,433,563,606,649,692,734,862,904,948,990,1033,1161,1201; 행1=711.8 행63=3352(실험08 팩에서 잰 값). 엔진 JPG 좌표를 개별 선형 대응. verify 와 넷 대조.', answer_exposure='none' if role == 'problem' else 'present', review_status='pass', review_notes='2026-11-12 확대 렌더로 배선 끝점이 홀에 놓이고 14번 +5V, 7번 GND, 1번 S′, 5번 R′, 3→4, 6→2 되먹임인지 확인했어요.'))
+        reg.append(dict(id='latch-' + suffix, question_id=pid, role=role, svg=f'figures/{sub}/latch-{suffix}.svg', png=f'figures/{sub}/latch-{suffix}.png', svg_sha256=sha(stem.with_suffix('.svg')), png_sha256=sha(stem.with_suffix('.png')), w_mm=100, h_mm=100 * h / w, source_asset_ids=[], source_refs=[dict(source_id='s-board', pdf_page=1, printed_page=None)], derivation='v1 배포 강의노트/공지사항/Breadboard.pdf sha256=' + sha(REPO / '강의노트/공지사항/Breadboard.pdf') + ' 300dpi 전체 페이지. PDF 열 중심 394,433,563,606,649,692,734,862,904,948,990,1033,1161,1201; 행1=711.8 행63=3352(실험08 팩에서 잰 값). 엔진 JPG 좌표를 개별 선형 대응. verify 와 넷 대조.', answer_exposure='none' if role == 'problem' else 'present', review_status='pass', review_notes='2026-12-03 확대 렌더로 배선 끝점이 홀에 놓이고 14번 +5V, 7번 GND, 1번 S′(+5V 대기), 5번 R′(+5V 대기), 3→4, 6→2 되먹임인지 확인했어요.'))
     (F / 'quiz-board-mapping.json').write_text(json.dumps(dict(columns=xs, y_first=711.8, y_last=3352, segments=mapped, nets=[sorted(n) for n in nets]), ensure_ascii=False, indent=2))

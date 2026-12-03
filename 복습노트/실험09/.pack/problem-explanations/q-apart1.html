@@ -1,5 +1,5 @@
 <div class="layer formal" data-explanation="solve">
-<p>교안 p6 회로도에서 두 칸 모두 Set 쪽 NAND(1·2번)는 WR1을, Reset 쪽 NAND(4·5번)는 WR0을 공통으로 받아요. A만 Set($S'_A=(\text{IN0}\cdot\text{WR1})'=0$, $R'_A=(\text{IN0}\cdot\text{WR0})'=1$)하려면 $\text{IN0}=1$, $\text{WR1}=1$, $\text{WR0}=0$이어야 하고, B를 유지하려면 $\text{IN1}=0$으로 막아요. OE는 출력 표시만 바꿀 뿐 저장에는 영향을 주지 않지만(초기 A=0, B=1에서 OE0을 꺼도 A=1 저장), 제공 답안은 A 출력을 확인하는 $\text{OE0}=1, \text{OE1}=0$을 적어요.</p>
+<p>교안 p6 회로도에서 두 칸 모두 Set 쪽 NAND(1·2번)는 WR1을, Reset 쪽 NAND(4·5번)는 WR0을 공통으로 받아요. A만 Set($S'_A=(\text{IN0}\cdot\text{WR1})'=0$, $R'_A=(\text{IN0}\cdot\text{WR0})'=1$)하려면 $\text{IN0}=1$, $\text{WR1}=1$, $\text{WR0}=0$이어야 하고, B를 유지하려면 $\text{IN1}=0$으로 막아요. OE는 출력 표시만 바꿀 뿐 저장에는 영향을 주지 않으며(초기 A=0, B=1에서 OE0을 꺼도 A=1 저장), 기출 제공 답안은 쓰는 값 1을 OUT0에서 바로 확인하려고 $\text{OE0}=1, \text{IN0}=1$을 함께 켠 상태예요. 실험설명 주의사항(약속 3)처럼 저장된 값만 따로 확인하는 읽기는 쓴 뒤 $\text{IN0}=0$으로 내리고 $\text{OE0}=1$로 해요.</p>
 <div class="note-warn"><p>범례의 “WR0=A, WR1=B”와 달리 실제 회로 배선은 WR1이 Set(1 쓰기), WR0이 Reset(0 쓰기)이에요. IN1까지 1로 두면 B도 함께 Set돼요.</p></div>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>

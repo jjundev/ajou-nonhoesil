@@ -290,6 +290,32 @@
     {
       "key": "t-7490/0",
       "expected_headers": [
+        "핀",
+        "이름",
+        "하는 일"
+      ],
+      "columns": [
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": []
+    },
+    {
+      "key": "t-7490/1",
+      "expected_headers": [
         "클럭",
         "QD QC QB QA",
         "십진수",
@@ -331,32 +357,6 @@
           "kind": "major"
         }
       ]
-    },
-    {
-      "key": "t-7490/1",
-      "expected_headers": [
-        "핀",
-        "이름",
-        "하는 일"
-      ],
-      "columns": [
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        }
-      ],
-      "boundaries": []
     },
     {
       "key": "t-oc/0",

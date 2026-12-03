@@ -17,7 +17,7 @@
       {
         "path": "docs/learning-pack-source/실험06/explanations.py",
         "section": "q-diff, q-ff의 레벨·엣지 비교와 74HC76 하강 엣지 검산",
-        "sha256": "348d92da1b0d7dec2539d960410cf90dd7f0e1db54a6ba8eb7f060df7ad58733"
+        "sha256": "e296bcb5e810ecc430d1f3a288c7ca3b750c7f184ed65a051b8f8f0093a7fa5f"
       },
       {
         "path": "docs/learning-pack-source/실험06/quiz.py",

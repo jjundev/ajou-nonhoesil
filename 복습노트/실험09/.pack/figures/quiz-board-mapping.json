@@ -148,10 +148,10 @@
     },
     {
       "kind": "sig",
-      "description": "입력 S' -> external input S' (pin1) · 1 이면 레일 쪽 끝을 +5V 레일로 옮겨요",
+      "description": "입력 S' -> external input S' (pin1) (+5V 대기)",
       "pdf_points": [
         [
-          394.0,
+          433.0,
           1094.7812806520687
         ],
         [
@@ -162,10 +162,10 @@
     },
     {
       "kind": "sig",
-      "description": "입력 R' -> external input R' (pin5) · 1 이면 레일 쪽 끝을 +5V 레일로 옮겨요",
+      "description": "입력 R' -> external input R' (pin5) (+5V 대기)",
       "pdf_points": [
         [
-          394.0,
+          433.0,
           1222.4417075360916
         ],
         [

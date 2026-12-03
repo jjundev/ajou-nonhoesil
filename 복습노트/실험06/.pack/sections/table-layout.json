@@ -492,6 +492,32 @@
     {
       "key": "t-edge/0",
       "expected_headers": [
+        "클록 단자 모양",
+        "트리거 방식",
+        "동작 시점"
+      ],
+      "columns": [
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": []
+    },
+    {
+      "key": "t-edge/1",
+      "expected_headers": [
         "시점",
         "C",
         "D",
@@ -551,37 +577,11 @@
       ]
     },
     {
-      "key": "t-edge/1",
+      "key": "t-edge/2",
       "expected_headers": [
         "구분",
         "래치(Latch)",
         "플립플롭(Flip-Flop)"
-      ],
-      "columns": [
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        }
-      ],
-      "boundaries": []
-    },
-    {
-      "key": "t-edge/2",
-      "expected_headers": [
-        "클록 단자 모양",
-        "트리거 방식",
-        "동작 시점"
       ],
       "columns": [
         {

@@ -150,7 +150,6 @@
     tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
     tr[data-row="avoid"] > td { color: var(--warn); }
     /* note-reading:end */
-
     /* explanation-v3:start */
     body[data-explanation-version="3"] details.problem-inline[hidden] + [data-explanation="solve"] { margin-top: var(--s4); padding-top: 0; border-top: 0; }
     .answer-card { margin-top: var(--s5); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
@@ -480,8 +479,8 @@
 </div>
 <div class="sum" hidden><p class="sum-lead">첫 단만 외부 클럭을 받고 이후 단은 앞 단 출력을 클럭으로 받아 순차 전환과 전달 지연 누적이 생겨요.</p><p>정답: 첫 F/F만 외부 클럭, 이후는 앞 단 출력이 클럭 → 순차 전환 · 전달 지연 누적</p></div>
 </article><article class="topic" id="q-xbit-ymod"><h3>문제 4 · T F/F 3단 블록도의 동작</h3><div class="layer formal" data-problem-reading="q-xbit-ymod"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>아래의 카운터가 어떻게 동작하는지 간략하게 적으시오. (X단 Y진 카운터, 출력값의 변화순서와 범위)</p><h4>주어진 조건</h4><p>원문에는 블록 C 안의 출력 라벨도 B, B′로 인쇄돼 있어요. 위로 뽑힌 선의 이름은 C예요.</p><h4>구할 것</h4><p>X, Y, 출력값의 변화 순서와 범위</p><figure class="figure"><img src=".pack/figures/questions/xbit-given.png" alt="T F/F 3단 블록도의 동작 · 주어진 그림"></figure></div><div class="layer formal" data-explanation="solve">
-<p>T F/F 블록이 3단 직렬로 이어져 있고 앞 단 출력이 다음 단 클럭으로 들어가므로 <strong>3단 2진 비동기 카운터</strong>이며, 전체 상태 수는 $2^3 = 8$개(0~7)예요. 공통 Reset 뒤 <code>CBA = 000</code>에서 시작해, 교안 p5에 맞춰 하강 엣지 기준을 적용하면 A는 매 외부 CLK, B는 A 하강(2클럭마다), C는 B 하강(4클럭마다)에 반전하여 8번째 하강에서 <code>000</code>으로 돌아와요.</p>
-<div class="note-warn"><p>원문 블록 C 내부의 <code>B, B′</code> 라벨은 인쇄 오기 그대로 두고 위로 뽑힌 C 출력으로 읽어요. 블록도에 엣지 표시가 없으며, 상승 엣지 조건이라면 <code>000→111→110…</code>의 감소 순서가 돼요.</p></div>
+<p>T F/F 블록이 3단 직렬로 이어져 있고 앞 단 출력이 다음 단 클럭으로 들어가므로 <strong>3단 2진 비동기 카운터</strong>이며, 전체 상태 수는 $2^3 = 8$개(0~7)예요. 여기서는 일반 이진수처럼 최상위 비트(MSB) C를 앞, 최하위 비트(LSB) A를 뒤에 적는 <code>CBA</code> 표기를 써요. 공통 Reset 뒤 <code>CBA = 000</code>에서 시작해, 교안 p5에 맞춰 하강 엣지 기준을 적용하면 A는 매 외부 CLK, B는 A 하강(2클럭마다), C는 B 하강(4클럭마다)에 반전하여 8번째 하강에서 <code>000</code>으로 돌아와요.</p>
+<div class="note-warn"><p>원문 블록 C 내부의 <code>B, B′</code> 라벨은 인쇄 오기 그대로 두고 위로 뽑힌 C 출력으로 읽어요. 블록도에 엣지 표시가 없으며, 상승 엣지 조건이라면 <code>000</code>에서 첫 상승 엣지에 A가 <code>0→1</code>로 상승하고 그 상승이 B·C를 연쇄 트리거해 <code>111</code>이 되므로 <code>000→111→110…</code>의 감소 순서가 돼요.</p></div>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>
 <p><strong>3단 2진 비동기 카운터(8상태, 0~7)</strong> — 하강 엣지 기준 Reset 뒤 <code>CBA = 000→001→…→111→000</code>으로 A→B→C 차례로 바뀌며 반복해요.</p>
@@ -638,14 +637,14 @@
 </div>
 <div class="sum" hidden><p class="sum-lead">A가 먼저 1→0으로 떨어진 뒤 그 하강을 받은 B가 전달 지연 뒤에 0이 되어 11→01→00을 거쳐요.</p><p>정답: 최종 00, 중간 01 (A 하강 후 전달 지연 뒤에 B 반전)</p></div>
 </article><article class="topic" id="q-qp-e08-short-02"><h3>문제 20 · L일 때 켜지는 이유</h3><div class="layer formal" data-problem-reading="q-qp-e08-short-02"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>7447 출력이 L일 때 세그먼트가 켜지는 이유를 전류가 흐르는 길로 설명하세요.</p><h4>주어진 조건</h4><p>FND는 Common Anode이고 3·8번이 +5V예요. 각 세그먼트는 330Ω을 거쳐 7447 출력에 연결돼요.</p><h4>구할 것</h4><p>이유를 담은 설명</p></div><div class="layer formal" data-explanation="solve">
-<p>LED는 애노드(+)에서 캐소드(-) 방향으로 순방향 전압이 걸려야 전류가 흘러 켜져요. Common Anode FND는 공통 애노드(3·8번)가 <code>+5V</code>에 묶여 있으므로, 캐소드 쪽 7447 출력이 <code>L</code>일 때 <code>+5V → 공통 애노드 → LED → 330Ω → L 출력</code>으로 순방향 전류가 흘러 켜져요. 반대로 출력이 <code>H</code>이면 양쪽 전압 차가 없어 꺼져요. (Common Cathode는 극성이 반대라 이 실험의 7447 회로에서 그대로 동작하지 않아요.)</p>
+<p>LED는 애노드(+)에서 캐소드(-) 방향으로 순방향 전압이 걸려야 전류가 흘러 켜져요. Common Anode FND는 공통 애노드(3·8번)가 <code>+5V</code>에 묶여 있으므로, 캐소드 쪽 7447 출력이 <code>L</code>일 때 내부 스위치가 닫혀 <code>+5V → 공통 애노드 → LED → 330Ω → 7447(L) → GND</code>로 순방향 전류가 흘러 켜져요. 반대로 출력이 <code>H</code>이면 7447의 오픈 컬렉터 내부 스위치가 열려 GND로 흐르는 전류 경로가 끊겨(전위차 0으로) 꺼져요. (Common Cathode는 극성이 반대라 이 실험의 7447 회로에서 그대로 동작하지 않아요.)</p>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>
-<p><strong>+5V에서 공통 애노드, LED, 330Ω을 지나 L인 출력으로 전류가 흘러 켜져요.</strong> H면 양쪽 전압 차가 없어 꺼져요.</p>
+<p><strong>+5V에서 공통 애노드, LED, 330Ω을 지나 L인 출력(GND)으로 전류가 흘러 켜져요.</strong> H면 오픈 컬렉터 내부 스위치가 열려 GND로 흐르는 전류 경로가 끊겨(전위차 0으로) 꺼져요.</p>
 </div>
 <p class="concept-ref"><a href="실험08_실험설명.html#t-fnd">관련 개념 보기</a></p>
 </div>
-<div class="sum" hidden><p class="sum-lead">공통 애노드가 +5V에 묶여 있어 7447 출력이 L일 때만 순방향 전류가 흘러 LED가 켜져요.</p><p>정답: +5V→공통 애노드→LED→330Ω→L 출력으로 전류 흐름(H면 꺼짐)</p></div>
+<div class="sum" hidden><p class="sum-lead">공통 애노드가 +5V에 묶여 있어 7447 출력이 L일 때만 GND로 순방향 전류가 흘러 켜지고, H면 오픈 컬렉터 내부 스위치가 열려 전류 경로가 끊겨 꺼져요.</p><p>정답: +5V→공통 애노드→LED→330Ω→L 출력(GND)으로 전류 흐름(H면 내부 스위치 열려 전류 경로 끊김·꺼짐)</p></div>
 </article></section>
   </main>
   <footer></footer>

@@ -288,6 +288,36 @@ def tff_fig(title, *, note=False):
     return f
 
 
+def p5_pulse_fig(title, *, note=True):
+    """교안 p5 CLK·NOT·게이트 펄스 발생부와 앞단 SR 래치 E 자리 연결 미니 블록도."""
+    f = (NoteFig if note else Fig)(820, 275, title, 'CLK가 직선과 NOT 게이트(CLK′)로 갈라져 교안 p5의 2입력 NAND에 들어가고, 출력이 SR 래치 앞단 NAND 두 개의 E 자리로 이어지는 구조')
+    # Input CLK
+    f.label(20, 113, 'CLK', size=24, anchor='start', node='clk', color='blue')
+    f.line([(84, 105), (390, 105)])
+    f.junction(150, 105, node='clk', color='blue')
+    # Lower branch through NOT -> CLK'
+    f.line([(150, 105), (150, 200), (200, 200)])
+    nt = f.not_(200, 178, H=44)
+    f.text(225, 248, 'NOT', size=18, anchor='middle', fill=GREY)
+    f.line([nt['out'], (335, 200), (335, 135), (390, 135)])
+    f.junction(298, 200, node='clkb', color='red')
+    f.label(298, 180, 'CLK′', size=20, anchor='middle', node='clkb', color='red')
+    # Pulse gate (교안 p5: 2-input NAND)
+    g = f.and_(390, 75, 2, bubble=True, H=90, label='')
+    f.text(432, 56, 'NAND (교안 p5)', size=18, anchor='middle', fill=GREY)
+    f.text(432, 248, '원하는 1 펄스: AND', size=18, anchor='middle', fill=GREY)
+    # Output to SR latch front-end E
+    ox, oy = g['out']
+    f.line([(ox, oy), (595, oy)])
+    f.junction(535, oy, node='pulse', color='blue')
+    f.label(535, oy - 20, 'E 자리', size=20, anchor='middle', node='pulse', color='blue')
+    # SR latch front-end block
+    f.rect(595, 68, 205, 104, fill='#fff', rx=6)
+    f.text(697, 112, 'SR 래치 앞단', size=22, anchor='middle', fill=INK)
+    f.text(697, 144, 'NAND 두 개의 E', size=18, anchor='middle', fill=GREY)
+    return f
+
+
 def draw_note_schematics(output_dir: Path) -> tuple[Path, ...]:
     return write_note_schematics(output_dir, {
         'not-loop': not_loop('NOT 두 개로 만든 고리', note=True),
@@ -295,6 +325,12 @@ def draw_note_schematics(output_dir: Path) -> tuple[Path, ...]:
         'sr-latch-enable': latch('Enable이 있는 SR 래치 (실험 1)', 'sr', note=True),
         'd-latch': latch('Enable이 있는 D 래치 (실험 2-1)', 'd', note=True),
         'tff-from-jk-note': tff_fig('J-K 플립플롭으로 만든 T 플립플롭', note=True),
+    })
+
+
+def draw_extra_note_figures(output_dir: Path) -> tuple[Path, ...]:
+    return write_note_schematics(output_dir, {
+        'p5-edge-pulse': p5_pulse_fig('교안 p5 CLK·NOT·게이트 펄스 회로', note=True),
     })
 
 

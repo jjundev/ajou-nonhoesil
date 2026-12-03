@@ -53,30 +53,30 @@ class NoteFig(SchematicSymbols, Fig):
 
 
 def note_shift():
-    f = NoteFig(890, 285, '공통 클록을 사용하는 4단 D 시프트 레지스터')
-    f.line([(82, 120), (125, 120)])
+    f = NoteFig(876, 285, '공통 클록을 사용하는 4단 D 시프트 레지스터')
+    f.line([(82, 120), (118, 120)])
     f.junction(82, 120)
     f.label(60, 129, 'S', anchor='end')
-    f.line([(74, 247), (684, 247)])
+    f.line([(74, 247), (664, 247)])
     f.junction(74, 247, node='clk', color='red')
     f.label(52, 255, 'CLK', anchor='end', node='clk', color='red')
     for i in range(4):
-        x = 125 + i * 195
+        x = 118 + i * 190
         row = 120
         f.rect(x, 82, 122, 126, fill='#e8f1ff')
         f.label(x + 20, row + 8, 'D')
         f.label(x + 102, row + 8, 'Q', anchor='end')
         f.label(x + 64, 169, 'FF', sub=str(i), anchor='middle')
         f.path(f'M{x},176 l16,10 l-16,10', fill='none')
-        f.line([(x, 186), (x - 26, 186), (x - 26, 247)])
-        f.junction(x - 26, 247, node='clk', color='red')
-        branch = x + 154
-        f.line([(x + 122, row), (x + 195 if i < 3 else branch, row)])
+        f.line([(x, 186), (x - 24, 186), (x - 24, 247)])
+        f.junction(x - 24, 247, node='clk', color='red')
+        branch = x + 150
+        f.line([(x + 122, row), (x + 190 if i < 3 else branch, row)])
         f.line([(branch, row), (branch, 62)])
         if i < 3:
             f.junction(branch, row, node=f'q{i}')
         f.junction(branch, 54, node=f'q{i}')
-        f.label(branch, 26, 'P', sub=str(i), anchor='middle', node=f'q{i}')
+        f.label(branch, 26, 'Q', sub=str(i), anchor='middle', node=f'q{i}')
     return f
 
 

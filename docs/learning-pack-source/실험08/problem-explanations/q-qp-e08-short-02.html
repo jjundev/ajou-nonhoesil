@@ -1,9 +1,9 @@
 <div class="layer formal" data-explanation="solve">
-<p>LED는 애노드(+)에서 캐소드(-) 방향으로 순방향 전압이 걸려야 전류가 흘러 켜져요. Common Anode FND는 공통 애노드(3·8번)가 <code>+5V</code>에 묶여 있으므로, 캐소드 쪽 7447 출력이 <code>L</code>일 때 <code>+5V → 공통 애노드 → LED → 330Ω → L 출력</code>으로 순방향 전류가 흘러 켜져요. 반대로 출력이 <code>H</code>이면 양쪽 전압 차가 없어 꺼져요. (Common Cathode는 극성이 반대라 이 실험의 7447 회로에서 그대로 동작하지 않아요.)</p>
+<p>LED는 애노드(+)에서 캐소드(-) 방향으로 순방향 전압이 걸려야 전류가 흘러 켜져요. Common Anode FND는 공통 애노드(3·8번)가 <code>+5V</code>에 묶여 있으므로, 캐소드 쪽 7447 출력이 <code>L</code>일 때 내부 스위치가 닫혀 <code>+5V → 공통 애노드 → LED → 330Ω → 7447(L) → GND</code>로 순방향 전류가 흘러 켜져요. 반대로 출력이 <code>H</code>이면 7447의 오픈 컬렉터 내부 스위치가 열려 GND로 흐르는 전류 경로가 끊겨(전위차 0으로) 꺼져요. (Common Cathode는 극성이 반대라 이 실험의 7447 회로에서 그대로 동작하지 않아요.)</p>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>
-<p><strong>+5V에서 공통 애노드, LED, 330Ω을 지나 L인 출력으로 전류가 흘러 켜져요.</strong> H면 양쪽 전압 차가 없어 꺼져요.</p>
+<p><strong>+5V에서 공통 애노드, LED, 330Ω을 지나 L인 출력(GND)으로 전류가 흘러 켜져요.</strong> H면 오픈 컬렉터 내부 스위치가 열려 GND로 흐르는 전류 경로가 끊겨(전위차 0으로) 꺼져요.</p>
 </div>
 <p class="concept-ref"><a href="{{NOTE_HREF}}#t-fnd">관련 개념 보기</a></p>
 </div>
-<div class="sum" hidden><p class="sum-lead">공통 애노드가 +5V에 묶여 있어 7447 출력이 L일 때만 순방향 전류가 흘러 LED가 켜져요.</p><p>정답: +5V→공통 애노드→LED→330Ω→L 출력으로 전류 흐름(H면 꺼짐)</p></div>
+<div class="sum" hidden><p class="sum-lead">공통 애노드가 +5V에 묶여 있어 7447 출력이 L일 때만 GND로 순방향 전류가 흘러 켜지고, H면 오픈 컬렉터 내부 스위치가 열려 전류 경로가 끊겨 꺼져요.</p><p>정답: +5V→공통 애노드→LED→330Ω→L 출력(GND)으로 전류 흐름(H면 내부 스위치 열려 전류 경로 끊김·꺼짐)</p></div>

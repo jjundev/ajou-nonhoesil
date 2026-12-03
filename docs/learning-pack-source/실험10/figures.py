@@ -412,13 +412,14 @@ def note_dac():
     f.junction(1436, o['out'][1], node='out')
     f.label(1436, o['out'][1] + 45, 'DAC OUT', anchor='end', node='out')
     supply = o['up'][0]
-    f.line([o['up'], (supply, 681)])
-    f.label(supply + 33, 704, '4', size=22)
-    for y, span in ((681, 15), (674, 9), (667, 3)):
-        f.line([(supply - span, y), (supply + span, y)])
+    f.line([o['up'], (supply, 678)])
+    f.junction(supply, 678, node='vcc15', color='red')
+    f.label(supply, 650, '+15 V', size=22, anchor='middle', node='vcc15', color='red')
+    f.label(supply + 20, 712, '7', size=22)
     f.line([o['down'], (supply, 895)])
-    f.junction(supply, 895)
-    f.label(supply + 23, 901, '7', size=22)
+    gnd(f, supply, 895)
+    f.label(supply + 20, 874, '4', size=22)
+    f.label(supply, 948, 'GND', size=20, anchor='middle')
 
     # A 330Ω potentiometer sets the reference between the two 1kΩ resistors.
     x = 802
@@ -430,7 +431,7 @@ def note_dac():
     y = o['bot'][1]
     f.path(f'M{x},{y:g} l26,-7 v14 z', fill=INK)
     f.line([(x + 26, y), o['bot']])
-    f.label(x + 77, y - 35, 'V', sub='ref', node='reference')
+    f.label(x + 77, y - 35, 'V', sub='+', node='reference')
     return f
 
 

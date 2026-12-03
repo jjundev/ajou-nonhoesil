@@ -8,7 +8,7 @@
       "svg": "figures/questions/ram1-given.svg",
       "png": "figures/questions/ram1-given.png",
       "svg_sha256": "2786dfac52c3e80a82341e7f8f2aa802bb37a66ef647361cc1cdc1c2cae131e7",
-      "png_sha256": "e52637d47825b116b1ed50ef0195852ed6f02efff408c642d6a6f1e3bd4c6e98",
+      "png_sha256": "aee205bb931693683fb0523501345a4447bcfd32e84861e2a1c15cd9bfaab550",
       "w_mm": 150,
       "h_mm": 64.12213740458016,
       "source_asset_ids": [
@@ -37,7 +37,7 @@
       "svg": "figures/solutions/ram1-write1.svg",
       "png": "figures/solutions/ram1-write1.png",
       "svg_sha256": "63f80f5c9895d424ab92ff11eb29a310759e25b23a10751c31c9bc974f21f501",
-      "png_sha256": "0db3c2aa5df70fa6f600ee695ff20c6b9163532598d44a22e43d8aaf631bed88",
+      "png_sha256": "5f9fc9fcfcf6f718a2228b40644e06f3cd8ace5145151ff1d49565cb85e15ed8",
       "w_mm": 150,
       "h_mm": 64.12213740458016,
       "source_asset_ids": [],
@@ -64,7 +64,7 @@
       "svg": "figures/questions/ram1-given-2.svg",
       "png": "figures/questions/ram1-given-2.png",
       "svg_sha256": "2786dfac52c3e80a82341e7f8f2aa802bb37a66ef647361cc1cdc1c2cae131e7",
-      "png_sha256": "e52637d47825b116b1ed50ef0195852ed6f02efff408c642d6a6f1e3bd4c6e98",
+      "png_sha256": "aee205bb931693683fb0523501345a4447bcfd32e84861e2a1c15cd9bfaab550",
       "w_mm": 150,
       "h_mm": 64.12213740458016,
       "source_asset_ids": [
@@ -93,7 +93,7 @@
       "svg": "figures/solutions/ram1-write0.svg",
       "png": "figures/solutions/ram1-write0.png",
       "svg_sha256": "263832274e682888a6e75e1d70e9678637d97480d43bb436c67fccaeaef9fd88",
-      "png_sha256": "fa3aa99303e890979be2ff1cdda028e1e72400239525437dd9c6166d59b96f02",
+      "png_sha256": "65f751374b2e17c4ce6271639a00768e460f297d165057b61ef6dfa1f00f283a",
       "w_mm": 150,
       "h_mm": 64.12213740458016,
       "source_asset_ids": [],
@@ -120,7 +120,7 @@
       "svg": "figures/solutions/ram1-read.svg",
       "png": "figures/solutions/ram1-read.png",
       "svg_sha256": "a4433479d97136ed3b1fdd5b1afacbd9ad2b4e6621844a1f64e4b84ce8734935",
-      "png_sha256": "a7c05e00346290276d5bf4224fe26d3cd4196eff351951115c5bd34fbcb3a98e",
+      "png_sha256": "9e33fdee7dbb89a43a5a8974b30a1b8229c86f09da9374b04fc32f5601707d4d",
       "w_mm": 150,
       "h_mm": 64.12213740458016,
       "source_asset_ids": [],
@@ -147,7 +147,7 @@
       "svg": "figures/questions/ram2-given.svg",
       "png": "figures/questions/ram2-given.png",
       "svg_sha256": "9643fe5a1bbf75538ff6e0e48b338fa779cbb71f5e3491f8a9c1ca21047367d0",
-      "png_sha256": "f7affca68923fec6bfb325ef3c06c706a49fbae32163fc4428c26bd23c2977a6",
+      "png_sha256": "f3b6b4a5697e967780d0fe0470bbdd820b332b8dedb4eec32a1b013afac327b1",
       "w_mm": 165,
       "h_mm": 105.1875,
       "source_asset_ids": [
@@ -176,7 +176,7 @@
       "svg": "figures/solutions/ram2-apart1.svg",
       "png": "figures/solutions/ram2-apart1.png",
       "svg_sha256": "0d88d860a6961e6fba7cd31e2fcc4977402a4e8ec73f437961c464fcac20b70a",
-      "png_sha256": "081876b94213abaaf6318a08eab6a41ab612367cec9e31735bff310b4f504e31",
+      "png_sha256": "c31c54200458a5b2e970fc54b68beeb8edc2038cb36bdc74ad5e0f0e57ffe302",
       "w_mm": 165,
       "h_mm": 105.1875,
       "source_asset_ids": [],
@@ -203,7 +203,7 @@
       "svg": "figures/solutions/ram2-bpart1.svg",
       "png": "figures/solutions/ram2-bpart1.png",
       "svg_sha256": "dc6091a5b9fce78dd330e2cf1b73f439df9a5163b61be8b18652debcebda5a32",
-      "png_sha256": "34a5c1fa9cf82bc1102114cc2f6f7d720e70ee659906f2ffcb3cb6700c7d0834",
+      "png_sha256": "88cfde2ba8b7e58c7370ed8119d9a8ae9ee4af25a44cae0a6ae0b9371f94409a",
       "w_mm": 165,
       "h_mm": 105.1875,
       "source_asset_ids": [],
@@ -230,7 +230,7 @@
       "svg": "figures/questions/ram2-given-3.svg",
       "png": "figures/questions/ram2-given-3.png",
       "svg_sha256": "9643fe5a1bbf75538ff6e0e48b338fa779cbb71f5e3491f8a9c1ca21047367d0",
-      "png_sha256": "f7affca68923fec6bfb325ef3c06c706a49fbae32163fc4428c26bd23c2977a6",
+      "png_sha256": "f3b6b4a5697e967780d0fe0470bbdd820b332b8dedb4eec32a1b013afac327b1",
       "w_mm": 165,
       "h_mm": 105.1875,
       "source_asset_ids": [
@@ -259,7 +259,7 @@
       "svg": "figures/solutions/ram2-bpart0.svg",
       "png": "figures/solutions/ram2-bpart0.png",
       "svg_sha256": "cb3287f790c775a9a06e59655e85b65ea33edfeef9c7b3ee51a1f21c7fa12249",
-      "png_sha256": "9bea60a8e7a299b103e70e96f787a45ccbc9000d4a3512361653bd93c4d96fd7",
+      "png_sha256": "0254eae7904a18040de15e76d36e11816666c90e44f1122cfa61e22486c1992f",
       "w_mm": 165,
       "h_mm": 105.1875,
       "source_asset_ids": [],
@@ -286,7 +286,7 @@
       "svg": "figures/questions/latch-given.svg",
       "png": "figures/questions/latch-given.png",
       "svg_sha256": "7dd7b161b301626213a75ed0e2bb3b0224751c2b2f38ea0f0ab81036d2ae2677",
-      "png_sha256": "5b3af790ac0e654953706725cfefe0aac482003140353c9a2a870b57885a96ef",
+      "png_sha256": "d46587d40ab48b0b6a15c027ba68e0c9106a917772aee442d974e164ed57f40b",
       "w_mm": 70,
       "h_mm": 33.1578947368421,
       "source_asset_ids": [],
@@ -323,7 +323,7 @@
       "derivation": "v1 배포 강의노트/공지사항/Breadboard.pdf sha256=045ae9111b0e36f36a6adb2ef171f1b92ed1d31d7208e9723e4f3c90c34762d4 300dpi 전체 페이지. PDF 열 중심 394,433,563,606,649,692,734,862,904,948,990,1033,1161,1201; 행1=711.8 행63=3352(실험08 팩에서 잰 값). 엔진 JPG 좌표를 개별 선형 대응. verify 와 넷 대조.",
       "answer_exposure": "none",
       "review_status": "pass",
-      "review_notes": "2026-11-12 확대 렌더로 배선 끝점이 홀에 놓이고 14번 +5V, 7번 GND, 1번 S′, 5번 R′, 3→4, 6→2 되먹임인지 확인했어요."
+      "review_notes": "2026-12-03 확대 렌더로 배선 끝점이 홀에 놓이고 14번 +5V, 7번 GND, 1번 S′(+5V 대기), 5번 R′(+5V 대기), 3→4, 6→2 되먹임인지 확인했어요."
     },
     {
       "id": "latch-complete",
@@ -331,8 +331,8 @@
       "role": "solution",
       "svg": "figures/solutions/latch-complete.svg",
       "png": "figures/solutions/latch-complete.png",
-      "svg_sha256": "0b18857247a4679e6bd9441b8c01ff1616985aa8667f056ccfc89486442cf5bf",
-      "png_sha256": "541a4a4ef8267c7c37977d29e1204e61458e309caa2e24764d488755193d213f",
+      "svg_sha256": "df19a2e77a7514504ddf209ac5d2c92b2706170f88f391554e34974026b6a2aa",
+      "png_sha256": "05bf3e3de244b07e20f3a36eb9c59a64fe7aace965199e0ee9ea62a2256959f9",
       "w_mm": 100,
       "h_mm": 141.46833400564745,
       "source_asset_ids": [],
@@ -346,7 +346,7 @@
       "derivation": "v1 배포 강의노트/공지사항/Breadboard.pdf sha256=045ae9111b0e36f36a6adb2ef171f1b92ed1d31d7208e9723e4f3c90c34762d4 300dpi 전체 페이지. PDF 열 중심 394,433,563,606,649,692,734,862,904,948,990,1033,1161,1201; 행1=711.8 행63=3352(실험08 팩에서 잰 값). 엔진 JPG 좌표를 개별 선형 대응. verify 와 넷 대조.",
       "answer_exposure": "present",
       "review_status": "pass",
-      "review_notes": "2026-11-12 확대 렌더로 배선 끝점이 홀에 놓이고 14번 +5V, 7번 GND, 1번 S′, 5번 R′, 3→4, 6→2 되먹임인지 확인했어요."
+      "review_notes": "2026-12-03 확대 렌더로 배선 끝점이 홀에 놓이고 14번 +5V, 7번 GND, 1번 S′(+5V 대기), 5번 R′(+5V 대기), 3→4, 6→2 되먹임인지 확인했어요."
     }
   ]
 }

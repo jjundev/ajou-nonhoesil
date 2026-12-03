@@ -1,6 +1,6 @@
 <div class="layer formal" data-explanation="solve">
-<p>T F/F 블록이 3단 직렬로 이어져 있고 앞 단 출력이 다음 단 클럭으로 들어가므로 <strong>3단 2진 비동기 카운터</strong>이며, 전체 상태 수는 $2^3 = 8$개(0~7)예요. 공통 Reset 뒤 <code>CBA = 000</code>에서 시작해, 교안 p5에 맞춰 하강 엣지 기준을 적용하면 A는 매 외부 CLK, B는 A 하강(2클럭마다), C는 B 하강(4클럭마다)에 반전하여 8번째 하강에서 <code>000</code>으로 돌아와요.</p>
-<div class="note-warn"><p>원문 블록 C 내부의 <code>B, B′</code> 라벨은 인쇄 오기 그대로 두고 위로 뽑힌 C 출력으로 읽어요. 블록도에 엣지 표시가 없으며, 상승 엣지 조건이라면 <code>000→111→110…</code>의 감소 순서가 돼요.</p></div>
+<p>T F/F 블록이 3단 직렬로 이어져 있고 앞 단 출력이 다음 단 클럭으로 들어가므로 <strong>3단 2진 비동기 카운터</strong>이며, 전체 상태 수는 $2^3 = 8$개(0~7)예요. 여기서는 일반 이진수처럼 최상위 비트(MSB) C를 앞, 최하위 비트(LSB) A를 뒤에 적는 <code>CBA</code> 표기를 써요. 공통 Reset 뒤 <code>CBA = 000</code>에서 시작해, 교안 p5에 맞춰 하강 엣지 기준을 적용하면 A는 매 외부 CLK, B는 A 하강(2클럭마다), C는 B 하강(4클럭마다)에 반전하여 8번째 하강에서 <code>000</code>으로 돌아와요.</p>
+<div class="note-warn"><p>원문 블록 C 내부의 <code>B, B′</code> 라벨은 인쇄 오기 그대로 두고 위로 뽑힌 C 출력으로 읽어요. 블록도에 엣지 표시가 없으며, 상승 엣지 조건이라면 <code>000</code>에서 첫 상승 엣지에 A가 <code>0→1</code>로 상승하고 그 상승이 B·C를 연쇄 트리거해 <code>111</code>이 되므로 <code>000→111→110…</code>의 감소 순서가 돼요.</p></div>
 <div class="answer-card" data-explanation-answer="true">
 <h4>정답</h4>
 <p><strong>3단 2진 비동기 카운터(8상태, 0~7)</strong> — 하강 엣지 기준 Reset 뒤 <code>CBA = 000→001→…→111→000</code>으로 A→B→C 차례로 바뀌며 반복해요.</p>

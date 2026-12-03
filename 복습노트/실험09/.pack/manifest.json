@@ -1528,6 +1528,7 @@
     "independent": "not_run",
     "browser": "pass"
   },
+  "workbook_delivery": "pdf",
   "generated_files": [
     ".pack/assets/explanation-panel.css",
     ".pack/assets/explanation-panel.js",
@@ -1608,9 +1609,6 @@
     ".pack/figures/solutions/ram2-bpart1.png",
     ".pack/figures/solutions/ram2-bpart1.svg",
     ".pack/manifest.json",
-    ".pack/problem-explanations/browser-results.json",
-    ".pack/problem-explanations/calculation-results.json",
-    ".pack/problem-explanations/panel-results.json",
     ".pack/problem-explanations/q-apart1.html",
     ".pack/problem-explanations/q-bpart0.html",
     ".pack/problem-explanations/q-bpart1.html",
@@ -1630,17 +1628,11 @@
     ".pack/problem-explanations/q-sram-def.html",
     ".pack/problem-explanations/q-write0.html",
     ".pack/problem-explanations/q-write1.html",
-    ".pack/problem-explanations/summary-audit-compact.md",
-    ".pack/problem-explanations/summary-audit.md",
     ".pack/problem-explanations/table-layout.json",
     ".pack/problem-explanations/검증결과.md",
-    ".pack/problem-explanations/문제설명-summary-validation.json",
-    ".pack/problem-explanations/실험설명-summary-validation.json",
-    ".pack/problem-explanations/축약-브라우저.json",
     ".pack/sections/table-layout.json",
     ".pack/workbook-answers.json",
     ".pack/workbook-problems.json",
-    ".pack/검증결과.md",
     ".pack/실험09_기출문제.md",
     ".pack/실험09_기출풀이.md",
     ".pack/실험09_문제설명.md",
@@ -1650,7 +1642,7 @@
     "실험09_기출문제.pdf",
     "실험09_기출풀이.pdf",
     "실험09_문제설명.html",
-    "실험09_실험설명.html"
-  ],
-  "workbook_delivery": "pdf"
+    "실험09_실험설명.html",
+    ".pack/검증결과.md"
+  ]
 }

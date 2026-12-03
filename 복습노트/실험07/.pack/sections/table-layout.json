@@ -298,6 +298,47 @@
     {
       "key": "t-jk/0",
       "expected_headers": [
+        "J",
+        "K",
+        "Q다음",
+        "동기 JK 동작"
+      ],
+      "columns": [
+        {
+          "role": "input",
+          "kind": "signal",
+          "group": "입력"
+        },
+        {
+          "role": "input",
+          "kind": "signal",
+          "group": "입력"
+        },
+        {
+          "role": "output",
+          "kind": "text",
+          "group": "결과"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": [
+        {
+          "left": 1,
+          "kind": "major"
+        },
+        {
+          "left": 2,
+          "kind": "major"
+        }
+      ]
+    },
+    {
+      "key": "t-jk/1",
+      "expected_headers": [
         "D",
         "J",
         "K",
@@ -343,7 +384,7 @@
       ]
     },
     {
-      "key": "t-jk/1",
+      "key": "t-jk/2",
       "expected_headers": [
         "D",
         "Q이전",
