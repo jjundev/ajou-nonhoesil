@@ -134,3 +134,47 @@ def test_rejects_overbar_claim_without_markup_and_accepts_with_markup():
 
     ok = layer('제어 핀', '<p class="gist"><strong>$\\overline{\\mathrm{LT}}$는 이름 위에 줄이 있어서 L일 때 눌려요.</strong></p>') + SUM.replace('S=0', '$\\overline{\\mathrm{LT}}=\\mathrm{L}$')
     assert reading_structure_errors('t', ok) == []
+
+
+def test_almanac_details_satisfies_summary_body_check():
+    html = (
+        '<div class="layer eli5"><span class="layer-title">74HC03은 풀업 저항으로 1을 만들어요</span>'
+        '<p class="gist"><strong>출력단에 10kΩ 풀업을 달아야 High가 나와요.</strong></p>'
+        '<details class="almanac" id="alm-wired-and">'
+        '<summary><span class="badge supp">심화 원리</span> 오픈 드레인과 wired-AND 추론</summary>'
+        '<p>74HC03은 오픈 드레인 출력이라 묶으면 wired-AND로 동작해요.</p>'
+        '</details></div>'
+        '<div class="sum" hidden><p class="sum-label">외울 규칙</p>'
+        '<ul class="sum-rules"><li><b>74HC03 오픈 드레인</b> → wired-AND 버스 구성 가능</li></ul></div>'
+    )
+    assert reading_structure_errors('t-opendrain', html) == []
+
+
+def test_almanac_hash_navigation_opens_details(tmp_path):
+    playwright = pytest.importorskip('playwright.sync_api')
+    tpl = Path('.claude/skills/logic-lab-review-pack/assets/note-template.html').read_text(encoding='utf-8')
+    toc = '<nav class="toc" aria-label="이 페이지 목차"><ol class="toc-list"><li><a href="#t-a"><span class="toc-title">A</span></a></li><li><a href="#t-b"><span class="toc-title">B</span></a></li></ol></nav>'
+    sec = (
+        '<section id="learning"><h2>실험 이해</h2>'
+        '<article class="topic" id="t-a"><h3>토픽 A</h3><div class="layer eli5"><span class="layer-title">결론 A</span><p class="gist"><strong>핵심 A예요.</strong></p></div></article>'
+        '<article class="topic" id="t-b"><h3>토픽 B</h3><div class="layer eli5"><span class="layer-title">결론 B</span><p class="gist"><strong>핵심 B예요.</strong></p>'
+        '<details class="almanac" id="alm-deep"><summary><span class="badge supp">심화 원리</span> 접힌 설명</summary><p id="alm-inner">안쪽 본문</p></details>'
+        '</div></article></section>'
+    )
+    for k, v in dict(PAGE_TITLE='T', DESCRIPTION='D', BRAND='실험 설명', TITLE='T', SUBTITLE='S', INTRO='I', TOC=toc, SHEET_TOC=toc, SECTIONS=sec, PARTS=sec, FOOTER='', SCRIPTS='', RANGE='r', NOTE_HREF='note.html').items():
+        tpl = tpl.replace('{{' + k + '}}', v)
+    page_file = tmp_path / 'note.html'
+    page_file.write_text(tpl, encoding='utf-8')
+    with playwright.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:
+            pytest.skip(f'Chromium unavailable: {exc}')
+        page = browser.new_page(viewport={'width': 1280, 'height': 800})
+        page.goto(page_file.as_uri() + '#alm-deep')
+        assert page.locator('#t-b').evaluate('el => el.classList.contains("is-current")')
+        assert page.locator('#alm-deep').evaluate('el => el.open === true')
+        page.evaluate('() => { document.getElementById("alm-deep").open = false; location.hash = "#t-a"; }')
+        page.evaluate('() => { location.hash = "#alm-inner"; }')
+        assert page.locator('#alm-deep').evaluate('el => el.open === true')
+        browser.close()
