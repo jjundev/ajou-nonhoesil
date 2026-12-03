@@ -1,0 +1,110 @@
+"""Freeze published packs with a per-file hash ledger kept beside them.
+
+The ledger is `<notes root>/.sealed.json`, keyed by the NFC pack folder name. A copy of a pack
+made elsewhere has no ledger beside it, so it is an ordinary live pack.
+"""
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+import unicodedata
+
+from .navigation_upgrade import _atomic_write
+
+SEAL_FILE = '.sealed.json'
+TEXT_SUFFIXES = {'.html', '.md', '.json', '.css', '.js', '.svg', '.txt'}
+IGNORED = {'.DS_Store'}
+
+
+def file_digest(path: Path) -> str:
+    # 작업 폴더의 줄바꿈은 OS 마다 다르다. 텍스트는 LF 로 맞춰 해시한다.
+    data = Path(path).read_bytes()
+    if Path(path).suffix.lower() in TEXT_SUFFIXES:
+        data = data.replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()
+
+
+def _key(folder: Path) -> str:
+    return unicodedata.normalize('NFC', Path(folder).name)
+
+
+def _ledger_path(folder: Path) -> Path:
+    return Path(folder).parent / SEAL_FILE
+
+
+def _read_ledger(folder: Path) -> dict:
+    path = _ledger_path(folder)
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise ValueError(f'{path}: unreadable seal ledger ({exc})') from None
+    if not isinstance(data, dict):
+        raise ValueError(f'{path}: seal ledger must be an object')
+    return data
+
+
+def _write_ledger(folder: Path, ledger: dict) -> None:
+    path = _ledger_path(folder)
+    data = (json.dumps(ledger, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    if path.exists():
+        _atomic_write(path, data)
+    else:
+        path.write_bytes(data)
+
+
+def _hashes(folder: Path) -> dict:
+    folder = Path(folder)
+    return {
+        unicodedata.normalize('NFC', p.relative_to(folder).as_posix()): file_digest(p)
+        for p in sorted(folder.rglob('*'))
+        if p.is_file() and p.name not in IGNORED
+    }
+
+
+def sealed_entry(folder: Path) -> dict | None:
+    return _read_ledger(folder).get(_key(folder))
+
+
+def check_seal(folder: Path) -> list[str]:
+    entry = sealed_entry(folder)
+    if entry is None:
+        return []
+    recorded, actual = entry['files'], _hashes(folder)
+    changed = sorted(p for p in recorded if p in actual and actual[p] != recorded[p])
+    extra = sorted(p for p in actual if p not in recorded)
+    missing = sorted(p for p in recorded if p not in actual)
+    return ([f'Sealed pack changed: {p}' for p in changed]
+            + [f'Sealed pack extra: {p}' for p in extra]
+            + [f'Sealed pack missing: {p}' for p in missing])
+
+
+def seal(folder: Path, reason: str) -> None:
+    from .checks import check_pack  # checks 가 이 모듈을 import 한다
+    folder = Path(folder)
+    ledger = _read_ledger(folder)
+    if _key(folder) in ledger:
+        raise ValueError(f'이미 봉인된 팩: {_key(folder)}')
+    errors = check_pack(folder)
+    if errors:
+        raise ValueError('; '.join(errors))
+    ledger[_key(folder)] = {'sealed_on': date.today().isoformat(), 'reason': reason, 'files': _hashes(folder)}
+    _write_ledger(folder, ledger)
+
+
+def unseal(folder: Path) -> None:
+    ledger = _read_ledger(folder)
+    if _key(folder) not in ledger:
+        raise ValueError(f'봉인되지 않은 팩: {_key(folder)}')
+    del ledger[_key(folder)]
+    _write_ledger(folder, ledger)
+
+
+def live_packs(notes_root: Path, pattern: str = '실험[0-9][0-9]') -> list[Path]:
+    return [p for p in sorted(Path(notes_root).glob(pattern)) if p.is_dir() and sealed_entry(p) is None]
+
+
+def require_unsealed(folder: Path) -> None:
+    if sealed_entry(folder) is not None:
+        raise ValueError(f'봉인된 팩: {_key(folder)} (unseal 후 다시 실행)')
