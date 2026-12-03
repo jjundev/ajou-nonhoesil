@@ -1,8 +1,9 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>7490이 0으로 강제되는지 판정해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">7490은 Reset 표로 판정해요.</p><p>R0 두 핀이 H이고 R9 중 하나라도 L인 줄을 사용해요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 이렇게 시작해요</span><p>교안 p7 표에 R0와 R9를 대입해요.</p><p><a href="{{NOTE_HREF}}#t-7490">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>T예요. 해당 줄의 QD·QC·QB·QA는 L·L·L·L이에요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>R9 조건을 유지하고 R0 하나만 L로 바꾸면 COUNT 줄로 바뀌어요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>R0는 하나만 H여서는 0을 강제하지 못해요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>강제 조건을 만족하는 행과 COUNT 행을 구분해요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 7490은 Reset 표로 판정해요.</p><p data-summary="recall">R0 두 핀이 H이고 R9 중 하나라도 L인 줄을 사용해요.</p><p>교안 p7 표에 R0와 R9를 대입해요.</p><p>T예요. 해당 줄의 QD·QC·QB·QA는 L·L·L·L이에요.</p><p>R9 조건을 유지하고 R0 하나만 L로 바꾸면 COUNT 줄로 바뀌어요.</p><p>R0는 하나만 H여서는 0을 강제하지 못해요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>교안 p7의 7490 Reset/Count 표에서 $R_0(1) = R_0(2) = \text{H}$이고 $R_9(1), R_9(2)$ 중 하나라도 <code>L</code>이면 비동기 Reset이 걸려 클럭과 무관하게 <code>QD QC QB QA = L L L L</code>을 유지해요. $R_0$ 두 핀 중 하나라도 <code>L</code>로 바꿔야 COUNT 모드가 돼요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>T</strong> — R0 두 핀이 모두 H이고 R9가 L이면 출력이 QD QC QB QA = L L L L로 고정돼요.</p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-7490">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">7490 Reset 표에서 R0(1)=R0(2)=H, R9 중 L 조건은 클럭과 무관하게 L L L L로 고정돼요.</p><p>정답: T</p></div>

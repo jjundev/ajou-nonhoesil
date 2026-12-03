@@ -70,7 +70,7 @@ def test_build_publication_and_explanation_output_are_pdf_only(tmp_path, monkeyp
     assert len(list(destination.glob('*_기출*.pdf'))) == 2
 
     explain = tmp_path / 'explain-stage'
-    prepare_explanation_stage(destination, destination / DATA / 'problem-explanations', explain)
+    prepare_explanation_stage(destination, destination / DATA / 'problem-explanations', explain, explanation_version=2)
     assert not list(explain.glob('*_기출*.html'))
     for path in destination.glob('*_기출*.pdf'):
         assert (explain / path.name).read_bytes() == path.read_bytes()

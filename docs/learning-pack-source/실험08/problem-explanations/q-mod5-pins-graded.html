@@ -1,8 +1,10 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>다섯 상태를 이진수로 표현할 최소 핀 수를 구해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">출력 k개는 최대 2ᵏ개 코드를 표현해요.</p><p>“최소한”이 단서이고, 별도 디코딩 조건이 없어 이진 Q 출력의 수를 구해요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 이렇게 시작해요</span><p>2²=4&lt;5, 2³=8≥5를 적어요.</p><p><a href="{{NOTE_HREF}}#t-decode">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>최소 3개예요. 000·001·010·011·100을 쓰고 101·110·111은 미사용이에요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>두 핀의 00·01·10·11을 다 써도 다섯 번째 상태를 못 적어요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>채점본의 부분 판독은 3개예요. 유사 문항의 5개는 상태별 디코딩 출력으로 보면 성립해요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>사용할 다섯 코드를 직접 적어요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 출력 k개는 최대 2ᵏ개 코드를 표현해요.</p><p data-summary="recall">“최소한”이 단서이고, 별도 디코딩 조건이 없어 이진 Q 출력의 수를 구해요.</p><p>2²=4&lt;5, 2³=8≥5를 적어요.</p><p>최소 3개예요. 000·001·010·011·100을 쓰고 101·110·111은 미사용이에요.</p><p>두 핀의 00·01·10·11을 다 써도 다섯 번째 상태를 못 적어요.</p><p>채점본의 부분 판독은 3개예요. 유사 문항의 5개는 상태별 디코딩 출력으로 보면 성립해요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>출력핀 $k$개는 최대 $2^k$개의 이진 코드를 표현해요. 별도 디코딩 단서 없이 “최소한”의 출력핀을 물었으므로 $2^k \ge 5$를 만족하는 최소 $k$를 구해요. $2^2 = 4 < 5$라 2핀(<code>00, 01, 10, 11</code>)으로는 5번째 상태를 표현할 수 없고, $2^3 = 8 \ge 5$이므로 3핀이면 충분해요(<code>000, 001, 010, 011, 100</code> 사용, <code>101, 110, 111</code> 미사용).</p>
+<p>채점본의 부분 판독 답도 3개이며, 유사 문항의 5개는 상태별 디코딩 출력을 셀 때의 답이에요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>3개</strong> — 5개 상태를 구분하려면 $2^k \ge 5$인 최소 $k = 3$비트가 필요해요(예: 000, 001, 010, 011, 100).</p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-decode">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">이진 Q 출력 k개로 2ᵏ개 상태를 구분하므로 2²=4&lt;5≤2³=8에서 최소 k=3이에요.</p><p>정답: 3개 (000~100 사용)</p></div>

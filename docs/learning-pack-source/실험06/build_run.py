@@ -134,7 +134,7 @@ manifest['note_presentation_version'] = 2
 manifest['note_summary_version'] = 2
 manifest['note_reading_version'] = 1
 manifest['review_presentation_version'] = 2
-manifest['problem_explanation_version'] = 2
+manifest['problem_explanation_version'] = 3
 manifest['explanation_checks'] = dict(CHK)
 if FINAL:
     (RUN / '검증결과.md').write_bytes((Path(__file__).parent / '검증결과.md').read_bytes())

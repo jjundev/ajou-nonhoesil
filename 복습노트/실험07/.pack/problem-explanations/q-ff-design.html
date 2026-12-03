@@ -1,8 +1,13 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>7476 칩 수와 JK 수를 구하고, D 플립플롭으로 회로를 그려요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">저장 칸 수와 칩 수</p><p>4비트에 저장 칸 4개가 필요하고, 7476 한 칩에는 JK가 두 개예요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>칩 수는 4÷2부터 계산해요.</p><p><a href="{{NOTE_HREF}}#t-jk">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>① JK 4개, 7476 2개예요. ② S→D0, Q0→D1, Q1→D2, Q2→D3을 연결해요. 네 CLK는 공통이고 Q0~Q3가 병렬 출력이에요. 제시된 D 기호는 상승 엣지예요.</p><figure class="figure"><img src=".pack/figures/solutions/shift-complete.png" width="500" alt="4단 SIPO 완성 회로"></figure></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>검산용 초기값 0000에 입력 1, 0을 주면 1000→0100이에요. Q→D 연결은 3개예요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>소문항 ②는 D F/F로 그려요. 원문에 초기 상태는 주어지지 않았어요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>JK 수와 칩 수를 적고 네 D F/F의 데이터선과 공통 클록을 그려요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 저장 칸 수와 칩 수</p><p data-summary="recall">4비트에 저장 칸 4개가 필요하고, 7476 한 칩에는 JK가 두 개예요.</p><p>첫 실행: 칩 수는 4÷2부터 계산해요.</p><p>결론: ① JK 4개, 7476 2개예요. ② S→D0, Q0→D1, Q1→D2, Q2→D3을 연결해요. 네 CLK는 공통이고 Q0~Q3가 병렬 출력이에요. 제시된 D 기호는 상승 엣지예요.</p><p>검산: 검산용 초기값 0000에 입력 1, 0을 주면 1000→0100이에요. Q→D 연결은 3개예요.</p><p>주의: 소문항 ②는 D F/F로 그려요. 원문에 초기 상태는 주어지지 않았어요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p><strong>(1) 소자 개수:</strong> 플립플롭 1개가 1비트를 저장하므로 4비트에는 JK F/F 4개가 필요해요. 7476 칩 하나에는 JK F/F가 2개 들어 있으므로 필요한 칩 수는 $4 \div 2 = 2$개예요.</p>
+<p><strong>(2) 4비트 SIPO 설계:</strong> 주어진 상승 엣지 D F/F 4개를 나란히 두고 직렬 입력 $S \to D_0$, 단 간 연결 $Q_0 \to D_1$, $Q_1 \to D_2$, $Q_2 \to D_3$(총 3개)으로 이어 한 엣지마다 한 칸씩 옮겨요. 네 개의 CLK는 하나의 공통 클록으로 묶고, 병렬 출력은 각 단의 $Q_0 \sim Q_3$에서 동시에 뽑아요. 검산용 초기값 <code>0000</code>에 <code>1</code>, <code>0</code>을 넣으면 상승 엣지마다 <code>1000</code>→<code>0100</code>으로 이동해요.</p>
+<div class="note-warn"><p>(2)는 7476이 아니라 문제에 주어진 D F/F 기호로 그려요. 원문에 초기화 조건이 없으므로 초기 상태는 임의로 <code>0000</code>이라 단정하지 않아요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>1)</strong> 7476 칩 <strong>2개</strong>, JK F/F <strong>4개</strong></p>
+<p><strong>2)</strong> 상승 엣지 D F/F 4개를 $S \to D_0$, $Q_0 \to D_1$, $Q_1 \to D_2$, $Q_2 \to D_3$로 직렬 연결하고, 모든 CLK를 공통 클록으로 묶으며 각 $Q_0 \sim Q_3$를 병렬 출력으로 인출해요.</p>
+<figure class="figure"><img src=".pack/figures/solutions/shift-complete.png" width="500" alt="4단 SIPO 완성 회로"></figure>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-jk">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">4비트는 F/F 4개(7476 2칩), SIPO는 $Q \to D$ 직렬 연결·공통 CLK·$Q_0 \sim Q_3$ 병렬 출력이에요.</p><p>정답: 1) 7476 2개·JK 4개 / 2) 4단 D F/F SIPO 완성 회로</p></div>

@@ -1,1 +1,10 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>Rf를 두 배로 했을 때 출력을 판정해요.</p></div><div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">Vout ∝ Rf</p><p>선형 동작에서 Vout=−(Rf/R1)·Vin이고 Rf만 바뀌어요.</p></div><div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 이렇게 시작해요</span><p>기존 Rf와 두 배 Rf를 같은 식에 넣어요.</p><p><a href="{{NOTE_HREF}}#t-opamp">필요한 개념으로 돌아가요</a></p></div><div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>T예요. 출력이 포화되지 않으면 출력 크기도 두 배예요.</p></div><div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>R1=1.5kΩ, Vin=1V에서 Rf를 4.5→9kΩ으로 바꾸면 −3→−6V예요.</p></div><div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>성립 조건은 출력이 공급 전압 안에 있는 것이에요. 포화하면 더 커지지 않아요.</p></div><div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>나머지 값을 고정해 두 출력을 계산해요.</li></ol></div><div class="sum" hidden><p><strong>떠올릴 것:</strong> Vout ∝ Rf</p><p data-summary="recall">선형 동작에서 Vout=−(Rf/R1)·Vin이고 Rf만 바뀌어요.</p><p>첫 실행 · 기존 Rf와 두 배 Rf를 같은 식에 넣어요.</p><p>결론 · T예요. 출력이 포화되지 않으면 출력 크기도 두 배예요.</p><p>검산 · R1=1.5kΩ, Vin=1V에서 Rf를 4.5→9kΩ으로 바꾸면 −3→−6V예요.</p><p>성립 조건은 출력이 공급 전압 안에 있는 것이에요. 포화하면 더 커지지 않아요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>반전 증폭기의 출력은 $V_{\text{out}} = -(R_f/R_1)V_{\text{in}}$이므로 $R_1$과 $V_{\text{in}}$을 고정하고 출력이 공급 전압 안에 있어 포화하지 않으면 $|V_{\text{out}}|$은 $R_f$에 비례해요.</p>
+<p>예를 들어 $R_1 = 1.5\text{ k}\Omega$, $V_{\text{in}} = 1\text{ V}$에서 $R_f$를 $4.5\text{ k}\Omega \to 9\text{ k}\Omega$로 2배 늘리면 $V_{\text{out}}$은 $-3\text{ V} \to -6\text{ V}$로 크기도 2배가 돼요(포화하면 더 커지지 않아요).</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>T</strong> — 포화하지 않는 선형 범위에서 $V_{\text{out}} = -(R_f/R_1)V_{\text{in}}$이므로 $R_f$가 2배이면 $|V_{\text{out}}|$도 2배예요.</p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-opamp">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">선형 동작에서 $V_{\text{out}} = -(R_f/R_1)V_{\text{in}} \propto R_f$예요.</p><p>정답: T</p></div>

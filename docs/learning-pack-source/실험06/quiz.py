@@ -2,7 +2,6 @@
 import json
 from pathlib import Path
 from h import p, table
-from recall import QUIZ_EXPLANATION
 
 MAN = 's-a9792f60486135b0'
 BOARD = 's-df4e3850c9b9d3a3'
@@ -106,40 +105,103 @@ def workbook(item):
         obj['problem_figures']=['q-qp-e06-board-01-circuit']
     return obj
 
-# Summary-only conditions; question, recall body and workbook data stay independent.
-SUMMARY_NOTES = {'q-qp-e06-tf-01': '정상 상태로 초기화된 이상 래치의 E=0·전파 지연 뒤 안정 상태 조건이에요. 유지는 Q=0을 뜻하지 않아요.',
- 'q-qp-e06-tf-02': '이상적인 D 래치에서 전파 지연 뒤의 안정 출력을 보는 조건이며, 엣지형 D 플립플롭과 구분해요.',
- 'q-qp-e06-tf-03': 'SET·RESET 둘 다 High로 비동기 제어를 해제하고 입력 setup/hold 조건을 만족할 때의 판단이에요.',
- 'q-qp-e06-tf-04': 'E=S=R=1을 유지한 전파 지연 뒤 조건이에요. 부정 X는 입력 don’t-care나 Q=0이 아니며 동시 해제 뒤 상태도 보장 못 해요.',
- 'q-qp-e06-blank-01': '정상 초기화·E=1인 Enable SR의 High 활성 명령 조건이에요. Enable 없는 기본 NAND의 Low 활성 표와 섞지 않아요.',
- 'q-qp-e06-blank-03': '안정 입력의 교안 74HC76 조건이고 SET·RESET을 동시에 0으로 넣지 않아요.',
- 'q-qp-e06-board-01': '전원을 끄고 결선하고 입력은 0V/+5V에 고정해 띄우지 않아요. 출력은 고입력 임피던스 계측기로 관찰하며 LED·저항은 추가하지 않아요. 중앙 홈 '
-                      '양쪽은 분리되고 교차선은 접속점 없으면 연결되지 않아요. 출력끼리 결합·전원 레일 단락을 피해요.',
- 'q-qp-e06-short-01': '먼저 E=1·S=1·R=0으로 Set한 뒤 S=R=0인 안정 상태를 설명해요. 전원이 차단되어도 영구 보존된다는 뜻은 아니에요.',
- 'q-qp-e06-short-02': 'High는 Set 명령이 아니라 비동기 제어 비활성이며 두 제어의 동시 Low는 정상 사용에서 제외해요.'}
+# Concise v3 explanation specs per quiz item suffix: (body_html, answer_html, sum_lead, sum_answer, warn_html_or_None)
+V3_QUIZ = {
+    'tf-01': (
+        p('E가 두 앞단 NAND의 공통 입력이므로 E=0이면 앞단 출력이 (S·0)′=(R·0)′=1로 고정돼요. 저장부 교차 NAND로 Set·Reset 명령이 들어가지 않으므로 초기 Q가 0이든 1이든 직전 안정 상태를 유지해요(유지는 Q=0이 아니라 직전 값 보존이에요).'),
+        p('<strong>T</strong> — E=0이면 앞단 출력이 모두 1로 차단되어 S·R이 바뀌어도 직전 Q를 유지해요.'),
+        'E=0이면 앞단 NAND 출력이 모두 1로 고정되어 S·R 변화가 차단되고 직전 Q를 유지해요.',
+        'T',
+        None,
+    ),
+    'tf-02': (
+        p('D 래치는 엣지 트리거 D 플립플롭과 달리 레벨 트리거 소자예요. E=1인 동안 S=D, R=D′이 그대로 전달되므로 D가 0에서 1로 바뀌면 (S,R)=(1,0) Set 명령이 들어가 전파 지연 뒤 Q=1이 돼요.'),
+        p('<strong>T</strong> — D 래치는 레벨 트리거이므로 E=1 동안 클록 엣지 없이도 D=1이 Q=1로 바로 반영돼요.'),
+        'D 래치는 레벨 트리거라 E=1 동안 D 변화가 엣지 없이 안정 출력 Q에 반영돼요.',
+        'T',
+        None,
+    ),
+    'tf-03': (
+        p('SET·RESET이 모두 High이고 setup/hold 조건을 만족하는 정상 모드에서 J=K=1이면 유효 엣지마다 Q가 반전(Toggle)해요. 다만 교안의 74HC76은 하강 엣지(↓, 1→0) 동작 소자이므로 CLK가 0→1로 오르는 상승 엣지(↑)에서는 직전 Q를 유지해요.'),
+        p('<strong>F</strong> — 교안의 74HC76은 하강 엣지(↓)에서 동작하므로 상승 엣지(0→1)에서는 반전하지 않아요.'),
+        '74HC76은 하강 엣지(↓) 소자라 J=K=1이어도 상승 엣지(0→1)에서는 직전 Q를 유지해요.',
+        'F',
+        None,
+    ),
+    'tf-04': (
+        p('E=S=R=1이면 두 앞단 NAND가 모두 (1·1)′=0을 내고, 저장부 교차 NAND는 입력에 0이 있으면 출력이 1이므로 전파 지연 뒤 Q=1, Q′=1이 돼요. 두 출력이 같아 보수 관계가 깨지는 부정 상태예요.'),
+        p('<strong>F</strong> — E=S=R=1에서는 Q=Q′=1이 되어 Q′이 Q의 보수가 아니에요.'),
+        'E=S=R=1이면 앞단 출력이 모두 0이 되어 저장부가 Q=Q′=1을 내므로 보수 관계가 깨져요.',
+        'F',
+        p('진리표의 부정 X를 입력 don’t-care나 Q=0으로 해석하지 않아요. 이 상태에서 동시에 해제한 뒤의 상태도 보장하지 않아요.'),
+    ),
+    'blank-01': (
+        p('정상 초기화된 Enable SR 래치(E=1)는 앞단 NAND가 극성을 뒤집어 바깥 S·R이 Active High 명령으로 동작해요. (1,0)은 위 앞단만 0이라 Q=1(Set), (0,1)은 아래 앞단만 0이라 Q=0(Reset), (0,0)은 두 앞단이 모두 1이라 직전 Q(0이면 0, 1이면 1)를 유지해요.'),
+        p('<strong>① Set, ② Reset, ③ 유지</strong>'),
+        'E=1인 Enable SR 래치는 Active High라 10 Set, 01 Reset, 00 유지예요.',
+        '① Set, ② Reset, ③ 유지',
+        p('Enable 없는 기본 교차 NAND 래치의 Active Low 입력표와 섞어 쓰지 않아요.'),
+    ),
+    'blank-02': (
+        p('S=D일 때 R=D′(보수)로 묶어야 S와 R이 동시에 1이 되는 금지 입력을 막아요. E=1이면 D=0에서 (0,1) Reset, D=1에서 (1,0) Set이라 Q=D가 되고, E=0이면 앞단이 차단되어 현재 D와 무관하게 직전 출력 Q이전을 유지해요.'),
+        p('<strong>① D′, ② D, ③ Q이전</strong> (①은 D의 보수·NOT D·D̄도 인정해요.)'),
+        'R=D′으로 금지 입력을 막고, E=1이면 Q=D, E=0이면 직전 출력 Q이전을 유지해요.',
+        '① D′, ② D, ③ Q이전',
+        None,
+    ),
+    'blank-03': (
+        p('74HC76의 SET·RESET은 Active Low 비동기 입력이라 J·K의 클록 동작을 보려면 둘 다 High(1)로 비활성화해야 해요. RESET=0이면 클록·J·K와 무관하게 비동기 리셋이 우선해 Q=0이고, 둘 다 1인 정상 모드에서 J=K=1이면 유효 하강 엣지(↓)마다 직전 값의 보수로 반전(Toggle)해요.'),
+        p('<strong>① High, ② 0, ③ 보수</strong> (①은 1·H, ③은 반전값·NOT Q도 인정해요.)'),
+        'Active Low 비동기 제어는 High로 해제하고, RESET=0이면 즉시 0, 정상 ↓에서 JK=11은 보수예요.',
+        '① High, ② 0, ③ 보수',
+        p('RESET=0일 때 Toggle 공식을 먼저 적용하지 않으며, SET·RESET을 동시에 0으로 넣지 않아요.'),
+    ),
+    'board-01': (
+        p('74HC00(DIP-14)의 노치 옆 1번 핀을 기준으로 전원(14번 +5V, 7번 GND)부터 연결해요. 앞단 두 NAND(1·2→3, 4·5→6)에 S→1, 공통 E→2·4, R→5를 넣고 출력 3·6을 저장부 두 NAND(9·10→8, 12·13→11)의 입력 9·13으로 넘겨요.')
+        + p('저장부 출력 Q(8)과 Q′(11)을 반대쪽 게이트 입력 12와 10으로 교차 되먹임하고, 고입력 임피던스 계측기로 8·11번을 관측해요(LED·저항 추가 없음, 4개 게이트 모두 사용해 미사용 핀 없음).'),
+        BOARD_NET_TABLE
+        + '<figure class="figure">'
+        + BOARD_SOLUTION_IMAGE.replace('src="figures/', 'src=".pack/figures/').replace(' style="max-width:100%;height:auto"', '')
+        + '</figure>'
+        + p('예시 점퍼는 초기 입력을 0V로 그렸어요. 칩이나 점퍼 위치가 달라도 위 연결표와 같은 넷이면 정답이에요.'),
+        '74HC00의 전원·공통 E(2·4)·앞단(3–9, 6–13)·교차 되먹임(8–12, 11–10)을 넷 단위로 결선해요.',
+        '14→+5V, 7→GND; S→1, E→2·4, R→5; 3→9, 6→13, 8→12, 11→10; Q=8, Q′=11',
+        p('전원을 끄고 배선하며 입력은 0V 또는 +5V에 고정해 띄우지 않아요. 중앙 홈 양쪽(a~e와 f~j)은 분리되고 접속점 없는 교차선은 도통하지 않아요. 출력끼리 묶거나 전원 레일을 단락하지 않아요.'),
+    ),
+    'short-01': (
+        p('E=1, S=1, R=0이면 위 앞단 출력 0, 아래 앞단 출력 1이 되어 Q=1, Q′=0(Set)이 돼요. 이후 S=R=0으로 돌아오면 앞단 두 출력이 모두 1이 되어 저장부 식 Q=(1·Q′)′, Q′=(1·Q)′에 (1,0)을 넣어도 같은 출력이 유지돼요. E=0이면 S·R과 무관하게 앞단 출력이 모두 1로 차단되어 직전 상태를 지켜요.'),
+        p('<strong>Set으로 Q=1이 돼요. S=R=0으로 돌아와도 교차 되먹임이 Q=1, Q′=0을 유지해요. E=0이면 S·R의 변화가 저장부에 전달되지 않아 직전 상태를 지켜요.</strong>'),
+        'Set 뒤 앞단이 1·1로 돌아와도 교차 NAND가 Q=1, Q′=0을 서로 지지하고 E=0은 외부 변화를 차단해요.',
+        'Set으로 Q=1 → S=R=0에서 교차 되먹임 유지 → E=0에서 S·R 차단',
+        p('“전기가 남아 있어서”만으로는 되먹임 원리를 설명하지 못하며, 전원이 끊겨도 영구 보존되는 뜻은 아니에요.'),
+    ),
+    'short-02': (
+        p('74HC76의 SET·RESET은 Active Low(0에서 활성) 비동기 제어이므로 하나라도 Low이면 클록과 J·K보다 우선해 즉시 Q를 강제해요(SET만 Low→Q=1, RESET만 Low→Q=0). J·K에 따른 정상 클록 동작을 관찰하려면 둘 다 High로 비활성화해야 하며, 이때 교안의 74HC76은 하강 엣지(↓)에서 J·K에 따라 Q를 갱신해요.'),
+        p('<strong>SET·RESET은 Active Low 비동기 제어이므로 둘 다 High로 두어 비활성화해요. SET만 Low이면 Q=1, RESET만 Low이면 Q=0이며 클록보다 우선해요. 둘 다 High일 때 교안의 74HC76은 하강 엣지에서 J·K에 따라 Q를 갱신해요.</strong>'),
+        'Active Low 비동기 제어는 둘 다 High로 해제해야 하강 엣지의 J·K 동작을 볼 수 있어요.',
+        'SET=RESET=High로 비활성화 → SET=0이면 Q=1, RESET=0이면 Q=0(우선) → 정상 모드 하강 엣지(↓) 갱신',
+        p('High가 Set 명령이라는 뜻은 아니며, 두 제어의 동시 Low는 정상 사용 조건에서 제외해요.'),
+    ),
+}
 
 
 def explanation(item):
-    typ,suffix,title,topic,page,condition,ask,answer,reason,check,pitfall=item
-    cue, concept, first_step, task, reasoning, retry = QUIZ_EXPLANATION[suffix]
-    recall = p(concept)
-    start = p(first_step) + f'<p>개념으로 돌아가기: <a href="{{{{NOTE_HREF}}}}#{topic}">해당 동작 원리</a></p>'
-    solve = p(reasoning)
-    summary_answer = f'{answer} — {reasoning}' if typ == 'true_false' else answer
-    if typ == 'breadboard':
-        image = BOARD_SOLUTION_IMAGE.replace('src="figures/', 'src=".pack/figures/').replace(' style="max-width:100%;height:auto"', '')
-        solve += BOARD_NET_TABLE + '<figure class="figure">' + image + '</figure>'
-        solve += p('예시 점퍼는 초기 0이에요. 같은 넷이면 칩이나 점퍼 위치는 달라도 돼요.')
-        answer = '완성 연결표의 각 핀과 그림의 관측점을 대조해요.'
-    def layer(key,cls,label,html):return f'<div class="layer {cls}" data-explanation="{key}"><span class="layer-title">{label}</span>{html}</div>'
-    pid = 'q-qp-e06-' + suffix
-    summary_note = p(SUMMARY_NOTES[pid]) if pid in SUMMARY_NOTES else ''
-    return (layer('understand','eli5','이 문제에서 할 일',p(task))+
-      layer('recall','formal','이 문제를 봤을 때 떠올릴 개념과 공식',f'<p class="lead cue">{cue}</p>'+recall)+
-      layer('start','formal','첫 줄을 이렇게 시작해요',start)+layer('solve','formal','이유를 따라 완성해요',solve)+
-      layer('verify','formal','완성 답과 검산',p(answer)+p(check))+layer('pitfall','warn','이 실수를 피하세요',p(pitfall))+
-      layer('retry','formal','설명을 닫고 다시 풀어요',f'<ol><li>{retry}</li></ol>')+
-      f'<div class="sum" hidden><p><strong>떠올릴 것:</strong> {cue}</p><p data-summary="recall">{concept}</p><p>답: {summary_answer}</p><p>검산: {check}</p>{summary_note}</div>')
+    typ, suffix, title, topic, page, condition, ask, answer, reason, check, pitfall = item
+    body, ans_html, sum_lead, sum_ans, warn = V3_QUIZ[suffix]
+    warn_html = f'<div class="note-warn">{warn}</div>' if warn else ''
+    return (
+        '<div class="layer formal" data-explanation="solve">'
+        f'{body}{warn_html}'
+        '<div class="answer-card" data-explanation-answer="true">'
+        f'<h4>정답</h4>{ans_html}'
+        '</div>'
+        f'<p class="concept-ref"><a href="{{{{NOTE_HREF}}}}#{topic}">관련 개념 보기</a></p>'
+        '</div>'
+        '<div class="sum" hidden>'
+        f'<p class="sum-lead">{sum_lead}</p>'
+        f'<p>정답: {sum_ans}</p>'
+        '</div>'
+    )
 
 E={'q-qp-e06-'+i[1]:explanation(i) for i in ITEMS}
 

@@ -1,8 +1,9 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>필요한 JK 플립플롭 수를 답해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">독립 비트당 저장 칸 하나</p><p>각 JK가 비트 하나를 기억하므로 비트 수와 저장 칸 수가 같아요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>6비트에 대응하는 저장 칸을 하나씩 표시해요.</p><p><a href="{{NOTE_HREF}}#t-memory">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>필요한 JK F/F는 6개예요. 7476이라면 한 칩의 두 칸을 써서 3칩에 담아요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>7476 3칩×칩당 2개=6개로 역산해요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>문제가 세는 대상은 칩 안의 JK예요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>비트 수를 적고 답의 단위를 F/F 개로 써요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 독립 비트당 저장 칸 하나</p><p data-summary="recall">각 JK가 비트 하나를 기억하므로 비트 수와 저장 칸 수가 같아요.</p><p>첫 실행: 6비트에 대응하는 저장 칸을 하나씩 표시해요.</p><p>결론: 필요한 JK F/F는 6개예요. 7476이라면 한 칩의 두 칸을 써서 3칩에 담아요.</p><p>검산: 7476 3칩×칩당 2개=6개로 역산해요.</p><p>주의: 문제가 세는 대상은 칩 안의 JK예요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>플립플롭 1개가 독립된 1비트를 저장하므로 6비트 시프트 레지스터에는 저장 칸 6개가 필요해요. 7476 계열처럼 한 칩에 JK가 2개 들어 있는 IC를 쓰면 칩은 3개($3 \times 2 = 6$)지만, 이 문항은 칩 수가 아니라 JK 플립플롭 자체의 개수를 물어요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>JK 플립플롭 6개</strong></p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-memory">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">1비트당 플립플롭 1개이며, 칩 수(3개)와 F/F 수(6개)를 구분해요.</p><p>정답: JK 플립플롭 6개</p></div>

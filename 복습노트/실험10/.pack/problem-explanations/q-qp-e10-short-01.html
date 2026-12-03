@@ -1,1 +1,11 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>3번 핀 분압기가 계단을 보이게 하는 이유를 써요.</p></div><div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">음전원이 GND → 출력은 0V 아래로 못 가요</p><p>음전원이 GND라 음의 출력이 필요한 구간에서는 포화돼요.</p></div><div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 이렇게 시작해요</span><p>V+=GND일 때 Vout=−Rf·Σ(Vi/Ri)의 부호를 봐요.</p><p><a href="{{NOTE_HREF}}#t-dac">필요한 개념으로 돌아가요</a></p></div><div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>V+=GND면 계산상 출력이 0V 이하여서 실제 출력은 하한에 붙어요. 분압기로 V+를 높이면 출력도 위로 옮겨져 카운트에 따라 내려오는 계단이 나타나요.</p></div><div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>카운트가 커져 전류 합이 양수가 되면 V+=GND에서 계산한 출력은 음수예요.</p></div><div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>“증폭률을 키우려고”는 틀려요. 이득은 Rf와 가지 저항이 정해요.</p></div><div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>GND에서 포화되는 이유와 기준을 올린 효과를 이어 써요.</li></ol></div><div class="sum" hidden><p><strong>떠올릴 것:</strong> 음전원이 GND → 출력은 0V 아래로 못 가요</p><p data-summary="recall">음전원이 GND라 음의 출력이 필요한 구간에서는 포화돼요.</p><p>첫 실행 · V+=GND일 때 Vout=−Rf·Σ(Vi/Ri)의 부호를 봐요.</p><p>결론 · V+가 GND면 출력이 하한에 붙어요. 분압기로 V+를 올려 계단이 나타나게 해요.</p><p>검산 · 카운트가 커져 전류 합이 양수가 되면 V+=GND에서 계산한 출력은 음수예요.</p><p>“증폭률을 키우려고”는 틀려요. 이득은 Rf와 가지 저항이 정해요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>반전 가산증폭기에서 $V_+ = 0\text{ V}$(GND)이면 양의 입력 전류 합에 대해 $V_{\text{out}} = -R_f \sum(V_i/R_i) \le 0\text{ V}$가 돼요.</p>
+<p>그런데 LM741의 음전원(4번)이 GND라 실제 출력은 0V 아래로 내려가지 못하고 하한에 붙어요. 3번($V_+$)에 전압 분배기를 연결해 기준 전압을 위로 올리면 출력 전체가 0V 위쪽으로 옮겨져 카운트에 따라 내려가는 계단이 나타나요.</p>
+<div class="note-warn"><p>“증폭률을 키우려고”라고 쓰면 틀려요. 이득은 $R_f$와 가지 저항이 정하고, 분배기는 출력 기준(오프셋)을 올리는 역할이에요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p>반전 가산증폭기는 $V_+$가 GND이면 $V_{\text{out}} = -R_f \sum(V_i/R_i)$로 출력이 0V 이하가 되는데, LM741의 음전원이 GND라 0V 아래로 내려갈 수 없어 포화되어 계단이 나오지 않아요. 분배기로 $V_+$를 높이면 출력이 0V보다 높은 쪽에서 움직여 카운트에 따라 내려가는 계단이 보여요.</p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-dac">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">음전원이 GND라 $V_+ = 0\text{ V}$면 출력이 하한에 포화되므로, 분배기로 $V_+$ 기준을 올려요.</p><p>정답: 0V 아래 출력 불가로 분배기로 $V_+$를 높여 0V 위에서 내려가는 계단이 나오게 함</p></div>

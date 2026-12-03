@@ -1,8 +1,11 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>JK로 앞 단계의 값을 복사하는 입력을 정해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">JK의 Reset과 Set</p><p>다음 Q가 이전 Q와 무관하게 D=0이면 Reset, D=1이면 Set이어야 해요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>D=0에 JK=01, D=1에 JK=10을 대응시켜요.</p><p><a href="{{NOTE_HREF}}#t-jk">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>비동기 SET·RESET을 비활성으로 두고 J=D, K=NOT D로 연결하면 유효 엣지에서 Q다음=D예요. 첫 칸 D에는 SER, 이후에는 앞 단계 Q를 넣어요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>D와 이전 Q의 네 조합에서 다음 Q는 (0, 0, 1, 1)이에요. D=0의 두 경우부터 세어요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>보충 예상문항이에요. J=K=1은 반전 동작이에요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>D를 0·1로 두고 이전 Q에 상관없이 복사하도록 JK를 정해요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> JK의 Reset과 Set</p><p data-summary="recall">다음 Q가 이전 Q와 무관하게 D=0이면 Reset, D=1이면 Set이어야 해요.</p><p>첫 실행: D=0에 JK=01, D=1에 JK=10을 대응시켜요.</p><p>결론: 비동기 SET·RESET을 비활성으로 두고 J=D, K=NOT D로 연결하면 유효 엣지에서 Q다음=D예요. 첫 칸 D에는 SER, 이후에는 앞 단계 Q를 넣어요.</p><p>검산: D와 이전 Q의 네 조합에서 다음 Q는 (0, 0, 1, 1)이에요. D=0의 두 경우부터 세어요.</p><p>주의: 보충 예상문항이에요. J=K=1은 반전 동작이에요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>시프트 레지스터의 각 칸은 이전 상태 $Q_{\text{이전}}$과 무관하게 들어온 비트 $D$를 그대로 복사($Q_{\text{다음}}=D$)해야 해요. 비동기 $\overline{\text{SET}}$·$\overline{\text{RESET}}$이 비활성일 때, JK 특성에서 $D=0$이면 Reset($J=0, K=1$), $D=1$이면 Set($J=1, K=0$)이 되도록 $J=D$, $K=\overline{D}$로 연결해요.</p>
+<p>이렇게 묶으면 $(D, Q_{\text{이전}})$의 네 조합 $(0,0),(0,1),(1,0),(1,1)$에서 $Q_{\text{다음}}$이 차례로 $(0,0,1,1)$이 되어 D F/F처럼 동작해요. 실제 시프트 레지스터에서는 첫 칸에 $J_0=S, K_0=\overline{S}$를 넣고, 이후 칸은 앞 단의 $Q$와 $\overline{Q}$를 각각 다음 단의 $J$와 $K$에 연결해요.</p>
+<div class="note-warn"><p>보충 예상문항이에요. $J=K=1$은 Set이 아니라 반전(Toggle)이므로 $J$와 $K$를 같은 신호로 묶으면 복사 칸이 되지 않아요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>$J=D$, $K=\overline{D}$</strong>로 서로 보수 입력을 넣어 유효 엣지에서 $Q_{\text{다음}}=D$가 되도록 데이터 복사 단계를 만들어요. (첫 칸은 직렬 입력 $S$와 $\overline{S}$, 다음 칸부터는 앞 단의 $Q$와 $\overline{Q}$를 연결해요.)</p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-jk">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">비동기 제어 비활성 시 $D=0 \to JK=01$, $D=1 \to JK=10$으로 복사해요.</p><p>정답: $J=D$, $K=\overline{D}$로 데이터 복사 단계를 만들어요.</p></div>

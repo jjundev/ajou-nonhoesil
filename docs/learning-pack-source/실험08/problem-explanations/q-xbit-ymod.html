@@ -1,8 +1,11 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>단 수, 모듈러스, 순환 순서를 구해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">T 블록 수와 앞 출력→뒤 CLK 연결을 확인해요.</p><p>공통 Reset 뒤부터 세요. 엣지는 블록도에 없으므로 교안 p5에 맞춰 하강으로 가정하면 A가 LSB인 증가 카운터예요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 이렇게 시작해요</span><p>T 블록 3개에서 2³=8을 적어요.</p><p><a href="{{NOTE_HREF}}#t-toggle">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>3단 2진 비동기 카운터예요. A는 외부 CLK마다, B는 A 하강마다, C는 B 하강마다 반전해 CBA=000→001→…→111→000, 값은 0~7을 반복해요.</p><div class="table-wrap"><table><thead><tr><th>CLK 하강</th><th>C B A</th><th>값</th></tr></thead><tbody><tr><td>시작</td><td>000</td><td>0</td></tr><tr><td>1</td><td>001</td><td>1</td></tr><tr><td>2</td><td>010</td><td>2</td></tr><tr><td>3</td><td>011</td><td>3</td></tr><tr><td>4</td><td>100</td><td>4</td></tr><tr><td>5</td><td>101</td><td>5</td></tr><tr><td>6</td><td>110</td><td>6</td></tr><tr><td>7</td><td>111</td><td>7</td></tr><tr><td>8</td><td>000</td><td>0</td></tr></tbody></table></div></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>A·B·C가 각각 외부 CLK 1·2·4번 간격으로 반전하므로 여덟 번째에 모두 0이에요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>원문 C 블록의 B·B′ 라벨은 C의 출력으로 읽어요. 상승 엣지 조건이라면 000→111→110… 순서예요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>CBA의 자리 순서와 엣지 조건을 써 놓고 상태를 세어요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> T 블록 수와 앞 출력→뒤 CLK 연결을 확인해요.</p><p data-summary="recall">공통 Reset 뒤부터 세요. 엣지는 블록도에 없으므로 교안 p5에 맞춰 하강으로 가정하면 A가 LSB인 증가 카운터예요.</p><p>T 블록 3개에서 2³=8을 적어요.</p><p>3단 2진 비동기 카운터예요. A는 외부 CLK마다, B는 A 하강마다, C는 B 하강마다 반전해 CBA=000→001→…→111→000, 값은 0~7을 반복해요.</p><p>A·B·C가 각각 외부 CLK 1·2·4번 간격으로 반전하므로 여덟 번째에 모두 0이에요.</p><p>원문 C 블록의 B·B′ 라벨은 C의 출력으로 읽어요. 상승 엣지 조건이라면 000→111→110… 순서예요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>T F/F 블록이 3단 직렬로 이어져 있고 앞 단 출력이 다음 단 클럭으로 들어가므로 <strong>3단 2진 비동기 카운터</strong>이며, 전체 상태 수는 $2^3 = 8$개(0~7)예요. 공통 Reset 뒤 <code>CBA = 000</code>에서 시작해, 교안 p5에 맞춰 하강 엣지 기준을 적용하면 A는 매 외부 CLK, B는 A 하강(2클럭마다), C는 B 하강(4클럭마다)에 반전하여 8번째 하강에서 <code>000</code>으로 돌아와요.</p>
+<div class="note-warn"><p>원문 블록 C 내부의 <code>B, B′</code> 라벨은 인쇄 오기 그대로 두고 위로 뽑힌 C 출력으로 읽어요. 블록도에 엣지 표시가 없으며, 상승 엣지 조건이라면 <code>000→111→110…</code>의 감소 순서가 돼요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>3단 2진 비동기 카운터(8상태, 0~7)</strong> — 하강 엣지 기준 Reset 뒤 <code>CBA = 000→001→…→111→000</code>으로 A→B→C 차례로 바뀌며 반복해요.</p>
+<div class="table-wrap"><table><thead><tr><th>CLK 하강</th><th>C B A</th><th>값</th></tr></thead><tbody><tr><td>시작</td><td>000</td><td>0</td></tr><tr><td>1</td><td>001</td><td>1</td></tr><tr><td>2</td><td>010</td><td>2</td></tr><tr><td>3</td><td>011</td><td>3</td></tr><tr><td>4</td><td>100</td><td>4</td></tr><tr><td>5</td><td>101</td><td>5</td></tr><tr><td>6</td><td>110</td><td>6</td></tr><tr><td>7</td><td>111</td><td>7</td></tr><tr><td>8</td><td>000</td><td>0</td></tr></tbody></table></div>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-toggle">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">T F/F 3단이 앞 단 출력을 클럭으로 받는 3단 2진(8상태) 비동기 카운터예요.</p><p>정답: 3단 2진 비동기(0~7), 하강 엣지 기준 CBA=000→001→…→111→000 반복</p></div>

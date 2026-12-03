@@ -1,8 +1,10 @@
-<div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>클럭 연결과 지연의 관계를 설명해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">앞 단 출력이 다음 단 CLK로 가요.</p><p>앞 단의 전환이 다음 단의 클럭을 만들면 두 전환 사이에 전달 지연이 생겨요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 이렇게 시작해요</span><p>첫 F/F의 CLK에만 외부 클럭을 표시해요.</p><p><a href="{{NOTE_HREF}}#t-async">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>이후 단계는 앞 단 출력을 CLK로 받아 차례로 전환하므로 뒤로 갈수록 전달 지연이 쌓여요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>AB=11에서 A가 먼저 떨어져 01을 거쳐 00으로 가요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>앞 단의 출력이 J/K로 들어가는 되먹임만으로는 비동기식이라 판단할 수 없어요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>두 단의 CLK 경로를 따라 지연이 생기는 순서를 적어요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 앞 단 출력이 다음 단 CLK로 가요.</p><p data-summary="recall">앞 단의 전환이 다음 단의 클럭을 만들면 두 전환 사이에 전달 지연이 생겨요.</p><p>첫 F/F의 CLK에만 외부 클럭을 표시해요.</p><p>이후 단계는 앞 단 출력을 CLK로 받아 차례로 전환하므로 뒤로 갈수록 전달 지연이 쌓여요.</p><p>AB=11에서 A가 먼저 떨어져 01을 거쳐 00으로 가요.</p><p>앞 단의 출력이 J/K로 들어가는 되먹임만으로는 비동기식이라 판단할 수 없어요.</p></div>
+<div class="layer formal" data-explanation="solve">
+<p>비동기식 카운터는 첫 F/F의 CLK에만 외부 클럭을 넣고, 둘째 F/F부터는 앞 F/F의 출력을 클럭 입력으로 연결해요. 앞 단 출력이 전환된 뒤에야 다음 단이 움직이므로 모든 F/F가 동시에 바뀌지 않고 순차적으로 바뀌며, 단을 거칠수록 전달 지연이 쌓여요.</p>
+<p>예를 들어 2단 2진 카운터가 <code>AB = 11 → 00</code>으로 갈 때 A가 먼저 떨어져 잠깐 <code>01</code>을 거친 뒤 B가 바뀌어 <code>00</code>이 돼요. 앞 단 출력이 J/K로 들어가는 되먹임만으로는 비동기식이 아니며, 클럭 경로가 앞 단 출력에서 온다는 점이 핵심이에요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>첫 F/F만 외부 클럭을 받고 다음 F/F는 앞 F/F의 출력을 클럭으로 받아요. 그래서 F/F가 동시에 바뀌지 않고 차례로 바뀌며 전달 지연이 단마다 쌓여요.</strong></p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-async">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">첫 단만 외부 클럭을 받고 이후 단은 앞 단 출력을 클럭으로 받아 순차 전환과 전달 지연 누적이 생겨요.</p><p>정답: 첫 F/F만 외부 클럭, 이후는 앞 단 출력이 클럭 → 순차 전환 · 전달 지연 누적</p></div>

@@ -16,7 +16,7 @@ def addsrc(sid,path,kind='manual'):
  M['sources'].append(dict(id=sid,path=path,sha256=hashlib.sha256((REPO/path).read_bytes()).hexdigest(),kind=kind,edition='current'))
 addsrc(MAN,'강의노트/실험7. Shift Register.pdf');addsrc('s-scope','강의노트/공지사항/2026-09-14_[필독]_논리회로실험_보고서_관련_공지.md','notice');addsrc('s-board','강의노트/공지사항/Breadboard.pdf','notice');addsrc('s-basic','강의노트/실험1. Basic Gates.pdf')
 ref=lambda page:dict(source_id=MAN,pdf_page=page,printed_page=None)
-M.update(title='Shift Register — 저장한 비트를 한 칸씩 옮겨요',edition_status='current',note_presentation_version=2,note_summary_version=2,note_reading_version=1,review_presentation_version=2,problem_explanation_version=2,quiz_practice_version=1,quiz_practice_counts={'true_false': 3, 'fill_blank': 2, 'breadboard': 1, 'short_answer': 1},figure_manifest='figures/redraw-manifest.json',checks=dict.fromkeys(['source_visual','content','independent','browser'],'not_run'),explanation_checks=dict.fromkeys(['source_visual','content','independent','browser'],'not_run'))
+M.update(title='Shift Register — 저장한 비트를 한 칸씩 옮겨요',edition_status='current',note_presentation_version=2,note_summary_version=2,note_reading_version=1,review_presentation_version=2,problem_explanation_version=3,quiz_practice_version=1,quiz_practice_counts={'true_false': 3, 'fill_blank': 2, 'breadboard': 1, 'short_answer': 1},figure_manifest='figures/redraw-manifest.json',checks=dict.fromkeys(['source_visual','content','independent','browser'],'not_run'),explanation_checks=dict.fromkeys(['source_visual','content','independent','browser'],'not_run'))
 if len(sys.argv) > 2 and sys.argv[2] == 'reviewed':
  done = dict(source_visual='pass', content='self_review', independent='not_run', browser='pass')
  M['checks'] = dict(done)

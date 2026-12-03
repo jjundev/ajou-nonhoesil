@@ -51,13 +51,19 @@ PACK_TEMPLATE_HASHES = {
     'template-provenance.json': '66e0f6df71267c62576ca382f953d4f2505ea1586af606c6f054527f0954dc20',
 }
 NOTE_BEFORE_VIEWPORT_SYNC = '3d8f76e6d8b62a995500f69183ddc7959ec7b3f1289dd3a811ed2f2850b9ff0a'
-NOTE_AFTER_VIEWPORT_SYNC = 'dc07e5f74885f85ef8b4ae882f245cb8717d34632f87ffaa624902d2c99124bd'
+NOTE_AFTER_EXPLANATION_V3 = '8fea81768ccfa62d83008601a92a0bfb30a9b901486e68a049bbcb6e37d06370'
+NOTE_AFTER_EXPLANATION_V3_E09 = '94da7f31b6bd395edf64172e657f0eb2677cc6afe814bc879a1f139aa2f2c768'
 ARCHIVED_TEMPLATES = sorted(Path('복습노트').glob('실험[0-9][0-9]'))
 
 
 @pytest.mark.parametrize('folder', ARCHIVED_TEMPLATES, ids=str)
 def test_팩_템플릿_사본은_보관_해시와_같다(folder):
-    note_hash = NOTE_BEFORE_VIEWPORT_SYNC if int(folder.name[-2:]) < 6 else NOTE_AFTER_VIEWPORT_SYNC
+    num = int(folder.name[-2:])
+    note_hash = (
+        NOTE_BEFORE_VIEWPORT_SYNC if num < 6
+        else NOTE_AFTER_EXPLANATION_V3_E09 if num == 9
+        else NOTE_AFTER_EXPLANATION_V3
+    )
     hashes = {**PACK_TEMPLATE_HASHES, 'note-template.html': note_hash}
     for name, expected in hashes.items():
         path = folder / '.pack/assets' / name

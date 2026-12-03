@@ -47,7 +47,7 @@ def nref(sid):
     return dict(source_id=sid, pdf_page=None, printed_page=None)
 
 
-M.update(title='D/A & A/D Converter — 숫자를 전압으로, 전압을 숫자로', edition_status='current', note_presentation_version=2, note_summary_version=2, note_reading_version=1, review_presentation_version=2, problem_explanation_version=2, quiz_practice_version=1, quiz_practice_counts={'true_false': 2, 'fill_blank': 3, 'breadboard': 1, 'short_answer': 1}, figure_manifest='figures/redraw-manifest.json', checks=dict.fromkeys(['source_visual', 'content', 'independent', 'browser'], 'not_run'), explanation_checks=dict.fromkeys(['source_visual', 'content', 'independent', 'browser'], 'not_run'))
+M.update(title='D/A & A/D Converter — 숫자를 전압으로, 전압을 숫자로', edition_status='current', note_presentation_version=2, note_summary_version=2, note_reading_version=1, review_presentation_version=2, problem_explanation_version=3, quiz_practice_version=1, quiz_practice_counts={'true_false': 2, 'fill_blank': 3, 'breadboard': 1, 'short_answer': 1}, figure_manifest='figures/redraw-manifest.json', checks=dict.fromkeys(['source_visual', 'content', 'independent', 'browser'], 'not_run'), explanation_checks=dict.fromkeys(['source_visual', 'content', 'independent', 'browser'], 'not_run'))
 NOTES = {
  't-start': '교안 표지는 25-1이에요. 보고서 범위(실험 1) DAC)는 2026-09-14 공지(_350547_1)와 config.EXPERIMENT_SCOPE[10]에서 확인했어요(명세 근거와 범위). DAC 정의·쓰임은 p7, ADC 정의는 p13이에요. 4비트 변환 표는 이해를 위한 예시이고 check_values.py가 다시 계산했어요. 내림차순 계단 그림은 p18에 근거한 개형이에요.',
  't-opamp': 'p3 정의(Vout = A(V+−V−), A는 수만~수백만), p4 반전 증폭기 식과 그림을 옮겼어요. 가상 접지 용어와 LM741 출력 한계는 교안 밖 보충이에요. 추적표 값은 check_values.py 가 다시 계산했어요.',

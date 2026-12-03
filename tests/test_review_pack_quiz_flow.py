@@ -77,7 +77,7 @@ def test_explanation_only_keeps_workbook_and_pdf_bytes(tmp_path,quiz):
     (stage/'실험04_기출풀이.pdf').write_bytes(b'preserve answer PDF')
     m['generated_files']=sorted(hashes(stage))
     (stage/'.pack/manifest.json').write_text(json.dumps(m),encoding='utf-8');before=hashes(stage)
-    out=prepare_explanation_stage(stage,run/'problem-explanations',tmp_path/'new')
+    out=prepare_explanation_stage(stage,run/'problem-explanations',tmp_path/'new',explanation_version=2)
     assert hashes(stage)==before
     for name,value in before.items():
         if any(label in name for label in ('기출문제','기출풀이')):assert hashes(out)[name]==value

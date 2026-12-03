@@ -151,6 +151,20 @@
     tr[data-row="avoid"] > td { color: var(--warn); }
     /* note-reading:end */
 
+    /* explanation-v3:start */
+    body[data-explanation-version="3"] details.problem-inline[hidden] + [data-explanation="solve"] { margin-top: var(--s4); padding-top: 0; border-top: 0; }
+    .answer-card { margin-top: var(--s5); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+    .answer-card > :first-child { margin-top: 0; }
+    .answer-card > :last-child { margin-bottom: 0; }
+    .answer-card > h4 { margin: 0 0 var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .answer-card .equation-card, .answer-card .table-card { background: var(--bg); }
+    .note-warn { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border-left: 3px solid var(--warn); border-radius: var(--radius); font-size: var(--fs-sub); }
+    .note-warn > :first-child { margin-top: 0; }
+    .note-warn > :last-child { margin-bottom: 0; }
+    .concept-ref { margin-top: var(--s4); font-size: var(--fs-small); color: var(--ink-2); }
+    @media print { .answer-card { break-inside: avoid; } }
+    /* explanation-v3:end */
+
     /* 위젯 */
     .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
     .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }

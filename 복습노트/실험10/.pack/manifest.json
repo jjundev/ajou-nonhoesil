@@ -106,14 +106,14 @@
     {
       "id": "s-spec10",
       "path": "보고서/실험10/체크리스트/명세.md",
-      "sha256": "d6fb89455fd56c64428129e1430618574347cf30359d73db2e6e4dc6ef3280e8",
+      "sha256": "34bd95d73346b90421568b9b57be7fc3b27790a227af9584125aa87e1bd7636b",
       "kind": "record",
       "edition": "current"
     },
     {
       "id": "s-netlist10",
       "path": "보고서/실험10/결선도/netlist.md",
-      "sha256": "587bdb22c4d75cedbaefa729428405472c29933c750dccc6ab60646baeeaa6c9",
+      "sha256": "cf966785146e8f4fe73da27f6cbb300a8e9040a05e5ed7b6067715fb574fb152",
       "kind": "record",
       "edition": "current"
     }
@@ -1500,7 +1500,7 @@
   "note_summary_version": 2,
   "note_reading_version": 1,
   "review_presentation_version": 2,
-  "problem_explanation_version": 2,
+  "problem_explanation_version": 3,
   "quiz_practice_version": 1,
   "quiz_practice_counts": {
     "true_false": 2,

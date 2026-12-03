@@ -151,6 +151,20 @@
     tr[data-row="avoid"] > td { color: var(--warn); }
     /* note-reading:end */
 
+    /* explanation-v3:start */
+    body[data-explanation-version="3"] details.problem-inline[hidden] + [data-explanation="solve"] { margin-top: var(--s4); padding-top: 0; border-top: 0; }
+    .answer-card { margin-top: var(--s5); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+    .answer-card > :first-child { margin-top: 0; }
+    .answer-card > :last-child { margin-bottom: 0; }
+    .answer-card > h4 { margin: 0 0 var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .answer-card .equation-card, .answer-card .table-card { background: var(--bg); }
+    .note-warn { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border-left: 3px solid var(--warn); border-radius: var(--radius); font-size: var(--fs-sub); }
+    .note-warn > :first-child { margin-top: 0; }
+    .note-warn > :last-child { margin-bottom: 0; }
+    .concept-ref { margin-top: var(--s4); font-size: var(--fs-small); color: var(--ink-2); }
+    @media print { .answer-card { break-inside: avoid; } }
+    /* explanation-v3:end */
+
     /* 위젯 */
     .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
     .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
@@ -407,7 +421,7 @@
   </style>
   <link rel="stylesheet" href=".pack/assets/explanation-panel.css">
 </head>
-<body data-problem-explanation="true" data-screens="article.topic" data-panels="note" data-range="logic-lab-07-problem-explanation">
+<body data-problem-explanation="true" data-explanation-version="3" data-screens="article.topic" data-panels="note" data-range="logic-lab-07-problem-explanation">
   <header class="topbar">
     <div class="topbar-inner">
       <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
@@ -432,112 +446,154 @@
   <main>
     <div class="hero">
       <h1>실험 7 · 문제 설명</h1>
-      <p>첫 줄부터 완성 답과 검산까지 함께 풀어요.</p>
+      <p>핵심 풀이와 정답을 간결하게 정리해요.</p>
     </div>
-<section id="learning"><h2>문제를 함께 풀어요</h2><article class="topic" id="q-sr"><h3>문제 1 · 시프트 레지스터의 기능</h3><div class="layer formal" data-problem-reading="q-sr"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>시프트 레지스터(Shift Register)에 대해서 설명하시오.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>저장과 이동을 함께 설명해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">공통 클록의 유효 엣지</p><p>같은 엣지에 각 칸이 앞 칸의 이전 값을 받아요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>첫 칸은 Q0다음=S로 적어요.</p><p><a href="실험07_실험설명.html#t-shift">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>정상 이동 모드에서 입력 시간 조건을 만족하면 Qi다음=Q(i−1)이전이에요. 저장한 비트를 한 칸씩 옮겨 직렬·병렬 변환이나 지연에 써요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>0000에서 1, 0을 차례로 넣으면 1000→0100이에요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>한 엣지는 한 칸 이동이에요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>입력 1이 두 엣지 동안 지나가는 칸을 표시해요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 공통 클록의 유효 엣지</p><p data-summary="recall">같은 엣지에 각 칸이 앞 칸의 이전 값을 받아요.</p><p>첫 실행: 첫 칸은 Q0다음=S로 적어요.</p><p>결론: 정상 이동 모드에서 입력 시간 조건을 만족하면 Qi다음=Q(i−1)이전이에요. 저장한 비트를 한 칸씩 옮겨 직렬·병렬 변환이나 지연에 써요.</p><p>검산: 0000에서 1, 0을 차례로 넣으면 1000→0100이에요.</p><p>주의: 한 엣지는 한 칸 이동이에요.</p></div>
-</article><article class="topic" id="q-convert"><h3>문제 2 · 직렬·병렬 변환의 두 방향</h3><div class="layer formal" data-problem-reading="q-convert"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>시프트레지스터(Shift Register)에서 직렬-병렬 변환기와 병렬-직렬 변환기에 대해서 간단히 설명하시오. (3점)</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>두 변환에서 데이터를 넣고 읽는 순서를 써요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">직렬 한 선과 병렬 여러 선</p><p>한 비트씩 주고받는 쪽과 여러 선을 동시에 쓰는 쪽을 구분해요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>SIPO의 입력 쪽에 직렬 입력선 하나를 표시해요.</p><p><a href="실험07_실험설명.html#t-convert">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>SIPO는 엣지마다 한 비트씩 받아 각 Q를 동시에 읽어요. PISO는 여러 비트를 동시에 적재한 뒤 이동하며 마지막 Q를 한 비트씩 읽어요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>SIPO 0000에 1, 0, 1, 1을 넣으면 Q0…Q3=1101이에요. PISO에 1011을 적재하고 이동 직전에 마지막 Q를 읽으면 1, 1, 0, 1이에요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>입력 시간 순서와 출력의 칸 순서를 밝혀요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>두 변환에서 동시에 값을 다루는 쪽을 각각 표시해요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 직렬 한 선과 병렬 여러 선</p><p data-summary="recall">한 비트씩 주고받는 쪽과 여러 선을 동시에 쓰는 쪽을 구분해요.</p><p>첫 실행: SIPO의 입력 쪽에 직렬 입력선 하나를 표시해요.</p><p>결론: SIPO는 엣지마다 한 비트씩 받아 각 Q를 동시에 읽어요. PISO는 여러 비트를 동시에 적재한 뒤 이동하며 마지막 Q를 한 비트씩 읽어요.</p><p>검산: SIPO 0000에 1, 0, 1, 1을 넣으면 Q0…Q3=1101이에요. PISO에 1011을 적재하고 이동 직전에 마지막 Q를 읽으면 1, 1, 0, 1이에요.</p><p>주의: 입력 시간 순서와 출력의 칸 순서를 밝혀요.</p></div>
-</article><article class="topic" id="q-ff-design"><h3>문제 3 · 4비트 회로와 7476 개수</h3><div class="layer formal" data-problem-reading="q-ff-design"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>Flip Flop을 활용한 Shift Register 설계 (총 4 점)</p><p>1) 4 bit Shift Register을 구현하기 위해 필요한 7476칩의 개수와 J-K F/F의 개수는 각각 몇 개인가? (2점)</p><p>2) 아래의 “D F/F”을 활용하여 4 bit Serial in, parallel out Shift Register를 설계 하시오. (2점)</p><h4>주어진 조건</h4><p>원문에 주어진 D F/F는 상승 엣지 기호예요. 첫 칸을 Q0로 정해요.</p><figure class="figure"><img src=".pack/figures/questions/dff-given.png" alt="4비트 회로와 7476 개수 · 주어진 그림"></figure></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>7476 칩 수와 JK 수를 구하고, D 플립플롭으로 회로를 그려요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">저장 칸 수와 칩 수</p><p>4비트에 저장 칸 4개가 필요하고, 7476 한 칩에는 JK가 두 개예요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>칩 수는 4÷2부터 계산해요.</p><p><a href="실험07_실험설명.html#t-jk">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>① JK 4개, 7476 2개예요. ② S→D0, Q0→D1, Q1→D2, Q2→D3을 연결해요. 네 CLK는 공통이고 Q0~Q3가 병렬 출력이에요. 제시된 D 기호는 상승 엣지예요.</p><figure class="figure"><img src=".pack/figures/solutions/shift-complete.png" width="500" alt="4단 SIPO 완성 회로"></figure></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>검산용 초기값 0000에 입력 1, 0을 주면 1000→0100이에요. Q→D 연결은 3개예요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>소문항 ②는 D F/F로 그려요. 원문에 초기 상태는 주어지지 않았어요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>JK 수와 칩 수를 적고 네 D F/F의 데이터선과 공통 클록을 그려요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 저장 칸 수와 칩 수</p><p data-summary="recall">4비트에 저장 칸 4개가 필요하고, 7476 한 칩에는 JK가 두 개예요.</p><p>첫 실행: 칩 수는 4÷2부터 계산해요.</p><p>결론: ① JK 4개, 7476 2개예요. ② S→D0, Q0→D1, Q1→D2, Q2→D3을 연결해요. 네 CLK는 공통이고 Q0~Q3가 병렬 출력이에요. 제시된 D 기호는 상승 엣지예요.</p><p>검산: 검산용 초기값 0000에 입력 1, 0을 주면 1000→0100이에요. Q→D 연결은 3개예요.</p><p>주의: 소문항 ②는 D F/F로 그려요. 원문에 초기 상태는 주어지지 않았어요.</p></div>
-</article><article class="topic" id="q-jkff"><h3>문제 4 · 시프트용 JK 입력을 정해요</h3><div class="layer formal" data-problem-reading="q-jkff"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>시프트레지스터에 사용할 JK Flip-Flop에 대해서 설명하시오. Explain about a JK Flip-Flop used in the Shift Register.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>JK로 앞 단계의 값을 복사하는 입력을 정해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">JK의 Reset과 Set</p><p>다음 Q가 이전 Q와 무관하게 D=0이면 Reset, D=1이면 Set이어야 해요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>D=0에 JK=01, D=1에 JK=10을 대응시켜요.</p><p><a href="실험07_실험설명.html#t-jk">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>비동기 SET·RESET을 비활성으로 두고 J=D, K=NOT D로 연결하면 유효 엣지에서 Q다음=D예요. 첫 칸 D에는 SER, 이후에는 앞 단계 Q를 넣어요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>D와 이전 Q의 네 조합에서 다음 Q는 (0, 0, 1, 1)이에요. D=0의 두 경우부터 세어요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>보충 예상문항이에요. J=K=1은 반전 동작이에요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>D를 0·1로 두고 이전 Q에 상관없이 복사하도록 JK를 정해요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> JK의 Reset과 Set</p><p data-summary="recall">다음 Q가 이전 Q와 무관하게 D=0이면 Reset, D=1이면 Set이어야 해요.</p><p>첫 실행: D=0에 JK=01, D=1에 JK=10을 대응시켜요.</p><p>결론: 비동기 SET·RESET을 비활성으로 두고 J=D, K=NOT D로 연결하면 유효 엣지에서 Q다음=D예요. 첫 칸 D에는 SER, 이후에는 앞 단계 Q를 넣어요.</p><p>검산: D와 이전 Q의 네 조합에서 다음 Q는 (0, 0, 1, 1)이에요. D=0의 두 경우부터 세어요.</p><p>주의: 보충 예상문항이에요. J=K=1은 반전 동작이에요.</p></div>
-</article><article class="topic" id="q-6bit-jk"><h3>문제 5 · 6비트에 필요한 JK 개수</h3><div class="layer formal" data-problem-reading="q-6bit-jk"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>6bit shift right register를 구현하기 위해 필요한 JK Flip-Flop의 개수는 몇 개인가?</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>필요한 JK 플립플롭 수를 답해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">독립 비트당 저장 칸 하나</p><p>각 JK가 비트 하나를 기억하므로 비트 수와 저장 칸 수가 같아요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>6비트에 대응하는 저장 칸을 하나씩 표시해요.</p><p><a href="실험07_실험설명.html#t-memory">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>필요한 JK F/F는 6개예요. 7476이라면 한 칩의 두 칸을 써서 3칩에 담아요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>7476 3칩×칩당 2개=6개로 역산해요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>문제가 세는 대상은 칩 안의 JK예요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>비트 수를 적고 답의 단위를 F/F 개로 써요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 독립 비트당 저장 칸 하나</p><p data-summary="recall">각 JK가 비트 하나를 기억하므로 비트 수와 저장 칸 수가 같아요.</p><p>첫 실행: 6비트에 대응하는 저장 칸을 하나씩 표시해요.</p><p>결론: 필요한 JK F/F는 6개예요. 7476이라면 한 칩의 두 칸을 써서 3칩에 담아요.</p><p>검산: 7476 3칩×칩당 2개=6개로 역산해요.</p><p>주의: 문제가 세는 대상은 칩 안의 JK예요.</p></div>
-</article><article class="topic" id="q-p2s"><h3>문제 6 · 병렬에서 직렬로 꺼내요</h3><div class="layer formal" data-problem-reading="q-p2s"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>병렬-직렬 변환기에 대해서 간단히 설명하시오.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>병렬 데이터를 한 선으로 꺼내는 과정을 써요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">동시 적재와 순차 출력</p><p>여러 칸에 값을 한 번에 담고 각 비트를 끝 칸으로 이동시켜요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>끝 칸을 직렬 출력으로 표시해요.</p><p><a href="실험07_실험설명.html#t-convert">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>병렬 입력선을 통해 여러 비트를 동시에 적재해요. 이동 모드로 바꾼 뒤 마지막 Q를 엣지마다 차례로 읽어요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>Q0…Q3=1011이면 이동 직전 Q3를 읽는 순서는 1, 1, 0, 1이에요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>병렬 적재 기능이 있는 회로를 전제로 해요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>적재와 이동에서 쓰는 입력선과 출력선을 적어요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 동시 적재와 순차 출력</p><p data-summary="recall">여러 칸에 값을 한 번에 담고 각 비트를 끝 칸으로 이동시켜요.</p><p>첫 실행: 끝 칸을 직렬 출력으로 표시해요.</p><p>결론: 병렬 입력선을 통해 여러 비트를 동시에 적재해요. 이동 모드로 바꾼 뒤 마지막 Q를 엣지마다 차례로 읽어요.</p><p>검산: Q0…Q3=1011이면 이동 직전 Q3를 읽는 순서는 1, 1, 0, 1이에요.</p><p>주의: 병렬 적재 기능이 있는 회로를 전제로 해요.</p></div>
-</article><article class="topic" id="q-qp-e07-tf-01"><h3>문제 7 · 여섯 칸의 저장 용량</h3><div class="layer formal" data-problem-reading="q-qp-e07-tf-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>6비트 시프트 레지스터에는 JK F/F 6개가 필요하다. T/F</p><h4>주어진 조건</h4><p>7476 계열 한 칩에 JK 두 개가 들어 있어요.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>저장 용량 문장의 참·거짓을 판단해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">독립 비트마다 F/F 한 개</p><p>한 JK는 비트 한 개만 기억해요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>필요한 저장 자리 여섯 개를 세어요.</p><p><a href="실험07_실험설명.html#t-memory">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>참(T)이에요. 6비트를 각각 저장하려면 JK F/F 6개가 필요해요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>7476 3칩의 저장 용량은 3×2=6비트예요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>칩 수와 칩에 들어 있는 F/F 수를 구분해요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>비트 수를 JK 수와 칩 수로 각각 바꿔 써요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 독립 비트마다 F/F 한 개</p><p data-summary="recall">한 JK는 비트 한 개만 기억해요.</p><p>첫 실행: 필요한 저장 자리 여섯 개를 세어요.</p><p>결론: 참(T)이에요. 6비트를 각각 저장하려면 JK F/F 6개가 필요해요.</p><p>검산: 7476 3칩의 저장 용량은 3×2=6비트예요.</p><p>주의: 칩 수와 칩에 들어 있는 F/F 수를 구분해요.</p></div>
-</article><article class="topic" id="q-qp-e07-tf-02"><h3>문제 8 · 같은 엣지의 이전 값</h3><div class="layer formal" data-problem-reading="q-qp-e07-tf-02"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>한 유효 엣지에서 Q1은 엣지 직전 Q0를 저장한다. T/F</p><h4>주어진 조건</h4><p>공통 클록을 쓰며 입력은 setup/hold를 만족해요. Q0가 첫 칸이에요.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>Q1에 들어가는 값의 시점을 판정해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">공통 엣지 직전의 값</p><p>입력 시간 조건을 만족하면 같은 유효 엣지의 각 칸은 직전 입력을 저장해요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>엣지 전 Q0와 엣지 후 Q0를 구분해요.</p><p><a href="실험07_실험설명.html#t-shift">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>참(T)이에요. Q1다음은 이전 Q0예요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>이전 상태 1000에 S=0을 넣으면 0100이에요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>각 Q가 다음 칸의 클록이 되는 비동기 카운터와 구분해요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>이전 Q0=1, 다음 Q0=0일 때 Q1다음을 써요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 공통 엣지 직전의 값</p><p data-summary="recall">입력 시간 조건을 만족하면 같은 유효 엣지의 각 칸은 직전 입력을 저장해요.</p><p>첫 실행: 엣지 전 Q0와 엣지 후 Q0를 구분해요.</p><p>결론: 참(T)이에요. Q1다음은 이전 Q0예요.</p><p>검산: 이전 상태 1000에 S=0을 넣으면 0100이에요.</p><p>주의: 각 Q가 다음 칸의 클록이 되는 비동기 카운터와 구분해요.</p></div>
-</article><article class="topic" id="q-qp-e07-tf-04"><h3>문제 9 · JK의 복사 조건</h3><div class="layer formal" data-problem-reading="q-qp-e07-tf-04"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>J=K=D로 묶으면 모든 이전 Q에서 Q다음=D가 된다. T/F</p><h4>주어진 조건</h4><p>교안 74HC76의 SET·RESET이 비활성이며 하강 엣지 입력 시간 조건을 만족해요.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>J와 K를 D에 묶었을 때 복사되는지 판정해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">JK=11은 반전</p><p>비동기 SET·RESET이 비활성일 때 JK=11은 유효 하강 엣지에서 이전 Q를 뒤집어요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>D=1을 대입해 JK=11을 얻어요.</p><p><a href="실험07_실험설명.html#t-jk">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>거짓(F)이에요. D=1, 이전 Q=1이면 다음 Q=0이라 D와 달라요. 복사하려면 J=D, K=NOT D로 둬요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>D=0을 공통 연결하면 JK=00이므로 이전 Q=1을 유지해요. 이 경우에도 D와 달라요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>JK=10에 해당하는 Set과 JK=11의 Toggle을 구분해요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>D=1에서 이전 Q를 각각 0과 1로 두고 어느 쪽이 반례인지 찾아요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> JK=11은 반전</p><p data-summary="recall">비동기 SET·RESET이 비활성일 때 JK=11은 유효 하강 엣지에서 이전 Q를 뒤집어요.</p><p>첫 실행: D=1을 대입해 JK=11을 얻어요.</p><p>결론: 거짓(F)이에요. D=1, 이전 Q=1이면 다음 Q=0이라 D와 달라요. 복사하려면 J=D, K=NOT D로 둬요.</p><p>검산: D=0을 공통 연결하면 JK=00이므로 이전 Q=1을 유지해요. 이 경우에도 D와 달라요.</p><p>주의: JK=10에 해당하는 Set과 JK=11의 Toggle을 구분해요.</p></div>
-</article><article class="topic" id="q-qp-e07-blank-01"><h3>문제 10 · 칩과 저장 칸</h3><div class="layer formal" data-problem-reading="q-qp-e07-blank-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>4비트 저장에는 JK ① ( )개와 7476 칩 ② ( )개가 필요해요.</p><h4>주어진 조건</h4><p>7476 한 칩에는 JK F/F 두 개가 들어 있어요.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>JK 수와 7476 칩 수를 순서대로 써요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">비트당 JK 하나, 칩당 JK 둘</p><p>독립 저장 칸을 먼저 세고 칩당 저장 칸으로 나눠요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>4비트에 필요한 저장 칸 수를 적어요.</p><p><a href="실험07_실험설명.html#t-memory">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>① JK 4개, ② 7476 칩 2개예요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>2칩×칩당 2개=4개예요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>빈칸 순서는 JK가 먼저예요. 한글 숫자도 인정해요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>칩 수에서 JK 수를 거꾸로 계산해요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 비트당 JK 하나, 칩당 JK 둘</p><p data-summary="recall">독립 저장 칸을 먼저 세고 칩당 저장 칸으로 나눠요.</p><p>첫 실행: 4비트에 필요한 저장 칸 수를 적어요.</p><p>결론: ① JK 4개, ② 7476 칩 2개예요.</p><p>검산: 2칩×칩당 2개=4개예요.</p><p>주의: 빈칸 순서는 JK가 먼저예요. 한글 숫자도 인정해요.</p></div>
-</article><article class="topic" id="q-qp-e07-blank-02"><h3>문제 11 · 한 칸 이동을 계산해요</h3><div class="layer formal" data-problem-reading="q-qp-e07-blank-02"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>유효 엣지 한 번 후 Q0…Q5=① ( )이에요.</p><h4>주어진 조건</h4><p>Q0…Q5=101100이며 정상 이동 모드에서 S=0을 넣어요.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>유효 엣지 뒤의 6비트 벡터를 써요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">새 입력은 Q0로</p><p>Q0가 첫 칸이므로 이전 상태를 오른쪽으로 한 칸 옮기고 첫 칸에 새 입력을 써요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>Q0에 SER 값 0을 적어요.</p><p><a href="실험07_실험설명.html#t-shift">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>이전 101100에서 끝의 0을 버리고 나머지를 한 칸 옮기면 ① 010110이에요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>다음 Q1은 이전 Q0=1, 다음 Q2는 이전 Q1=0이에요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>Q0…Q5 순서를 지켜요. 반대쪽에 0을 붙이면 결과가 달라져요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>입력 0을 넣을 칸과 버릴 비트를 표시한 뒤 벡터를 써요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 새 입력은 Q0로</p><p data-summary="recall">Q0가 첫 칸이므로 이전 상태를 오른쪽으로 한 칸 옮기고 첫 칸에 새 입력을 써요.</p><p>첫 실행: Q0에 SER 값 0을 적어요.</p><p>결론: 이전 101100에서 끝의 0을 버리고 나머지를 한 칸 옮기면 ① 010110이에요.</p><p>검산: 다음 Q1은 이전 Q0=1, 다음 Q2는 이전 Q1=0이에요.</p><p>주의: Q0…Q5 순서를 지켜요. 반대쪽에 0을 붙이면 결과가 달라져요.</p></div>
-</article><article class="topic" id="q-qp-e07-board-01"><h3>문제 12 · 첫 JK 입력용 보수 신호를 작도해요</h3><div class="layer formal" data-problem-reading="q-qp-e07-board-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>주어진 NAND 회로와 핀 명세를 빈 보드에 옮겨 전원·입력·출력과 미사용 핀을 표시하세요.</p><h4>주어진 조건</h4><p>74HC00 한 게이트로 D의 보수 K를 만들어요. LED는 사용하지 않고 3번 출력을 측정점 K로 둬요. 입력 D는 0V 또는 5V 외부 신호예요.</p><div class="table-wrap"><div class="table-card" role="group" aria-label="표"><table class="chip-spec" data-layout-table="q-qp-e07-board-01/conditions/0" data-layout-mode="text" style="--layout-min:26.700rem"><colgroup data-layout-cols=""><col style="width:10.100rem"><col style="width:calc(8.300rem + max(0px, 100cqw - var(--layout-min)) / 2)"></colgroup><colgroup data-layout-cols=""><col style="width:calc(8.300rem + max(0px, 100cqw - var(--layout-min)) / 2)"></colgroup><thead><tr><th data-layout-kind="bus" data-layout-role="index" scope="col">핀</th><th data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right" scope="col">이름</th><th data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left" scope="col">역할</th></tr></thead><tbody><tr><td data-layout-kind="bus" data-layout-role="index">1,2</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">A1,B1</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">D 입력을 두 입력에 공통 연결</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">3</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">Y1</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">K 측정 출력</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">14</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">VCC</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">+5V</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">7</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">GND</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">0V</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">4,5,9,10,12,13</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">미사용 입력</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">수업 작도 명세: NC(개방), 실사용 일반 권장과 구분</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">6,8,11</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">미사용 출력</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">NC, 접지 금지</td></tr></tbody></table></div></div><div class="work-board"><img src=".pack/figures/questions/inverter-blank.png" alt="v1 배포 PDF 작도용 빈 보드"></div><figure class="figure"><img src=".pack/figures/questions/inverter-given.png" alt="첫 JK 입력용 보수 신호를 작도해요 · 주어진 그림"></figure></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>74HC00의 보수 생성부를 작도해요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">NAND 두 입력을 D에 공통 연결</p><p>NAND(D,D)=NOT D로 K를 만들어요. JK까지 연결하면 J=D와 함께 복사 입력이 되지만, 여기서는 보수 생성부만 그려요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>14번과 7번을 각각 +5V와 GND에 연결해요.</p><p><a href="실험07_실험설명.html#t-jk">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>완성 연결표에서 같은 넷을 도통 홀로 이어요. 외부 D는 신호원, K는 LED 없는 측정점이에요. IC 위치가 달라도 같은 넷이면 돼요.</p><div class="table-wrap"><div class="table-card" role="group" aria-label="표"><table data-layout-table="q-qp-e07-board-01/explanation/0" data-layout-mode="text" style="--layout-min:22.450rem"><colgroup data-layout-cols=""><col style="width:calc(7.800rem + max(0px, 100cqw - var(--layout-min)) / 1)"><col style="width:14.650rem"></colgroup><thead><tr><th data-layout-kind="text" data-layout-role="description" scope="col">넷</th><th data-layout-kind="bus" data-layout-role="index" scope="col">핀</th></tr></thead><tbody><tr><td data-layout-kind="text" data-layout-role="description">+5V</td><td data-layout-kind="bus" data-layout-role="index">14</td></tr><tr><td data-layout-kind="text" data-layout-role="description">GND</td><td data-layout-kind="bus" data-layout-role="index">7</td></tr><tr><td data-layout-kind="text" data-layout-role="description">D</td><td data-layout-kind="bus" data-layout-role="index">1,2</td></tr><tr><td data-layout-kind="text" data-layout-role="description">K</td><td data-layout-kind="bus" data-layout-role="index">3</td></tr><tr><td data-layout-kind="text" data-layout-role="description">NC</td><td data-layout-kind="bus" data-layout-role="index">4,5,6,8,9,10,11,12,13</td></tr></tbody></table></div></div><figure class="figure"><img src=".pack/figures/solutions/inverter-complete.png" width="270" alt="완성 결선도: NAND 보수 생성부"></figure></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>완성 그림은 D=0에서 K=1인 예예요. D 점퍼의 레일 쪽을 +5V로 옮기면 K=0이에요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>1·2번이 같은 D 넷인지 확인해요. 미사용 핀은 NC이고, 미사용 출력은 접지하지 않아요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>전원 두 넷과 D·K를 그리고 미사용 핀을 표시해요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> NAND 두 입력을 D에 공통 연결</p><p data-summary="recall">NAND(D,D)=NOT D로 K를 만들어요. JK까지 연결하면 J=D와 함께 복사 입력이 되지만, 여기서는 보수 생성부만 그려요.</p><p>첫 실행: 14번과 7번을 각각 +5V와 GND에 연결해요.</p><p>결론: 14→+5V, 7→GND, 1·2→D, 3→K. 미사용 핀은 NC예요.</p><p>검산: 완성 그림은 D=0에서 K=1인 예예요. D 점퍼의 레일 쪽을 +5V로 옮기면 K=0이에요.</p><p>주의: 1·2번이 같은 D 넷인지 확인해요. 미사용 핀은 NC이고, 미사용 출력은 접지하지 않아요.</p></div>
-</article><article class="topic" id="q-qp-e07-short-01"><h3>문제 13 · SIPO가 정보를 모으는 이유</h3><div class="layer formal" data-problem-reading="q-qp-e07-short-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>SIPO의 기능과 마지막 병렬 출력이 만들어지는 과정을 두세 문장으로 설명하세요.</p><h4>주어진 조건</h4><p>이상적 4단 SIPO를 0000으로 초기화하고 입력 1,0,1,1을 순서대로 넣어요. Q0가 첫 칸이에요.</p></div><div class="layer eli5" data-explanation="understand"><span class="layer-title">이 문제에서 할 일</span><p>SIPO의 기능과 최종 출력이 만들어지는 과정을 써요.</p></div>
-<div class="layer formal" data-explanation="recall"><span class="layer-title">이 문제를 봤을 때 떠올릴 개념과 공식</span><p class="lead cue">순차 입력을 네 칸에 저장</p><p>엣지마다 새 입력이 Q0에 들어가고 이전 비트는 다음 칸으로 가요.</p></div>
-<div class="layer formal" data-explanation="start"><span class="layer-title">첫 줄을 써 봐요</span><p>초기값 0000에 첫 입력 1을 넣어 1000을 적어요.</p><p><a href="실험07_실험설명.html#t-convert">필요한 개념으로 돌아가요</a></p></div>
-<div class="layer formal" data-explanation="solve"><span class="layer-title">이유를 따라 완성해요</span><p>Q0…Q3는 1000→0100→1010→1101이에요. 네 Q를 동시에 읽으면 시간순으로 들어온 네 비트가 병렬 출력으로 나와요.</p></div>
-<div class="layer formal" data-explanation="verify"><span class="layer-title">답과 검산을 확인해요</span><p>최종 Q0는 마지막 입력, Q3는 첫 입력이에요. 서로 다른 가운데 비트도 Q1=1, Q2=0 순인지 확인해요.</p></div>
-<div class="layer warn" data-explanation="pitfall"><span class="layer-title">헷갈리기 쉬운 조건을 확인해요</span><p>같은 인과를 쓰더라도 벡터의 칸 순서를 밝혀요.</p></div>
-<div class="layer formal" data-explanation="retry"><span class="layer-title">설명을 닫고 다시 해 봐요</span><ol><li>입력마다 상태 한 줄을 쓰고 마지막 줄을 병렬로 읽어요.</li></ol></div>
-<div class="sum" hidden><p><strong>떠올릴 것:</strong> 순차 입력을 네 칸에 저장</p><p data-summary="recall">엣지마다 새 입력이 Q0에 들어가고 이전 비트는 다음 칸으로 가요.</p><p>첫 실행: 초기값 0000에 첫 입력 1을 넣어 1000을 적어요.</p><p>결론: Q0…Q3는 1000→0100→1010→1101이에요. 네 Q를 동시에 읽으면 시간순으로 들어온 네 비트가 병렬 출력으로 나와요.</p><p>검산: 최종 Q0는 마지막 입력, Q3는 첫 입력이에요. 서로 다른 가운데 비트도 Q1=1, Q2=0 순인지 확인해요.</p><p>주의: 같은 인과를 쓰더라도 벡터의 칸 순서를 밝혀요.</p></div>
+<section id="learning"><h2>문제를 함께 풀어요</h2><article class="topic" id="q-sr"><h3>문제 1 · 시프트 레지스터의 기능</h3><div class="layer formal" data-problem-reading="q-sr"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>시프트 레지스터(Shift Register)에 대해서 설명하시오.</p></div><div class="layer formal" data-explanation="solve">
+<p>플립플롭을 직렬로 잇고 공통 클록을 주면, 정상 이동 모드에서 유효 엣지마다 첫 칸은 새 입력을 받고($Q_{0,\text{다음}}=S$) 나머지 칸은 바로 앞 칸의 엣지 직전 값을 받아요($Q_{i,\text{다음}}=Q_{i-1,\text{이전}}$).</p>
+<p>예를 들어 초기 상태 <code>0000</code>에 <code>1</code>, <code>0</code>을 차례로 넣으면 엣지마다 <code>1000</code>→<code>0100</code>으로 한 칸씩 밀리며 이전 비트가 보존돼요. 이 동작으로 직렬·병렬 데이터 변환이나 신호 지연에 써요.</p>
+<div class="note-warn"><p>단순 저장 장치라고만 쓰면 핵심인 <strong>한 엣지당 한 칸 이동</strong> 기능이 빠져요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>클록 유효 엣지마다 데이터를 한 칸씩 이동하며 저장하는 레지스터예요.</strong> 공통 클록에 맞춰 각 플립플롭이 앞 칸의 이전 값을 받아 직렬·병렬 변환이나 지연 회로에 활용해요.</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-shift">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">공통 클록의 유효 엣지마다 $Q_{0,\text{다음}}=S$, $Q_{i,\text{다음}}=Q_{i-1,\text{이전}}$으로 한 칸씩 옮겨요.</p><p>정답: 클록마다 데이터를 한 칸씩 이동하며 저장하는 레지스터예요.</p></div>
+</article><article class="topic" id="q-convert"><h3>문제 2 · 직렬·병렬 변환의 두 방향</h3><div class="layer formal" data-problem-reading="q-convert"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>시프트레지스터(Shift Register)에서 직렬-병렬 변환기와 병렬-직렬 변환기에 대해서 간단히 설명하시오. (3점)</p></div><div class="layer formal" data-explanation="solve">
+<p>직렬(Serial)은 한 선에서 시간 순서로 한 비트씩 주고받고, 병렬(Parallel)은 여러 선에서 여러 비트를 동시에 다뤄요. 두 변환기는 입출력 어느 쪽을 여러 선으로 묶느냐만 달라요.</p>
+<ul>
+<li><strong>직렬-병렬 변환기(SIPO):</strong> 직렬 입력선 하나로 유효 엣지마다 한 비트씩 받아 칸마다 저장한 뒤, 각 플립플롭 출력 $Q$를 동시에 읽어요. 예로 <code>0000</code>에 <code>1, 0, 1, 1</code>을 순서대로 넣으면 $Q_0\dots Q_3=\text{1101}$을 한 번에 얻어요.</li>
+<li><strong>병렬-직렬 변환기(PISO):</strong> 여러 비트를 병렬 입력으로 동시에 적재한 뒤, 이동 엣지마다 마지막 출력 $Q$에서 한 비트씩 순서대로 읽어요. 예로 <code>1011</code>을 적재하고 이동 직전부터 마지막 $Q_3$을 읽으면 시간순으로 <code>1, 1, 0, 1</code>이 나와요.</li>
+</ul>
+<div class="note-warn"><p>먼저 들어온 비트가 끝 칸으로 이동하므로, 답을 쓸 때 입력의 시간 순서와 출력의 칸 순서($Q_0\dots Q_3$)를 혼동하지 않아요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>SIPO(직렬-병렬 변환기)</strong>는 한 선으로 클록마다 한 비트씩 입력해 저장한 뒤 여러 $Q$ 출력으로 동시에 읽는 회로이고, <strong>PISO(병렬-직렬 변환기)</strong>는 여러 비트를 동시에 적재한 뒤 시프트하며 마지막 $Q$에서 한 비트씩 직렬로 출력하는 회로예요.</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-convert">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">직렬은 한 선·시간순, 병렬은 여러 선·동시 입출력으로 구분해요.</p><p>정답: SIPO는 직렬 입력·병렬 출력, PISO는 병렬 적재·직렬 출력이에요.</p></div>
+</article><article class="topic" id="q-ff-design"><h3>문제 3 · 4비트 회로와 7476 개수</h3><div class="layer formal" data-problem-reading="q-ff-design"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>Flip Flop을 활용한 Shift Register 설계 (총 4 점)</p><p>1) 4 bit Shift Register을 구현하기 위해 필요한 7476칩의 개수와 J-K F/F의 개수는 각각 몇 개인가? (2점)</p><p>2) 아래의 “D F/F”을 활용하여 4 bit Serial in, parallel out Shift Register를 설계 하시오. (2점)</p><h4>주어진 조건</h4><p>원문에 주어진 D F/F는 상승 엣지 기호예요. 첫 칸을 Q0로 정해요.</p><figure class="figure"><img src=".pack/figures/questions/dff-given.png" alt="4비트 회로와 7476 개수 · 주어진 그림"></figure></div><div class="layer formal" data-explanation="solve">
+<p><strong>(1) 소자 개수:</strong> 플립플롭 1개가 1비트를 저장하므로 4비트에는 JK F/F 4개가 필요해요. 7476 칩 하나에는 JK F/F가 2개 들어 있으므로 필요한 칩 수는 $4 \div 2 = 2$개예요.</p>
+<p><strong>(2) 4비트 SIPO 설계:</strong> 주어진 상승 엣지 D F/F 4개를 나란히 두고 직렬 입력 $S \to D_0$, 단 간 연결 $Q_0 \to D_1$, $Q_1 \to D_2$, $Q_2 \to D_3$(총 3개)으로 이어 한 엣지마다 한 칸씩 옮겨요. 네 개의 CLK는 하나의 공통 클록으로 묶고, 병렬 출력은 각 단의 $Q_0 \sim Q_3$에서 동시에 뽑아요. 검산용 초기값 <code>0000</code>에 <code>1</code>, <code>0</code>을 넣으면 상승 엣지마다 <code>1000</code>→<code>0100</code>으로 이동해요.</p>
+<div class="note-warn"><p>(2)는 7476이 아니라 문제에 주어진 D F/F 기호로 그려요. 원문에 초기화 조건이 없으므로 초기 상태는 임의로 <code>0000</code>이라 단정하지 않아요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>1)</strong> 7476 칩 <strong>2개</strong>, JK F/F <strong>4개</strong></p>
+<p><strong>2)</strong> 상승 엣지 D F/F 4개를 $S \to D_0$, $Q_0 \to D_1$, $Q_1 \to D_2$, $Q_2 \to D_3$로 직렬 연결하고, 모든 CLK를 공통 클록으로 묶으며 각 $Q_0 \sim Q_3$를 병렬 출력으로 인출해요.</p>
+<figure class="figure"><img src=".pack/figures/solutions/shift-complete.png" width="500" alt="4단 SIPO 완성 회로"></figure>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-jk">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">4비트는 F/F 4개(7476 2칩), SIPO는 $Q \to D$ 직렬 연결·공통 CLK·$Q_0 \sim Q_3$ 병렬 출력이에요.</p><p>정답: 1) 7476 2개·JK 4개 / 2) 4단 D F/F SIPO 완성 회로</p></div>
+</article><article class="topic" id="q-jkff"><h3>문제 4 · 시프트용 JK 입력을 정해요</h3><div class="layer formal" data-problem-reading="q-jkff"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>시프트레지스터에 사용할 JK Flip-Flop에 대해서 설명하시오. Explain about a JK Flip-Flop used in the Shift Register.</p></div><div class="layer formal" data-explanation="solve">
+<p>시프트 레지스터의 각 칸은 이전 상태 $Q_{\text{이전}}$과 무관하게 들어온 비트 $D$를 그대로 복사($Q_{\text{다음}}=D$)해야 해요. 비동기 $\overline{\text{SET}}$·$\overline{\text{RESET}}$이 비활성일 때, JK 특성에서 $D=0$이면 Reset($J=0, K=1$), $D=1$이면 Set($J=1, K=0$)이 되도록 $J=D$, $K=\overline{D}$로 연결해요.</p>
+<p>이렇게 묶으면 $(D, Q_{\text{이전}})$의 네 조합 $(0,0),(0,1),(1,0),(1,1)$에서 $Q_{\text{다음}}$이 차례로 $(0,0,1,1)$이 되어 D F/F처럼 동작해요. 실제 시프트 레지스터에서는 첫 칸에 $J_0=S, K_0=\overline{S}$를 넣고, 이후 칸은 앞 단의 $Q$와 $\overline{Q}$를 각각 다음 단의 $J$와 $K$에 연결해요.</p>
+<div class="note-warn"><p>보충 예상문항이에요. $J=K=1$은 Set이 아니라 반전(Toggle)이므로 $J$와 $K$를 같은 신호로 묶으면 복사 칸이 되지 않아요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>$J=D$, $K=\overline{D}$</strong>로 서로 보수 입력을 넣어 유효 엣지에서 $Q_{\text{다음}}=D$가 되도록 데이터 복사 단계를 만들어요. (첫 칸은 직렬 입력 $S$와 $\overline{S}$, 다음 칸부터는 앞 단의 $Q$와 $\overline{Q}$를 연결해요.)</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-jk">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">비동기 제어 비활성 시 $D=0 \to JK=01$, $D=1 \to JK=10$으로 복사해요.</p><p>정답: $J=D$, $K=\overline{D}$로 데이터 복사 단계를 만들어요.</p></div>
+</article><article class="topic" id="q-6bit-jk"><h3>문제 5 · 6비트에 필요한 JK 개수</h3><div class="layer formal" data-problem-reading="q-6bit-jk"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>6bit shift right register를 구현하기 위해 필요한 JK Flip-Flop의 개수는 몇 개인가?</p></div><div class="layer formal" data-explanation="solve">
+<p>플립플롭 1개가 독립된 1비트를 저장하므로 6비트 시프트 레지스터에는 저장 칸 6개가 필요해요. 7476 계열처럼 한 칩에 JK가 2개 들어 있는 IC를 쓰면 칩은 3개($3 \times 2 = 6$)지만, 이 문항은 칩 수가 아니라 JK 플립플롭 자체의 개수를 물어요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>JK 플립플롭 6개</strong></p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-memory">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">1비트당 플립플롭 1개이며, 칩 수(3개)와 F/F 수(6개)를 구분해요.</p><p>정답: JK 플립플롭 6개</p></div>
+</article><article class="topic" id="q-p2s"><h3>문제 6 · 병렬에서 직렬로 꺼내요</h3><div class="layer formal" data-problem-reading="q-p2s"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>병렬-직렬 변환기에 대해서 간단히 설명하시오.</p></div><div class="layer formal" data-explanation="solve">
+<p>병렬 적재 기능이 있는 시프트 레지스터에서 여러 입력선으로 각 칸에 데이터를 한 번에 담은 뒤, 이동 모드로 전환해 유효 엣지마다 한 칸씩 옮기며 마지막 출력 $Q$에서 한 비트씩 읽는 구조예요.</p>
+<p>예를 들어 4단 레지스터에 $Q_0\dots Q_3=\text{1011}$을 동시 적재하면, 이동 직전 $Q_3$에서 첫 비트 <code>1</code>을 읽고 이후 이동 엣지마다 <code>1</code>, <code>0</code>, <code>1</code>이 차례로 한 선에 출력돼요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>여러 비트를 동시에 병렬 적재한 뒤, 클록에 맞춰 시프트하면서 마지막 $Q$ 출력에서 한 비트씩 직렬로 꺼내는 회로(PISO)예요.</strong></p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-convert">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">병렬 적재 후 이동 모드로 마지막 $Q$를 순차 읽기해요(예: 1011 → 1, 1, 0, 1).</p><p>정답: 여러 비트를 동시에 적재한 뒤 시프트하며 마지막 $Q$에서 한 비트씩 출력해요.</p></div>
+</article><article class="topic" id="q-qp-e07-tf-01"><h3>문제 7 · 여섯 칸의 저장 용량</h3><div class="layer formal" data-problem-reading="q-qp-e07-tf-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>6비트 시프트 레지스터에는 JK F/F 6개가 필요하다. T/F</p><h4>주어진 조건</h4><p>7476 계열 한 칩에 JK 두 개가 들어 있어요.</p></div><div class="layer formal" data-explanation="solve">
+<p>플립플롭 1개가 1비트를 저장하므로 독립된 6비트를 기억하려면 JK F/F 6개가 필요해요. 7476 칩 수로 따지면 3개($3 \times 2 = 6$)지만, 문장이 묻는 대상은 칩 수가 아니라 JK F/F 개수이므로 참이에요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>T</strong> — 6비트 저장에는 JK F/F 6개(7476 칩 3개)가 필요해요.</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-memory">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">1비트당 F/F 1개이므로 6비트에는 JK 6개(칩 3개)가 필요해요.</p><p>정답: T</p></div>
+</article><article class="topic" id="q-qp-e07-tf-02"><h3>문제 8 · 같은 엣지의 이전 값</h3><div class="layer formal" data-problem-reading="q-qp-e07-tf-02"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>한 유효 엣지에서 Q1은 엣지 직전 Q0를 저장한다. T/F</p><h4>주어진 조건</h4><p>공통 클록을 쓰며 입력은 setup/hold를 만족해요. Q0가 첫 칸이에요.</p></div><div class="layer formal" data-explanation="solve">
+<p>공통 클록과 setup/hold 조건을 만족하는 동기식 시프트 레지스터에서는 모든 칸이 같은 유효 엣지 직전의 입력 값을 동시에 샘플링해요. 따라서 $Q_1$은 같은 엣지에서 갓 바뀐 $Q_0$가 아니라 엣지 직전의 $Q_0$를 받아 $Q_{1,\text{다음}}=Q_{0,\text{이전}}$이 돼요.</p>
+<p>검산해 보면 직전 상태가 <code>1000</code>이고 새 입력이 $S=0$일 때, 엣지 뒤 $Q_0=0$이지만 $Q_1$은 직전 $Q_0$인 <code>1</code>을 받아 <code>0100</code>이 돼요. 앞 단 $Q$를 다음 단 클록으로 쓰는 비동기 카운터와 구분해야 해요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>T</strong> — 공통 클록에서는 각 칸이 같은 유효 엣지 직전의 앞 칸 값을 저장해요.</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-shift">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">공통 클록의 유효 엣지에서 모든 칸이 엣지 직전 값을 동시에 받아요($Q_{1,\text{다음}}=Q_{0,\text{이전}}$).</p><p>정답: T</p></div>
+</article><article class="topic" id="q-qp-e07-tf-04"><h3>문제 9 · JK의 복사 조건</h3><div class="layer formal" data-problem-reading="q-qp-e07-tf-04"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>J=K=D로 묶으면 모든 이전 Q에서 Q다음=D가 된다. T/F</p><h4>주어진 조건</h4><p>교안 74HC76의 SET·RESET이 비활성이며 하강 엣지 입력 시간 조건을 만족해요.</p></div><div class="layer formal" data-explanation="solve">
+<p>비동기 SET·RESET이 비활성일 때 $J=K=D$로 묶으면 두 경우 모두 반례가 생겨요.</p>
+<ul>
+<li>$D=1$이면 $JK=11$(Toggle)이 되어 $Q_{\text{이전}}=1$일 때 $Q_{\text{다음}}=0 \neq D$로 반전돼요.</li>
+<li>$D=0$이면 $JK=00$(유지)이 되어 $Q_{\text{이전}}=1$일 때 $Q_{\text{다음}}=1 \neq D$로 그대로 남아요.</li>
+</ul>
+<p>이전 $Q$와 무관하게 $D$를 복사하려면 $JK=10$(Set)과 $JK=01$(Reset)만 쓰도록 $J=D$, $K=\overline{D}$로 연결해야 해요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>F</strong> — $J=K=D$는 $D=1$에서 반전($JK=11$), $D=0$에서 유지($JK=00$)가 되어 복사되지 않아요. 복사 조건은 $J=D$, $K=\overline{D}$예요.</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-jk">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">$J=K=1$은 Set이 아니라 Toggle, $J=K=0$은 유지여서 $D$가 복사되지 않아요.</p><p>정답: F</p></div>
+</article><article class="topic" id="q-qp-e07-blank-01"><h3>문제 10 · 칩과 저장 칸</h3><div class="layer formal" data-problem-reading="q-qp-e07-blank-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>4비트 저장에는 JK ① ( )개와 7476 칩 ② ( )개가 필요해요.</p><h4>주어진 조건</h4><p>7476 한 칩에는 JK F/F 두 개가 들어 있어요.</p></div><div class="layer formal" data-explanation="solve">
+<p>1비트당 플립플롭 1개가 필요하므로 4비트 저장에는 JK F/F 4개가 들어가요. 7476 한 칩에 JK가 2개씩 들어 있으므로 필요한 칩 수는 $4 \div 2 = 2$개예요($2\text{칩} \times 2 = 4$).</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>① 4, ② 2</strong> (순서대로 JK F/F 수, 7476 칩 수이며 한글 숫자 표현도 인정해요.)</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-memory">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">비트당 JK 1개, 7476 칩당 JK 2개로 나눠 계산해요.</p><p>정답: ① 4, ② 2</p></div>
+</article><article class="topic" id="q-qp-e07-blank-02"><h3>문제 11 · 한 칸 이동을 계산해요</h3><div class="layer formal" data-problem-reading="q-qp-e07-blank-02"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>유효 엣지 한 번 후 Q0…Q5=① ( )이에요.</p><h4>주어진 조건</h4><p>Q0…Q5=101100이며 정상 이동 모드에서 S=0을 넣어요.</p></div><div class="layer formal" data-explanation="solve">
+<p>$Q_0$가 첫 칸이므로 유효 엣지 한 번 뒤 새 입력 $S=0$이 맨 앞 $Q_0$에 들어가고, 기존 <code>101100</code>의 앞 다섯 자리 <code>10110</code>이 오른쪽으로 한 칸씩 밀리며 맨 끝 $Q_5$의 <code>0</code>은 버려져요.</p>
+<p>자리별로 검산하면 $Q_0=S=0$, $Q_1=Q_{0,\text{이전}}=1$, $Q_2=Q_{1,\text{이전}}=0$으로 이어져 <code>010110</code>이 돼요.</p>
+<div class="note-warn"><p>$Q_0 \dots Q_5$ 순서를 지켜 맨 앞에 $S$를 붙여요. 반대쪽 끝에 <code>0</code>을 붙이면 값이 달라져요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>① 010110</strong></p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-shift">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">$Q_0$에 새 입력 $S=0$을 넣고 이전 <code>101100</code>을 오른쪽으로 한 칸 밀어요.</p><p>정답: ① 010110</p></div>
+</article><article class="topic" id="q-qp-e07-board-01"><h3>문제 12 · 첫 JK 입력용 보수 신호를 작도해요</h3><div class="layer formal" data-problem-reading="q-qp-e07-board-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>주어진 NAND 회로와 핀 명세를 빈 보드에 옮겨 전원·입력·출력과 미사용 핀을 표시하세요.</p><h4>주어진 조건</h4><p>74HC00 한 게이트로 D의 보수 K를 만들어요. LED는 사용하지 않고 3번 출력을 측정점 K로 둬요. 입력 D는 0V 또는 5V 외부 신호예요.</p><div class="table-wrap"><div class="table-card" role="group" aria-label="표"><table class="chip-spec" data-layout-table="q-qp-e07-board-01/conditions/0" data-layout-mode="text" style="--layout-min:26.700rem"><colgroup data-layout-cols=""><col style="width:10.100rem"><col style="width:calc(8.300rem + max(0px, 100cqw - var(--layout-min)) / 2)"></colgroup><colgroup data-layout-cols=""><col style="width:calc(8.300rem + max(0px, 100cqw - var(--layout-min)) / 2)"></colgroup><thead><tr><th data-layout-kind="bus" data-layout-role="index" scope="col">핀</th><th data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right" scope="col">이름</th><th data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left" scope="col">역할</th></tr></thead><tbody><tr><td data-layout-kind="bus" data-layout-role="index">1,2</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">A1,B1</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">D 입력을 두 입력에 공통 연결</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">3</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">Y1</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">K 측정 출력</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">14</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">VCC</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">+5V</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">7</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">GND</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">0V</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">4,5,9,10,12,13</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">미사용 입력</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">수업 작도 명세: NC(개방), 실사용 일반 권장과 구분</td></tr><tr><td data-layout-kind="bus" data-layout-role="index">6,8,11</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-right">미사용 출력</td><td data-layout-kind="text" data-layout-role="description" data-layout-boundary="major-left">NC, 접지 금지</td></tr></tbody></table></div></div><div class="work-board"><img src=".pack/figures/questions/inverter-blank.png" alt="v1 배포 PDF 작도용 빈 보드"></div><figure class="figure"><img src=".pack/figures/questions/inverter-given.png" alt="첫 JK 입력용 보수 신호를 작도해요 · 주어진 그림"></figure></div><div class="layer formal" data-explanation="solve">
+<p>74HC00의 한 NAND 게이트 두 입력(1·2번 핀)을 같은 신호 $D$에 묶으면 $\text{NAND}(D,D)=\overline{D}$가 되어 3번 핀에서 보수 $K$를 얻어요. 이 신호를 $J=D$와 함께 쓰면 첫 JK 단의 복사 입력이 되며, 이 문항은 보수 생성부 74HC00만 작도해요.</p>
+<p>먼저 전원 핀 14번을 $+5\text{V}$ 레일, 7번을 $\text{GND}$ 레일에 잇고, 1·2번을 같은 $D$ 넷으로 연결한 뒤 3번을 LED 없는 측정점 $K$로 뽑아요. 칩 위치나 홀 좌표가 달라도 같은 넷이 도통 홀로 연결되면 인정해요.</p>
+<div class="note-warn"><p>1·2번이 서로 떨어지지 않고 같은 $D$ 넷에 연결돼야 해요. 나머지 미사용 핀(4, 5, 6, 8, 9, 10, 11, 12, 13)은 수업 작도 명세대로 NC로 두며, 특히 미사용 출력(6, 8, 11)은 절대 접지하지 않아요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>14→+5V, 7→GND, 1·2→D, 3→K</strong> (미사용 핀 4, 5, 6, 8, 9, 10, 11, 12, 13은 NC)</p>
+<div class="table-wrap"><div class="table-card" role="group" aria-label="표"><table data-layout-table="q-qp-e07-board-01/explanation/0" data-layout-mode="text" style="--layout-min:22.450rem"><colgroup data-layout-cols=""><col style="width:calc(7.800rem + max(0px, 100cqw - var(--layout-min)) / 1)"><col style="width:14.650rem"></colgroup><thead><tr><th data-layout-kind="text" data-layout-role="description" scope="col">넷</th><th data-layout-kind="bus" data-layout-role="index" scope="col">핀</th></tr></thead><tbody><tr><td data-layout-kind="text" data-layout-role="description">+5V</td><td data-layout-kind="bus" data-layout-role="index">14</td></tr><tr><td data-layout-kind="text" data-layout-role="description">GND</td><td data-layout-kind="bus" data-layout-role="index">7</td></tr><tr><td data-layout-kind="text" data-layout-role="description">D</td><td data-layout-kind="bus" data-layout-role="index">1,2</td></tr><tr><td data-layout-kind="text" data-layout-role="description">K</td><td data-layout-kind="bus" data-layout-role="index">3</td></tr><tr><td data-layout-kind="text" data-layout-role="description">NC</td><td data-layout-kind="bus" data-layout-role="index">4,5,6,8,9,10,11,12,13</td></tr></tbody></table></div></div>
+<p>아래 그림은 $D=0$($K=1$) 연결 예예요. $D$ 점퍼의 레일 쪽을 $+5\text{V}$로 옮기면 $D=1$($K=0$)이에요.</p>
+<figure class="figure"><img src=".pack/figures/solutions/inverter-complete.png" width="270" alt="완성 결선도: NAND 보수 생성부"></figure>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-jk">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">74HC00의 1·2번을 $D$에 공통 연결해 $\text{NAND}(D,D)=\overline{D}$로 $K$(3번)를 만들어요.</p><p>정답: 14→+5V, 7→GND, 1·2→D, 3→K, 나머지 NC</p></div>
+</article><article class="topic" id="q-qp-e07-short-01"><h3>문제 13 · SIPO가 정보를 모으는 이유</h3><div class="layer formal" data-problem-reading="q-qp-e07-short-01"><span class="layer-title">문제 읽기</span><h4>문제</h4><p>SIPO의 기능과 마지막 병렬 출력이 만들어지는 과정을 두세 문장으로 설명하세요.</p><h4>주어진 조건</h4><p>이상적 4단 SIPO를 0000으로 초기화하고 입력 1,0,1,1을 순서대로 넣어요. Q0가 첫 칸이에요.</p></div><div class="layer formal" data-explanation="solve">
+<p>직렬 입력은 한 선으로 시간마다 한 비트씩 들어오고, SIPO는 각 유효 엣지마다 새 입력을 $Q_0$에 받으면서 이전 비트를 다음 칸으로 밀어 저장해요. 네 비트가 모두 들어온 뒤 $Q_0 \sim Q_3$를 동시에 읽으면 시간순 입력이 한 번에 병렬 출력으로 모여요.</p>
+<p>초기 상태 <code>0000</code>에 <code>1, 0, 1, 1</code>을 차례로 넣으면 $Q_0 \dots Q_3$는 <code>1000</code> → <code>0100</code> → <code>1010</code> → <code>1101</code>로 변해요. 최종 상태에서 $Q_0=1$은 마지막 입력, $Q_3=1$은 첫 입력이고 가운데도 $Q_1=1, Q_2=0$ 순으로 대응해요.</p>
+<div class="note-warn"><p>같은 인과를 쓰더라도 최종 벡터의 칸 순서($Q_0 \dots Q_3$)를 먼저 밝혀야 반대로 읽히는 오해를 막아요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>SIPO는 직렬 입력을 클록마다 한 비트씩 받아 저장·이동시킨 뒤 여러 $Q$ 출력으로 동시에 읽는 회로예요.</strong> 초기값 <code>0000</code>에 <code>1, 0, 1, 1</code>을 순서대로 넣으면 $Q_0 \dots Q_3$ 상태가 <strong>1000 → 0100 → 1010 → 1101</strong>로 바뀌어 최종 병렬 출력 <code>1101</code>이 만들어져요.</p>
+</div>
+<p class="concept-ref"><a href="실험07_실험설명.html#t-convert">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">엣지마다 $Q_0$에 새 비트를 넣고 오른쪽으로 밀어 마지막에 $Q_0 \sim Q_3$를 동시 읽기해요.</p><p>정답: 한 비트씩 받아 저장·이동 후 동시 읽기, 상태 1000→0100→1010→1101</p></div>
 </article></section>
   </main>
   <footer></footer>
