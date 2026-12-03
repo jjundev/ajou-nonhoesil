@@ -68,7 +68,7 @@ RUN/manifest.json에 자료·판본·토픽·문항·출처·답안 상태를 �
 
 RUN/sections/<id>.html, RUN/workbook/<id>.json, RUN/figures/를 작성한다. 실험설명에 표가 있으면 RUN/sections/table-layout.json에 모든 표의 열 배치(key `<토픽ID>/<순번>`, [형식](references/format.md))를 함께 쓴다. 발행한 팩은 이 파일이 있어야 `table_layout_upgrade --all`이 통과한다. 문제설명 원고는 [전용 스킬](../logic-lab-problem-explain/SKILL.md)을 읽고 같은 실행에서 RUN/problem-explanations/<id>.html에 저작한다. 새 manifest.problem_explanation_version=3과 별도 explanation_checks를 지정한다. 전용 스킬의 전체팩 진입 지침을 따라 대상·출처·문항 선택은 이 흐름을 유지한다. 새 문제지·해설지는 manifest.review_presentation_version=2로 지정하고 [문제지·해설지 계약](references/workbook.md)을 따른다. 기존 표시 버전 없는 팩은 RUN/problems/<id>.html을 쓰는 legacy 형식으로 계속 읽을 수 있다.
 새 실험설명에는 manifest.note_presentation_version=2, note_summary_version=2, note_reading_version=1을 지정한다. 본문·요약·힌트·그림 설명을 생명과학 정리노트처럼 짧고 다정한 ‘~해요’체로 쓴다. 정의·성립 조건·인과는 줄이지 않는다.
-개념 토픽은 결론부터 쓴다: 결론(또는 결론을 묻는 질문) 소제목 → 굵은 핵심 문장(p.gist) → 필요한 용어·신호 → 식과 ‘왜 이 값인가요’ 열이 있는 추적표(비교 행은 tr[data-row=compare], 피할 행은 avoid). 「한눈에 보기」 규칙표·절차형 소제목·군말 문장·본문 출처 표식은 쓰지 않는다. 기준은 authoring.md의 ‘개념 토픽 안의 순서’ 절이고 build가 note_reading.py로 검사한다. 이 순서는 새 팩과 전체 갱신에만 적용하고, 기존 팩의 부분 수정에는 소급하지 않는다.
+개념 토픽은 결론부터 쓴다: 결론(또는 결론을 묻는 질문) 소제목 → 굵은 핵심 문장(p.gist) → 필요한 용어·신호 → 식과 ‘왜 이 값인가요’ 열이 있는 추적표(비교 행은 tr[data-row=compare], 피할 행은 avoid). 「한눈에 보기」 규칙표·절차형 소제목·군말 문장·본문 출처 표식은 쓰지 않는다. 기준은 authoring.md의 ‘개념 토픽 안의 순서’와 ‘추론 연속성 4대 규칙’ 절이고, 순방향 참조 금지·표/수식 앞 4대 전제·본문↔요약↔그림 3자 정합성을 지킨다(`note_reading.py`가 요약 전용 신호·키워드·오버바 누락까지 함께 검사한다). 결론-먼저 순서는 새 팩과 전체 갱신에만 적용하고 기존 팩의 부분 수정에는 소급하지 않지만, 추론 연속성 규칙은 수정한 토픽에도 적용한다.
 첫 토픽은 `t-start`, 제목은 ‘왜 이 회로를 쓰는지 먼저 알아봐요’로 둔다. 해결할 문제 → 회로가 필요한 이유 → 작은 입력·출력 예 → 이번 실험과 연결 순서로 약 2~4개 짧은 문단을 쓴다. 기존 수행 범위·주의 사항은 이어서 보존한다. 정의나 ‘시험에 나와요’만으로 동기를 대신하지 않는다. 상황 예시는 ‘이해를 위한 예시’, 교안 밖 설명은 ‘보충’으로 표시하고 실제 실험 조건과 구분한다. 자세한 기준은 authoring.md를 따른다.
 실험설명 HTML에는 출처와 ‘이 개념으로 풀 문제’를 넣지 않는다. 출처는 topics[].sources, 연결 문제는 included 문항의 topics에서 MD에 자동으로 붙인다. 추가 판본·재제작 근거는 topics[].md_notes에 Markdown으로 기록한다.
 실험설명의 모든 설명 그림은 원문을 읽어 직접 SVG로 다시 제작하고 진리표는 텍스트 표로 쓴다. 회로와 배선 블록도는 [회로도 작도](references/authoring.md#회로도-작도)의 기호·노드·첨자·테마 기준을 적용한다. 원문·문제은행 증거와 기출풀이 원본 이미지는 보존한다.
@@ -95,7 +95,7 @@ MD에는 힌트·풀이·정적 위젯 설명을 모두 남긴다. 오류가 나
 ## 5. 검증
 
 [verification.md](references/verification.md)를 따른다.
-원문 대조·독립 계산·노트의 풀이 충분성을 확인한다. 정답지와 충돌하면 양쪽을 재검토하고 미확정이면 그대로 표시한다.
+원문 대조·독립 계산·노트의 풀이 충분성을 확인한다. 수정·신규 토픽은 모든 표·수식·그림·`div.sum`·연결 문항을 위에서 아래로 읽는 **토픽 전체 블라인드 통독 감사**를 수행해 순방향 참조·전제 누락·그림/요약 불일치 0건을 확인하고 `검증결과.md`에 남긴다. 정답지와 충돌하면 양쪽을 재검토하고 미확정이면 그대로 표시한다.
 독립 리뷰어가 실제로 검토하지 않았으면 independent=pass를 쓰지 않는다.
 실험설명은 브라우저에서 375px/1280px, 다크모드, 이전/다음, 목차, 우측 요약과 위젯을 확인한다. 새 문제지·해설지는 전자회로2의 A4 가로 페이지·화면 축소·Hint 링크·인쇄 동작을 검증한다. data-ready=true, data-overflow 빈 문자열, 깨진 그림·수식 오류 0, 표와 마지막 답의 잘림 없음을 확인한다. raw HTML에 문항 article가 없는 것은 JS 템플릿의 정상 동작이며 payload와 실제 DOM을 모두 확인한다.
 RUN/검증결과.md에 확인한 대상·결과·미해결을 남기고 manifest.checks를 실제 결과로 갱신한다.
