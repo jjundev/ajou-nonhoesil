@@ -35,7 +35,8 @@ def _page_pdf(tmp_path, name, texts=(), images=()):
     pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 20, 20), False)
     pix.clear_with(200)
     for rect in images:
-        page.insert_image(pymupdf.Rect(*rect), pixmap=pix)
+        # 정사각형 그림을 비율대로 넣으면 버전에 따라 상자보다 좁게 찍힌다 — 상자를 그대로 채운다.
+        page.insert_image(pymupdf.Rect(*rect), pixmap=pix, keep_proportion=False)
     path = tmp_path / name
     doc.save(path)
     return path

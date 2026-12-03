@@ -130,8 +130,10 @@ def test_e07_all_v_procedures_are_one_comparison_timeline():
     n=parse_netlist('보고서/실험07/결선도/netlist.md')
     s=parse_spec('보고서/실험07/체크리스트/명세.md')
     c=n.circuits[0]
-    assert len(c.procedures)==12
-    for p,stage in zip(c.procedures,[x for x in c.stages if not x['walk']]):
+    assert len(c.procedures)==13
+    by_id={p.id:p for p in c.procedures}       # V12 는 단계가 없어 순서로 짝지으면 어긋난다
+    for stage in [x for x in c.stages if not x['walk']]:
+        p=by_id[stage['procedure']]
         assert p.layout=='inline'
         t=observations.stage_observations(c,s,stage,p.observe)
         h=render._observation_procedure_html(t)
@@ -146,7 +148,9 @@ def test_inline_led_unknown_is_not_reported_as_off():
         '0/1','derived','manual:p1','준비','이유',layout='inline')
     h=render._observation_procedure_html(t,[Led('L','a1',False,1)],{'L':'Q'})
     r=rows(h)[0]
-    assert r[3]=='없음' and r[4]=='없음' and '미정' in r[5]
+    # 모든 LED 가 미정인 행은 켜짐·꺼짐 어느 칸에도 꺼짐으로 적지 않는다
+    # 열: 스텝 · 조작 · 입력 설정 · 예상 켜지는 LED · 예상 꺼지는 LED · 실제 결과(빈칸)
+    assert r[3] == '미정' and r[4] == '미정' and r[5] == ''
 
 
 @pytest.mark.parametrize('change',['extra_row','short_row','reordered_rows'])

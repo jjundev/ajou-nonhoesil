@@ -16,8 +16,9 @@ def test_e07_exactly_twelve_preparations():
  assert [s.title for s in c.assembly_steps]==TITLES
  assert len(w.ASSEMBLY_BOARDS[c.stages[0]['diagram']])==12
  assert assembly.check_registry(n,w.ASSEMBLY_BOARDS)==[]
- assert len(c.stages)==23 and len(c.procedures)==12
- assert [s['procedure'] for s in c.stages if not s['walk']]==[f'V{i}' for i in range(1,13)]
+ # 조립 준비 12개와 확인 절차 V1~V13 은 별개다. V12 는 단계 없이 절차만 있다.
+ assert len(c.stages)==23 and len(c.procedures)==13
+ assert [s['procedure'] for s in c.stages if not s['walk']]==[f'V{i}' for i in range(1,12)]+['V13']
 
 def test_preparations_add_only_foundation_and_keep_paths(tmp_path):
  e,w=load(FOLDER/'배치.py');base=None;old_paths=set();counts=[]

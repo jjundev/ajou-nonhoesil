@@ -1201,7 +1201,8 @@ class TestCircuitTrail(unittest.TestCase):
         page = self.pages[2]
         self.assertLess(page.index('<div class="stage">'), page.index("<h3>완성본</h3>"))
         stage = page.split('<div class="stage">')[1]
-        self.assertEqual(stage.count('class="step"'), 11)
+        # FND 준비 단계: FND 1 + 세그먼트 330Ω 7 + 전원선 2 (실험08 netlist.md)
+        self.assertEqual(stage.count('class="step"'), 10)
         self.assertIn("전원과 신호발생기 출력을 끈 상태로", stage)
         self.assertIn("저항의 빈 끝에 차례로 대어 T5를 채워요", stage)
 
@@ -1988,9 +1989,8 @@ class TestLedTable(unittest.TestCase):
         self.assertIn('<th rowspan="2">켜지는 LED</th><th rowspan="2">꺼지는 LED</th>', b)
         self.assertIn("보는 LED:</b> ①Y0(U4 pin 1) ②Y1(U4 pin 2) ③Y2(U4 pin 3) ④Y3(U4 pin 4)"
                       " — 모두 0이면 켜짐", b)
-        # 0010 행: Y2 만 켜진다
-        self.assertIn('<td>0</td><td>0</td><td>1</td><td>0</td>'
-                      '<td class="led on">③Y2</td><td class="led off">①Y0 ②Y1 ④Y3</td>', b)
+        # Y2 만 켜지는 행. 입력 열 순서는 실험05 명세의 점퍼 위치 순이라 입력 칸은 보지 않는다.
+        self.assertIn('<td class="led on">③Y2</td><td class="led off">①Y0 ②Y1 ④Y3</td>', b)
 
     def test_C1_마지막_단계에도_LED_표가_있고_Y9_가_Y6_앞이다(self):
         b = self.block(0, "단계 4")
@@ -2106,7 +2106,7 @@ class TestSequentialRecordLeds(unittest.TestCase):
 
     def test_C1_순서_열은_교안_행_순서를_두고_넣는_차례를_적는다(self):
         t = self.record(0, "T1")
-        self.assertRegex(t, r"<th>순서</th>\s*<th>E</th>")
+        self.assertRegex(t, r"<th>순서</th>\s*<th>S</th>\s*<th>E</th>\s*<th>R</th>")
         ranks = re.findall(r'<td class="order">(.)</td>', t)
         self.assertEqual(ranks, ["④", "③", "①", "②", "⑤"])
         self.assertIn("순서 열 번호대로 입력을 넣어요", t)
