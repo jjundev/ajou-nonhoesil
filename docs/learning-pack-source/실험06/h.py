@@ -72,6 +72,15 @@ def sol(t):
     return f'<details class="solution"><summary>연습 답</summary>{t}</details>'
 
 
+def almanac(aid: str, badge_cls: str, badge_label: str, summary: str, *body: str) -> str:
+    return (
+        f'<details class="almanac" id="{esc(aid)}">'
+        f'<summary><span class="badge {esc(badge_cls)}">{badge_label}</span> {summary}</summary>'
+        + ''.join(body)
+        + '</details>'
+    )
+
+
 def ul(items):
     return '<ul>' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
 

@@ -99,8 +99,7 @@
       "expected_headers": [
         "A",
         "B",
-        "(A·B)′",
-        "왜 이 값인가요"
+        "(A·B)′"
       ],
       "columns": [
         {
@@ -117,20 +116,11 @@
           "role": "output",
           "kind": "signal",
           "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
         }
       ],
       "boundaries": [
         {
           "left": 1,
-          "kind": "major"
-        },
-        {
-          "left": 2,
           "kind": "major"
         }
       ]
@@ -579,6 +569,67 @@
     {
       "key": "t-edge/2",
       "expected_headers": [
+        "시점",
+        "C",
+        "D",
+        "D 래치 Q",
+        "D F/F (↑) Q",
+        "왜 이 값인가요"
+      ],
+      "columns": [
+        {
+          "role": "index",
+          "kind": "index",
+          "group": "순서"
+        },
+        {
+          "role": "control",
+          "kind": "signal",
+          "group": "제어"
+        },
+        {
+          "role": "input",
+          "kind": "signal",
+          "group": "입력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": [
+        {
+          "left": 0,
+          "kind": "major"
+        },
+        {
+          "left": 1,
+          "kind": "major"
+        },
+        {
+          "left": 2,
+          "kind": "major"
+        },
+        {
+          "left": 4,
+          "kind": "major"
+        }
+      ]
+    },
+    {
+      "key": "t-edge/3",
+      "expected_headers": [
         "구분",
         "래치(Latch)",
         "플립플롭(Flip-Flop)"
@@ -603,7 +654,7 @@
       "boundaries": []
     },
     {
-      "key": "t-edge/3",
+      "key": "t-edge/4",
       "expected_headers": [
         "때",
         "CLK·CLK′",
