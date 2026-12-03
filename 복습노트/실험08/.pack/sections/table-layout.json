@@ -106,8 +106,7 @@
         "이름",
         "플립플롭 수",
         "전체 상태 수",
-        "세는 범위",
-        "왜 이 값인가요"
+        "세는 범위"
       ],
       "columns": [
         {
@@ -129,11 +128,6 @@
           "role": "output",
           "kind": "bus",
           "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
         }
       ],
       "boundaries": [
@@ -143,10 +137,6 @@
         },
         {
           "left": 1,
-          "kind": "major"
-        },
-        {
-          "left": 3,
           "kind": "major"
         }
       ]
@@ -355,7 +345,7 @@
         "핀",
         "이름",
         "실험 연결",
-        "왜 이 값인가요"
+        "역할"
       ],
       "columns": [
         {
@@ -388,6 +378,59 @@
     },
     {
       "key": "t-7490/1",
+      "expected_headers": [
+        "COUNT",
+        "QD",
+        "QC",
+        "QB",
+        "QA",
+        "핵심 전이"
+      ],
+      "columns": [
+        {
+          "role": "index",
+          "kind": "index",
+          "group": "순서"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": [
+        {
+          "left": 0,
+          "kind": "major"
+        },
+        {
+          "left": 4,
+          "kind": "major"
+        }
+      ]
+    },
+    {
+      "key": "t-7490/2",
       "expected_headers": [
         "COUNT",
         "QD",
@@ -440,14 +483,14 @@
       ]
     },
     {
-      "key": "t-7490/2",
+      "key": "t-7490/3",
       "expected_headers": [
         "R0(1)",
         "R0(2)",
         "R9(1)",
         "R9(2)",
         "QD QC QB QA",
-        "왜 이 값인가요"
+        "동작"
       ],
       "columns": [
         {
@@ -498,7 +541,7 @@
         "D C B A",
         "숫자",
         "켜지는 세그먼트",
-        "왜 이 값인가요"
+        "모양 특징"
       ],
       "columns": [
         {
@@ -539,8 +582,7 @@
         "핀",
         "세그먼트",
         "숫자 5에서",
-        "출력",
-        "왜 이 값인가요"
+        "출력"
       ],
       "columns": [
         {
@@ -562,11 +604,6 @@
           "role": "output",
           "kind": "signal",
           "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
         }
       ],
       "boundaries": [
@@ -581,10 +618,6 @@
         {
           "left": 2,
           "kind": "major"
-        },
-        {
-          "left": 3,
-          "kind": "major"
         }
       ]
     },
@@ -593,19 +626,13 @@
       "expected_headers": [
         "FND 핀",
         "세그먼트",
-        "7447 핀(330Ω 거쳐)",
-        "왜 이 값인가요"
+        "7447 핀(330Ω 거쳐)"
       ],
       "columns": [
         {
           "role": "index",
           "kind": "index",
           "group": "순서"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
         },
         {
           "role": "description",
@@ -632,7 +659,7 @@
         "D C B A",
         "L이 되는 7447 출력",
         "FND 숫자",
-        "왜 이 값인가요"
+        "특징"
       ],
       "columns": [
         {
