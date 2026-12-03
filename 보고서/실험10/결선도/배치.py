@@ -20,7 +20,7 @@ from functools import partial
 
 from render_breadboard import (BreadboardRenderer, _input_jumper, PlaceCircuit, place_chips, place_paths,
     place_wires, place_marker_hints, draw_routed, removal_board, _dip_pin_row as _pin_row,
-    _dip_side as _side, dip_pins)
+    _dip_side as _side, dip_pins, _seg_boxes, _clean, _valid, _marker_spot)
 
 BOARD = 'v2'
 SLOTS = ('S1', 'S2', 'S3', 'S4')
@@ -376,7 +376,6 @@ def _lane_route(bb, srcs, dsts):
     """끝 홀 후보 둘 사이의 점퍼 경로 — [A, 반 행, 열 사이 통로 X, 반 행, B] 꼴을 모두 대 보고 엔진의 합법 검사
     (`_valid`: 홀 위·다리 위·몸통 건너기 금지)와 번호 원 자리(`_marker_spot`)를 통과한 가장 짧은 것. 엔진
     배선기(`_routes`)의 통로 후보에는 우 블록 아래 빈 영역에서 올라오는 경로가 없어 여기서 고른다."""
-    from render_breadboard import _seg_boxes, _clean, _valid, _marker_spot
     R, half = bb.cols['right'], bb.spec.row_pitch / 2
     xs = sorted(R[c] for c in 'abcdefghij')
     lanes = [(a + b) / 2 for a, b in zip(xs, xs[1:])]
