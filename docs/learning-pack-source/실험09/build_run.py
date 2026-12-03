@@ -63,6 +63,7 @@ if len(sys.argv) > 2 and sys.argv[2] == 'reviewed':
     done = dict(source_visual='pass', content='self_review', independent='not_run', browser='pass')
     M['checks'] = dict(done)
     M['explanation_checks'] = dict(done)
+    shutil.copyfile(Path(__file__).with_name('검증결과.md'), R / '검증결과.md')
 M['topics'] = []
 note_layout = []
 (R / 'sections').mkdir(exist_ok=True)

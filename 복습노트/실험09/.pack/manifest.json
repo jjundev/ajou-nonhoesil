@@ -127,14 +127,14 @@
     {
       "id": "s-spec09",
       "path": "보고서/실험09/체크리스트/명세.md",
-      "sha256": "76aa89950e1333b7f329c2aad0a07615580d550c4848726811a1bf5ed26937c4",
+      "sha256": "c3cee2e48165e307f97915479dfa01b0d375a671ee3b2b91b8a45155725c2d29",
       "kind": "record",
       "edition": "current"
     },
     {
       "id": "s-netlist09",
       "path": "보고서/실험09/결선도/netlist.md",
-      "sha256": "49dc0477f874a90500c9d8e85d32f5a9a1a5b0363ee5aa8aa72d276f70dfb432",
+      "sha256": "f2ef703ac568c5370ba182e834c3a9f388c0e5b5b4fcf7b3eba2a743c864e639",
       "kind": "record",
       "edition": "current"
     }
@@ -1633,6 +1633,7 @@
     ".pack/sections/table-layout.json",
     ".pack/workbook-answers.json",
     ".pack/workbook-problems.json",
+    ".pack/검증결과.md",
     ".pack/실험09_기출문제.md",
     ".pack/실험09_기출풀이.md",
     ".pack/실험09_문제설명.md",
@@ -1642,7 +1643,6 @@
     "실험09_기출문제.pdf",
     "실험09_기출풀이.pdf",
     "실험09_문제설명.html",
-    "실험09_실험설명.html",
-    ".pack/검증결과.md"
+    "실험09_실험설명.html"
   ]
 }

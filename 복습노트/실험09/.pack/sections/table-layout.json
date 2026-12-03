@@ -10,7 +10,7 @@
         "읽기",
         "A",
         "출력",
-        "왜 이 값인가요"
+        "이유"
       ],
       "columns": [
         {
@@ -117,7 +117,7 @@
         "값",
         "칸 00 01 10 11",
         "꺼낸 값",
-        "왜 이 값인가요"
+        "이유"
       ],
       "columns": [
         {
@@ -184,7 +184,7 @@
       "expected_headers": [
         "종류",
         "기억하는 방법",
-        "다시 써 주기(리프레시)",
+        "리프레시",
         "전원을 끄면"
       ],
       "columns": [
@@ -214,21 +214,14 @@
     {
       "key": "t-latch/0",
       "expected_headers": [
-        "순서",
         "S′",
         "R′",
         "Q",
         "Q′",
-        "동작",
-        "왜 이 값인가요"
+        "동작"
       ],
       "columns": [
         {
-          "role": "index",
-          "kind": "index",
-          "group": "순서"
-        },
-        {
           "role": "input",
           "kind": "signal",
           "group": "입력"
@@ -247,11 +240,6 @@
           "role": "output",
           "kind": "signal",
           "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
         },
         {
           "role": "description",
@@ -261,15 +249,11 @@
       ],
       "boundaries": [
         {
-          "left": 0,
+          "left": 1,
           "kind": "major"
         },
         {
-          "left": 2,
-          "kind": "major"
-        },
-        {
-          "left": 4,
+          "left": 3,
           "kind": "major"
         }
       ]
@@ -277,7 +261,7 @@
     {
       "key": "t-1bit/0",
       "expected_headers": [
-        "입력·출력",
+        "신호",
         "하는 일"
       ],
       "columns": [
@@ -305,7 +289,7 @@
         "R",
         "Q",
         "Output",
-        "동작 · 이유"
+        "동작"
       ],
       "columns": [
         {
@@ -408,7 +392,7 @@
       "expected_headers": [
         "쓰기 입력",
         "래치 입력",
-        "왜 이 값인가요"
+        "동작"
       ],
       "columns": [
         {
@@ -440,6 +424,111 @@
     },
     {
       "key": "t-2bit/2",
+      "expected_headers": [
+        "스텝",
+        "OE0",
+        "IN0",
+        "WR0",
+        "OE1",
+        "IN1",
+        "WR1",
+        "저장 A",
+        "저장 B",
+        "OUT0",
+        "OUT1",
+        "동작"
+      ],
+      "columns": [
+        {
+          "role": "index",
+          "kind": "index",
+          "group": "순서"
+        },
+        {
+          "role": "control",
+          "kind": "signal",
+          "group": "제어"
+        },
+        {
+          "role": "input",
+          "kind": "signal",
+          "group": "입력"
+        },
+        {
+          "role": "input",
+          "kind": "signal",
+          "group": "입력"
+        },
+        {
+          "role": "control",
+          "kind": "signal",
+          "group": "제어"
+        },
+        {
+          "role": "input",
+          "kind": "signal",
+          "group": "입력"
+        },
+        {
+          "role": "input",
+          "kind": "signal",
+          "group": "입력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": [
+        {
+          "left": 0,
+          "kind": "major"
+        },
+        {
+          "left": 1,
+          "kind": "major"
+        },
+        {
+          "left": 3,
+          "kind": "major"
+        },
+        {
+          "left": 4,
+          "kind": "major"
+        },
+        {
+          "left": 6,
+          "kind": "major"
+        },
+        {
+          "left": 10,
+          "kind": "major"
+        }
+      ]
+    },
+    {
+      "key": "t-2bit/3",
       "expected_headers": [
         "스텝",
         "OE0",
@@ -546,36 +635,10 @@
     {
       "key": "t-rules/0",
       "expected_headers": [
-        "약속",
-        "지키는 방법",
-        "어기면"
-      ],
-      "columns": [
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        }
-      ],
-      "boundaries": []
-    },
-    {
-      "key": "t-rules/1",
-      "expected_headers": [
-        "순서",
+        "경우",
         "조작",
         "래치 입력",
-        "왜 이 값인가요"
+        "결과 · 이유"
       ],
       "columns": [
         {
@@ -620,8 +683,7 @@
         "OE0",
         "A의 Q",
         "3번 (OE0·Q)′",
-        "OUT0 (11번)",
-        "왜 이 값인가요"
+        "OUT0 (11번)"
       ],
       "columns": [
         {
@@ -643,11 +705,6 @@
           "role": "output",
           "kind": "signal",
           "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
         }
       ],
       "boundaries": [
@@ -662,10 +719,6 @@
         {
           "left": 2,
           "kind": "major"
-        },
-        {
-          "left": 3,
-          "kind": "major"
         }
       ]
     },
@@ -676,7 +729,7 @@
         "OE1",
         "묶은 선",
         "OUT",
-        "왜 이 값인가요"
+        "이유"
       ],
       "columns": [
         {
@@ -725,7 +778,7 @@
       "expected_headers": [
         "상황",
         "결과",
-        "왜 그런가요"
+        "이유"
       ],
       "columns": [
         {
@@ -760,8 +813,8 @@
       "expected_headers": [
         "쪽",
         "켜기",
-        "주소",
-        "데이터"
+        "주소 (MSB→LSB)",
+        "데이터 (MSB→LSB)"
       ],
       "columns": [
         {
@@ -815,6 +868,87 @@
     },
     {
       "key": "t-74670/2",
+      "expected_headers": [
+        "순서",
+        "WB WA",
+        "WE",
+        "D4~D1",
+        "RB RA",
+        "RE",
+        "Q4~Q1",
+        "동작"
+      ],
+      "columns": [
+        {
+          "role": "index",
+          "kind": "index",
+          "group": "순서"
+        },
+        {
+          "role": "input",
+          "kind": "bus",
+          "group": "입력"
+        },
+        {
+          "role": "control",
+          "kind": "signal",
+          "group": "제어"
+        },
+        {
+          "role": "input",
+          "kind": "bus",
+          "group": "입력"
+        },
+        {
+          "role": "input",
+          "kind": "bus",
+          "group": "입력"
+        },
+        {
+          "role": "control",
+          "kind": "signal",
+          "group": "제어"
+        },
+        {
+          "role": "output",
+          "kind": "bus",
+          "group": "출력"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": [
+        {
+          "left": 0,
+          "kind": "major"
+        },
+        {
+          "left": 1,
+          "kind": "major"
+        },
+        {
+          "left": 2,
+          "kind": "major"
+        },
+        {
+          "left": 4,
+          "kind": "major"
+        },
+        {
+          "left": 5,
+          "kind": "major"
+        },
+        {
+          "left": 6,
+          "kind": "major"
+        }
+      ]
+    },
+    {
+      "key": "t-74670/3",
       "expected_headers": [
         "순서",
         "WB WA",
