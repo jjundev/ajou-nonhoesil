@@ -136,6 +136,10 @@ figures.build(R, M)
 
 
 explanation_source = Path(__file__).with_name('problem-explanations')
+if len(sys.argv) > 2 and sys.argv[2] == 'reviewed':
+    exp_ver_src = explanation_source / '검증결과.md'
+    if exp_ver_src.exists():
+        copyfile(exp_ver_src, R / 'problem-explanations/검증결과.md')
 for x, obj, q in rows:
     pid = x['id']
     conditions = strip(obj['conditions'])

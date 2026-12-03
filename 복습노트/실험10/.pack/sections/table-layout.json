@@ -8,7 +8,7 @@
         "변환",
         "입력",
         "출력",
-        "왜 이 값인가요"
+        "근거"
       ],
       "columns": [
         {
@@ -121,7 +121,7 @@
         "Vin",
         "Rf",
         "Vout",
-        "왜 이 값인가요"
+        "근거"
       ],
       "columns": [
         {
@@ -175,7 +175,7 @@
         "카운트",
         "QD QC QB QA",
         "Vout",
-        "왜 이 값인가요"
+        "근거"
       ],
       "columns": [
         {
@@ -217,10 +217,10 @@
     {
       "key": "t-network/0",
       "expected_headers": [
-        "D1 D2 D3",
+        "D1 D2 D3 (VR=8V)",
         "가중 저항 Vo",
         "래더 Vo",
-        "왜 이 값인가요"
+        "특징"
       ],
       "columns": [
         {
@@ -292,7 +292,7 @@
       "expected_headers": [
         "핀",
         "이름",
-        "하는 일"
+        "역할"
       ],
       "columns": [
         {
@@ -312,51 +312,6 @@
         }
       ],
       "boundaries": []
-    },
-    {
-      "key": "t-7490/1",
-      "expected_headers": [
-        "클럭",
-        "QD QC QB QA",
-        "십진수",
-        "왜 이 값인가요"
-      ],
-      "columns": [
-        {
-          "role": "index",
-          "kind": "index",
-          "group": "순서"
-        },
-        {
-          "role": "input",
-          "kind": "bus",
-          "group": "입력"
-        },
-        {
-          "role": "output",
-          "kind": "signal",
-          "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        }
-      ],
-      "boundaries": [
-        {
-          "left": 0,
-          "kind": "major"
-        },
-        {
-          "left": 1,
-          "kind": "major"
-        },
-        {
-          "left": 2,
-          "kind": "major"
-        }
-      ]
     },
     {
       "key": "t-oc/0",
@@ -442,7 +397,7 @@
         "QD QC QB QA",
         "가중합 D",
         "이상 모델 출력",
-        "왜 이 값인가요"
+        "특징"
       ],
       "columns": [
         {
@@ -493,10 +448,65 @@
     {
       "key": "t-dac/1",
       "expected_headers": [
+        "클럭",
+        "QD QC QB QA",
+        "가중합 D",
+        "이상 모델 출력",
+        "왜 이 값인가요"
+      ],
+      "columns": [
+        {
+          "role": "index",
+          "kind": "index",
+          "group": "순서"
+        },
+        {
+          "role": "input",
+          "kind": "bus",
+          "group": "입력"
+        },
+        {
+          "role": "intermediate",
+          "kind": "signal",
+          "group": "중간"
+        },
+        {
+          "role": "output",
+          "kind": "signal",
+          "group": "출력"
+        },
+        {
+          "role": "description",
+          "kind": "text",
+          "group": "설명"
+        }
+      ],
+      "boundaries": [
+        {
+          "left": 0,
+          "kind": "major"
+        },
+        {
+          "left": 1,
+          "kind": "major"
+        },
+        {
+          "left": 2,
+          "kind": "major"
+        },
+        {
+          "left": 3,
+          "kind": "major"
+        }
+      ]
+    },
+    {
+      "key": "t-dac/2",
+      "expected_headers": [
         "절차",
         "바꾸는 것",
         "예상",
-        "왜 그런가요"
+        "근거"
       ],
       "columns": [
         {
