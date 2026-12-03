@@ -13,6 +13,7 @@ import build
 from content import DATA, SRC_NAME, ContentError, experiment_number, folder_name, json_file, quiz_name, read_pack, write_json
 from scripts.lab.review_pack.checks import check_pack
 from scripts.lab.review_pack.manifest import VENDOR_DIR
+from scripts.lab.review_pack.seal import require_unsealed
 
 EXPECTED_BROWSER_RUNS = {f"{size} {theme}" for size in ("1280x900", "375x812") for theme in ("light", "dark")}
 EVIDENCE_FILES = ("objectives.json", "items.json", "blind-ledger.json", "browser.json")
@@ -87,6 +88,7 @@ def verify_candidate(stage):
 
 def publish(root, number, run):
     target, stage = paths(root, number, run)
+    require_unsealed(target)        # 동결한 팩에는 확인문제를 새로 싣지 않는다
     staged_src = verify_candidate(stage)
     staged_pack = read_pack(stage)
     current = read_pack(target)

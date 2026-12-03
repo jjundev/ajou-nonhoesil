@@ -35,9 +35,11 @@ def resolve_chrome(chrome=DEFAULT_CHROME) -> str:
     """
     if chrome is None:
         chrome = DEFAULT_CHROME
-    candidates = [chrome] if isinstance(chrome, (str, Path)) else list(chrome)
+    explicit = isinstance(chrome, (str, Path))
+    candidates = [chrome] if explicit else list(chrome)
     # 목록에 없는 머신(CI·컨테이너)은 LAB_CHROME 으로 경로를 준다. 없는 경로면 다음 후보로 넘어간다.
-    if os.environ.get("LAB_CHROME"):
+    # 호출자가 경로 하나를 콕 집어 주면 그것을 따른다 — 환경변수가 덮어쓰지 않는다.
+    if not explicit and os.environ.get("LAB_CHROME"):
         candidates.insert(0, os.environ["LAB_CHROME"])
     for c in candidates:
         if c and Path(c).exists():

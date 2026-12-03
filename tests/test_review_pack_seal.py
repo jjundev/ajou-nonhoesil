@@ -147,3 +147,39 @@ def test_labs_01_to_05_are_sealed_and_intact():
         assert sealed_entry(folder) is not None, folder
         assert check_seal(folder) == [], folder
     assert [p.name for p in live_packs(NOTES)] == ['실험06', '실험07', '실험08', '실험09', '실험10']
+
+# --- 최종 검토 반영: 봉인을 우회하는 경로 ---
+
+def test_dot_and_relative_folder_paths_are_still_sealed(pack, monkeypatch):
+    seal(pack, '시험')
+    monkeypatch.chdir(pack)
+    assert sealed_entry(Path('.')) is not None
+    with pytest.raises(ValueError, match='봉인된 팩: 실험06'):
+        require_unsealed(Path('.'))
+
+
+@pytest.mark.parametrize('entry', ['null', '{}', '{"files": []}'])
+def test_malformed_ledger_entry_stops_instead_of_unsealing(pack, entry):
+    (pack.parent / '.sealed.json').write_text('{"실험06": ' + entry + '}', encoding='utf-8')
+    with pytest.raises(ValueError, match=r'\.sealed\.json'):
+        sealed_entry(pack)
+
+
+def test_workbook_pdf_refuses_in_place_export_into_sealed_pack(pack, tmp_path, monkeypatch):
+    from scripts.lab import workbook_pdf as wp
+    monkeypatch.setattr(wp, '_render_pdf', lambda *a, **k: pytest.fail('봉인 팩에 PDF 를 다시 그리면 안 된다'))
+    seal(pack, '시험')
+    with pytest.raises(ValueError, match='봉인된 팩: 실험06'):
+        wp.export(pack, '기출문제', pack)
+    assert wp.main(['--folder', str(pack), '--kind', '기출문제']) == 1
+
+
+def test_concept_check_publish_refuses_sealed_pack(pack, tmp_path):
+    import subprocess, sys
+    seal(pack, '시험')
+    script = Path('.claude/skills/logic-lab-concept-check/scripts/delivery.py').resolve()
+    result = subprocess.run([sys.executable, str(script), 'publish', '실험06',
+                             '--root', str(pack.parent.parent), '--run', str(tmp_path / 'run')],
+                            capture_output=True, text=True, encoding='utf-8')
+    assert result.returncode == 1
+    assert '봉인된 팩: 실험06' in result.stderr

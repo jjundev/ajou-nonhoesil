@@ -25,11 +25,12 @@ def file_digest(path: Path) -> str:
 
 
 def _key(folder: Path) -> str:
-    return unicodedata.normalize('NFC', Path(folder).name)
+    # `--folder .` 이나 링크로 와도 같은 팩이다 — 실제 경로로 풀어서 이름을 읽는다.
+    return unicodedata.normalize('NFC', Path(folder).resolve().name)
 
 
 def _ledger_path(folder: Path) -> Path:
-    return Path(folder).parent / SEAL_FILE
+    return Path(folder).resolve().parent / SEAL_FILE
 
 
 def _read_ledger(folder: Path) -> dict:
@@ -42,6 +43,10 @@ def _read_ledger(folder: Path) -> dict:
         raise ValueError(f'{path}: unreadable seal ledger ({exc})') from None
     if not isinstance(data, dict):
         raise ValueError(f'{path}: seal ledger must be an object')
+    for name, entry in data.items():
+        # 항목이 깨졌으면 봉인되지 않은 팩으로 넘기지 않고 멈춘다.
+        if not isinstance(entry, dict) or not isinstance(entry.get('files'), dict):
+            raise ValueError(f'{path}: malformed seal entry for {name}')
     return data
 
 
