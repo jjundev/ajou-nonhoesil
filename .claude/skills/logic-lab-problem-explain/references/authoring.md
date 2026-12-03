@@ -1,34 +1,82 @@
-# 문제에서 방법을 떠올리는 설명 저작
+# 간결한 문제설명과 정답 카드 저작 (v3)
 
-개념을 공부한 학생이 풀이를 재현할 수 있는 분량으로 '~해요'체를 써요. 문장을 지웠을 때 풀이법 선택, 답을 가르는 조건, 소문항의 답안 재현, 검산이나 경고 중 하나가 빠지면 남겨요. 교안에서 배운 일반 정의는 개념 노트 링크로 연결해요. 정의 자체를 묻거나 기호·극성 해석에 따라 답이 달라지는 문항에는 필요한 뜻을 바로 써요.
+개념을 공부한 학생이 필요한 판단만 빠르게 읽고 정확한 정답까지 확인할 수 있게 '~해요'체로 간결하게 써요. 문제 원문·조건·구할 것·그림은 문제지 payload(문제 패널)에서 바로 보이므로, 해설에서 문제를 다시 풀어쓰지 않아요.
 
-문제 원문·조건·구할 것·그림은 문제지 payload에서 가져와요. 해설에서는 문제를 다시 풀어쓰는 부분과 여러 구역에 반복된 판단을 걷어내요. 기존 표·식·회로와 식·기호의 의미를 보존해요. 한 규칙을 여러 행에 적용하면 답이 갈리는 대표 행의 근거와 완성표를 두고, 독립된 소문항마다 필요한 판단과 답을 확인해요. 글자 수와 문장 수는 문항에 맞춰요.
+## 1. v3 기본 구조
 
-v2에서는 다음 직계 `data-explanation` 구역을 각각 하나씩 이 순서로 둬요.
+직계 요소는 `div.layer.formal[data-explanation="solve"]` 1개와 마지막 `div.sum[hidden]` 1개만 둬요. 기존의 7구역(`understand`, `recall`, `start`, `verify`, `pitfall`, `retry`)으로 쪼개지 않고, 필요한 설명을 한 흐름으로 쓴 뒤 마지막에 독립된 `정답` 카드를 둬요.
 
-- **understand**(eli5)는 제출할 결과나 풀이 범위를 짧게 잡아요.
-- **recall**(formal)은 문제 단서가 왜 그 방법으로 이어지는지 적어요. 제목은 '이 문제를 봤을 때 떠올릴 개념과 공식'이에요. cue는 자식 태그 없는 1~60자 평문이며 `$$`를 쓰지 않아요. cue 뒤에 판단 이유 문단을 둬요.
-- **start**(formal)는 실제 첫 식·첫 행·배선이나 판정 한 가지와 `{{NOTE_HREF}}#토픽ID` 개념 링크를 둬요.
-- **solve**(formal)는 각 소문항에서 답을 가르는 판단과 완성 표·식·회로를 보여줘요. 완성표에서 바로 읽히는 행은 표에서 확인하게 해요.
-- **verify**(formal)는 최종 답을 짧게 쓰거나 이미 완성한 표·회로를 가리키고, 잘못된 판단이 드러나는 입력·경계·독립 확인을 써요.
-- **pitfall**(warn)은 문항에서 실제로 답이 달라지는 착각·예외를 짚어요. disputed는 '답안 충돌', unresolved는 '정답 미확정' 경고와 적용 조건을 보존해요. 검증된 문항에 출처별 답안 차이가 있으면 차이와 판정 근거를 남겨요.
-- **retry**(formal)는 설명을 덮고 바로 실행할 행동을 1~3개의 li로 써요. 한 줄로 재현할 수 있으면 한 줄을 써요.
+```html
+<div class="layer formal" data-explanation="solve">
+<p>첫 문장에서 바로 핵심 판단이나 원리로 들어가요. 답을 가르는 조건(엣지, active-low, 우선순위 등)만 간결하게 짚어요.</p>
+<!-- 필요할 때만(disputed/unresolved는 필수) -->
+<div class="note-warn"><p>실제로 답이 갈리는 치명적 주의나 답안 충돌 근거만 적어요.</p></div>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>최종 정답만 정확하게 적어요.</strong></p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#토픽ID">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">핵심 판단 한 줄이에요.</p><p>정답: 핵심 답 한 줄</p></div>
+```
 
-recall은 ① 방법 선택의 단서 ② 필요한 개념 ③ 풀이에 쓰는 공식·기호·순서·극성 ④ 적용 조건 ⑤ 이 문항에 적용하는 이유를 확인해요. 서로 이어지는 항목은 한 문장에 묶어요. 정성 문항은 정의·판단 기준으로 답하고, 서로 다른 판단이 필요한 소문항은 구분해요. 답을 바꾸는 극성·엣지·초기 상태·비동기 우선순위는 처음 적용하는 곳에 명시해요.
+## 2. 간결 해설 원칙
 
-예를 들어 JK를 T로 쓰는 문항의 recall에는 “유지와 반전에는 JK 표의 00과 11만 필요해요”를, start에는 “J=K=T로 연결해요”를 둬요. 풀이의 표는 두 출력을 보여 주고 검산은 T=1에서 하강 엣지를 여러 번 넣어 Q를 확인해요. 작도 문항은 핀 선택과 되먹임 방향을 설명하고 완성 연결표와 그림에서 필요한 넷을 모두 확인하게 해요.
+- **바로 핵심으로 들어가요:** 문제 재진술(`understand`), 고정 `recall` 상자, `start` 분리, 형식적인 `retry` 체크리스트는 쓰지 않아요.
+- **불필요한 반복을 없애요:** 같은 규칙을 여러 문단으로 늘려 쓰지 않고, 답을 가르는 조건·극성·엣지·초기 상태·비동기 우선순위·검산 포인트를 필요한 문항에만 1~2문장으로 녹여요.
+- **소문항이 여러 개면 구분해요:** `(1)`, `(2)` 또는 짧은 `<h4>`·목록으로 각 소문항의 판단을 나누고, 마지막 `answer-card`에서도 소문항 번호에 맞춰 정답을 대응해요.
+- **개념 링크:** 개념 설명은 길게 복사하지 말고 필요 시 정답 카드 아래 `<p class="concept-ref"><a href="{{NOTE_HREF}}#토픽ID">관련 개념 보기</a></p>` 1줄로 연결해요.
 
-cue가 있으면 직계 div.sum[hidden]의 첫 문단은 `<p><strong>떠올릴 것:</strong> 같은 cue</p>`로 유지해요. 직계 div.sum[hidden]에 기존 시작 방법·핵심 판단·검산과 함께 본문의 핵심 개념/공식을 짧게 담은 `<p data-summary="recall">...</p>`를 정확히 하나 둬요. 제목·hidden·aria-hidden=true 텍스트만 있는 recall/요약은 본문이 아니에요. 본문 풀이를 details나 hidden으로 접지 않아요.
+## 3. 정답 카드(`div.answer-card`) 배치 규칙
 
-새 그림은 problem-explanations/figures/<name>.svg에 직접 제작해요. viewBox/title, 최소 18px 라벨과 양쪽 테마 대비를 확인해요. 기존 직접 제작 SVG 재사용은 가능해요. 발행 그림 경로는 .pack/problem-explanations/figures/.. 또는 기존 .pack/figures/..예요. 표는 table-wrap 텍스트 표로 쓰고 해석·주의 문장은 밖에 둬요. 렌더러는 표를 table-card로 감싸며 기존 wrap·값·빈칸·병합 셀과 명시적 카드를 보존해요.
+- `div.answer-card[data-explanation-answer="true"]`는 항상 펼친 상태로 둬요(`<details>`·`hidden` 금지).
+- **T/F·빈칸·단답·수식·서술형:** 위 본문에서 판단 근거와 식 전개를 간결히 설명하고, 마지막 `answer-card`에는 `<h4>정답</h4>`과 정확한 최종 답만 깔끔하게 적어요(T/F는 `T` 또는 `F` 명시, 빈칸은 번호순 답, 수식은 최종 식).
+- **진리표·상태표·브레드보드 결선도 문항:** 완성 진리표·완성 상태표·결선 요약표·완성 브레드보드 그림을 `answer-card` 안에 직접 배치해요. 위 풀이 본문에는 표나 완성 그림을 중복하지 않고, 출력/상태 결정 규칙·경계 행 근거·전원/극성/핀 선택 원칙만 간결하게 적어요.
+- `answer-card` 안에 독립 수식(`$$...$$`)이나 `<table>`을 넣으면 렌더러가 `.equation-card`/`.table-card`로 감싸며, v3 스타일이 내부 카드 배경을 `--bg`로 대비시켜 이중 회색 박스 겹침을 막아요.
 
-독립 식은 설명과 문단을 분리해요. 렌더러가 식만 있는 일반 부울식/LaTeX p를 equation-card로 감싸요. 감지되지 않는 식은 `<div class="equation-card" role="group" aria-label="수식">`로 명시해요. 식 번호·내용은 보존하고 해석·조건·주의는 카드 밖에 써요.
+### 유형별 예시
 
+**T/F·단답형:**
+```html
+<div class="layer formal" data-explanation="solve">
+<p>74HC76의 $\overline{PRE}$와 $\overline{CLR}$은 모두 active-low 비동기 입력이라 클럭 엣지를 기다리지 않고 즉시 $Q$를 결정해요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<p><strong>F</strong> — $\overline{PRE}$, $\overline{CLR}$은 클럭과 무관하게 즉시 동작하는 비동기(active-low) 입력이에요.</p>
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-74hc76">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">$\overline{PRE}$, $\overline{CLR}$은 클럭 없이 즉시 동작하는 active-low 비동기 입력이에요.</p><p>정답: F</p></div>
+```
+
+**진리표·결선도 문항:**
+```html
+<div class="layer formal" data-explanation="solve">
+<p>비동기 입력이 모두 비활성($\overline{PRE}=\overline{CLR}=1$)일 때만 하강 엣지($\downarrow$)에서 $J,K$가 반영돼요. $J=K=0$은 유지, $1,0$은 Set, $0,1$은 Reset, $1,1$은 반전(Toggle)이에요.</p>
+<div class="answer-card" data-explanation-answer="true">
+<h4>정답</h4>
+<div class="table-wrap"><table>...완성 진리표 또는 결선 요약표...</table></div>
+<!-- 결선도 문항이면 완성 그림도 여기에 배치 -->
+</div>
+<p class="concept-ref"><a href="{{NOTE_HREF}}#t-jkff">관련 개념 보기</a></p>
+</div>
+<div class="sum" hidden><p class="sum-lead">비동기 입력 우선, 정상 동작 시 하강 엣지에서 $J,K$로 $Q$가 결정돼요.</p><p>정답: 완성 진리표 확인</p></div>
+```
+
+## 4. 경고·불확실성·요약
+
+- **`disputed`/`unresolved` 문항:** `<div class="note-warn">` 안에 `'답안 충돌'`(`disputed`) 또는 `'정답 미확정'`(`unresolved`) 문구와 출처별 차이·판정 근거를 반드시 남겨요.
+- **일반(`verified`) 문항:** 경고 블록은 필수가 아니에요. 실제로 답이 자주 갈리는 치명적 함정이 있을 때만 `.note-warn` 1개를 써요.
+- **우측 요약(`div.sum[hidden]`):** `<p class="sum-lead">핵심 판단 한 줄</p>`과 정답 한 줄(총 1~3개 `<p>`)로 간결하게 써요. v2의 `떠올릴 것:` 접두사나 `data-summary="recall"`은 v3에서 요구하지 않아요.
+
+## 5. 그림·수식·표 배치
+
+새 그림은 `problem-explanations/figures/<name>.svg`에 직접 제작해요. `viewBox`/`title`, 최소 18px 라벨과 양쪽 테마 대비를 확인해요. 기존 직접 제작 SVG/PNG 재사용은 가능해요. 발행 그림 경로는 `.pack/problem-explanations/figures/..` 또는 기존 `.pack/figures/..`예요. 표는 `table-wrap` 텍스트 표로 쓰고 해석·주의 문장은 밖에 둬요. 렌더러는 표를 `table-card`로 감싸며 기존 wrap·값·빈칸·병합 셀과 명시적 카드를 보존해요.
+
+독립 식은 설명과 문단을 분리해요. 렌더러가 식만 있는 일반 부울식/LaTeX `<p>`를 `equation-card`로 감싸요. 감지되지 않는 식은 `<div class="equation-card" role="group" aria-label="수식">`로 명시해요. 식 번호·내용은 보존하고 해석·조건·주의는 카드 밖에 써요.
 
 ### 문제설명 표 배치
 
-`problem-explanations/table-layout.json`(version=1)에 모든 표를 `<문항ID>/<original|conditions|ask|explanation>/<0부터 순번>` key로 기록한다. expected_headers는 원래 최하위 열 머리글, columns는 role(index/control/input/intermediate/output/description), kind(signal/bus/expression/text/connector/index), 한국어 group 및 선택적 min_rem이다. 이름으로 역할을 추측하지 않는다. boundaries는 left(왼쪽 열의 0부터 번호)와 kind(major/minor)로 명시한다.
+`problem-explanations/table-layout.json`(version=1)에 모든 표를 `<문항ID>/<original|conditions|ask|explanation>/<0부터 순번>` key로 기록해요. 표가 v3 `answer-card` 안으로 옮겨가도 `explanation` 순번과 `expected_headers`(원래 최하위 열 머리글)는 정확히 일치해야 해요. `columns`는 role(`index`/`control`/`input`/`intermediate`/`output`/`description`), kind(`signal`/`bus`/`expression`/`text`/`connector`/`index`), 한국어 group 및 선택적 `min_rem`이에요. `boundaries`는 `left`(0부터 번호)와 `kind`(`major`/`minor`)로 명시해요.
 
-signal은 같은 표에서 같은 폭(하한 3rem), bus/수식은 내용 기반으로 줄바꿈 없이, text는 가용 폭을 공유한다. 경계 여백은 major 양쪽 0.5rem씩, minor 양쪽 0.25rem씩 기본 여백에 더한다. 짧은 표는 필요한 폭만 쓴다. 같은 열 구성의 빈 표·완성 표는 같은 pair를 지정하여 너비를 공유한다. 열 구성이 다르면 pair를 지정하지 않는다. 겹치는 병합 셀·머리글 불일치는 빌드 오류다. 그룹 머리글은 생성기가 추가하고 MD에는 원래 행만 내보낸다.
-
-기존 팩은 explain-stage의 `--sync-explanation-template`으로 표시된 문제설명 CSS 블록만 동기화한다. 관리 대상 표의 첫 열 최소 폭은 해제하며 모바일 가로 스크롤은 table-card 한 곳만 사용한다. 글자 축소·열 숨김·간격용 빈 열은 금지한다. JSON 없는 legacy 입력은 종전 표를 보존한다.
+`signal`은 같은 표에서 같은 폭(하한 3rem), `bus`/수식은 줄바꿈 없이, `text`는 가용 폭을 공유해요. 같은 열 구성의 빈 표·완성 표는 같은 `pair`를 지정해 너비를 공유해요. 겹치는 병합 셀·머리글 불일치는 빌드 오류예요. 그룹 머리글은 생성기가 추가하고 MD에는 원래 행만 내보내요.
