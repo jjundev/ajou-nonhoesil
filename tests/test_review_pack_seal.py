@@ -140,3 +140,10 @@ def test_upgrade_cli_refuses_sealed_folder_and_all_skips_it(pack, module, monkey
     monkeypatch.setattr(mod, 'ROOT', pack.parent.parent)
     assert mod.main(['--all']) == 0
     assert '0 packs inspected' in capsys.readouterr().out
+
+def test_labs_01_to_05_are_sealed_and_intact():
+    for n in range(1, 6):
+        folder = NOTES / f'실험{n:02d}'
+        assert sealed_entry(folder) is not None, folder
+        assert check_seal(folder) == [], folder
+    assert [p.name for p in live_packs(NOTES)] == ['실험06', '실험07', '실험08', '실험09', '실험10']

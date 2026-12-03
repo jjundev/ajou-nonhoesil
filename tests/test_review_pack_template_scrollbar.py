@@ -1,7 +1,9 @@
+import json
 import re
-from hashlib import sha256
 from pathlib import Path
 import pytest
+
+from scripts.lab.review_pack.seal import file_digest, live_packs
 
 ASSETS = Path('.claude/skills/logic-lab-review-pack/assets')
 TOKEN = re.compile(r'--scroll: #[0-9a-f]{6}; --scroll-hover: #[0-9a-f]{6};')
@@ -45,29 +47,17 @@ def test_발행물_스크롤바(page):
     check_scrollbar(text, cards=CARD_RULE in text)
 
 
-# 보관 템플릿의 리뷰 사본과 출처 기록은 공통이다.
-PACK_TEMPLATE_HASHES = {
-    'review-template.html': 'b084c0fc4d9a53c9e3a9098ac0bfa56d9db97dc4932b28e5ec9467f610fc53d9',
-    'template-provenance.json': '66e0f6df71267c62576ca382f953d4f2505ea1586af606c6f054527f0954dc20',
-}
-NOTE_BEFORE_VIEWPORT_SYNC = '3d8f76e6d8b62a995500f69183ddc7959ec7b3f1289dd3a811ed2f2850b9ff0a'
-NOTE_AFTER_EXPLANATION_V3 = '8fea81768ccfa62d83008601a92a0bfb30a9b901486e68a049bbcb6e37d06370'
-NOTE_AFTER_EXPLANATION_V3_E09 = '94da7f31b6bd395edf64172e657f0eb2677cc6afe814bc879a1f139aa2f2c768'
-ARCHIVED_TEMPLATES = sorted(Path('복습노트').glob('실험[0-9][0-9]'))
+# 팩마다 동봉 템플릿의 실제 해시와 이유를 template-provenance.json 에 기록한다. 상수로 복사해 두지 않는다.
+# 봉인된 팩(실험01~05)은 봉인 대장이 파일 전체를 지키므로 여기서 보지 않는다.
+ARCHIVED_TEMPLATES = live_packs(Path('복습노트'))
 
 
 @pytest.mark.parametrize('folder', ARCHIVED_TEMPLATES, ids=str)
-def test_팩_템플릿_사본은_보관_해시와_같다(folder):
-    num = int(folder.name[-2:])
-    note_hash = (
-        NOTE_BEFORE_VIEWPORT_SYNC if num < 6
-        else NOTE_AFTER_EXPLANATION_V3_E09 if num == 9
-        else NOTE_AFTER_EXPLANATION_V3
-    )
-    hashes = {**PACK_TEMPLATE_HASHES, 'note-template.html': note_hash}
-    for name, expected in hashes.items():
-        path = folder / '.pack/assets' / name
-        assert sha256(path.read_bytes()).hexdigest() == expected, path
+def test_팩_템플릿_사본은_출처_기록과_같다(folder):
+    assets = folder / '.pack/assets'
+    recorded = json.loads((assets / 'template-provenance.json').read_text(encoding='utf-8'))['local_adjustments']
+    for name in ('note-template.html', 'review-template.html'):
+        assert file_digest(assets / name) == recorded[name]['sha256'], assets / name
 
 
 def test_노트_상단여백과_그림_둥근모서리():
