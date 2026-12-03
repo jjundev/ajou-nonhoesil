@@ -21,7 +21,7 @@
       "html": {
         "original": "<p>시프트 레지스터(Shift Register)에 대해서 설명하시오.</p>",
         "conditions": "",
-        "ask": ""
+        "ask": "<p>시프트 레지스터의 기능과 동작</p>"
       },
       "figures": [],
       "hints": [
@@ -45,7 +45,7 @@
       "html": {
         "original": "<p>시프트레지스터(Shift Register)에서 직렬-병렬 변환기와 병렬-직렬 변환기에 대해서 간단히 설명하시오. (3점)</p>",
         "conditions": "",
-        "ask": ""
+        "ask": "<p>직렬-병렬(SIPO)과 병렬-직렬(PISO) 변환기의 동작 비교</p>"
       },
       "figures": [],
       "hints": [
@@ -69,7 +69,7 @@
       "html": {
         "original": "<p>Flip Flop을 활용한 Shift Register 설계 (총 4 점)</p><p>1) 4 bit Shift Register을 구현하기 위해 필요한 7476칩의 개수와 J-K F/F의 개수는 각각 몇 개인가? (2점)</p><p>2) 아래의 “D F/F”을 활용하여 4 bit Serial in, parallel out Shift Register를 설계 하시오. (2점)</p>",
         "conditions": "<p>원문에 주어진 D F/F는 상승 엣지 기호예요. 첫 칸을 Q0로 정해요.</p>",
-        "ask": ""
+        "ask": "<p>1) 7476 칩 개수와 JK F/F 개수, 2) 4비트 SIPO 회로 설계</p>"
       },
       "figures": [
         {
@@ -99,7 +99,7 @@
       "html": {
         "original": "<p>시프트레지스터에 사용할 JK Flip-Flop에 대해서 설명하시오. Explain about a JK Flip-Flop used in the Shift Register.</p>",
         "conditions": "",
-        "ask": ""
+        "ask": "<p>시프트 레지스터의 한 단계로 동작하기 위한 JK 입력 조건</p>"
       },
       "figures": [],
       "hints": [
@@ -123,7 +123,7 @@
       "html": {
         "original": "<p>6bit shift right register를 구현하기 위해 필요한 JK Flip-Flop의 개수는 몇 개인가?</p>",
         "conditions": "",
-        "ask": ""
+        "ask": "<p>필요한 JK Flip-Flop의 개수</p>"
       },
       "figures": [],
       "hints": [
@@ -147,7 +147,7 @@
       "html": {
         "original": "<p>병렬-직렬 변환기에 대해서 간단히 설명하시오.</p>",
         "conditions": "",
-        "ask": ""
+        "ask": "<p>병렬-직렬(PISO) 변환기의 동작 설명</p>"
       },
       "figures": [],
       "hints": [
@@ -171,7 +171,7 @@
       "html": {
         "original": "<p>6비트 시프트 레지스터에는 JK F/F 6개가 필요하다. T/F</p>",
         "conditions": "<p>7476 계열 한 칩에 JK 두 개가 들어 있어요.</p>",
-        "ask": ""
+        "ask": "<p>참(T)·거짓(F) 판정</p>"
       },
       "figures": [],
       "hints": [
@@ -195,7 +195,7 @@
       "html": {
         "original": "<p>한 유효 엣지에서 Q1은 엣지 직전 Q0를 저장한다. T/F</p>",
         "conditions": "<p>공통 클록을 쓰며 입력은 setup/hold를 만족해요. Q0가 첫 칸이에요.</p>",
-        "ask": ""
+        "ask": "<p>참(T)·거짓(F) 판정</p>"
       },
       "figures": [],
       "hints": [
@@ -219,7 +219,7 @@
       "html": {
         "original": "<p>J=K=D로 묶으면 모든 이전 Q에서 Q다음=D가 된다. T/F</p>",
         "conditions": "<p>교안 74HC76의 SET·RESET이 비활성이며 하강 엣지 입력 시간 조건을 만족해요.</p>",
-        "ask": ""
+        "ask": "<p>참(T)·거짓(F) 판정</p>"
       },
       "figures": [],
       "hints": [
@@ -243,7 +243,7 @@
       "html": {
         "original": "<p>4비트 저장에는 JK ① ( )개와 7476 칩 ② ( )개가 필요해요.</p>",
         "conditions": "<p>7476 한 칩에는 JK F/F 두 개가 들어 있어요.</p>",
-        "ask": ""
+        "ask": "<p>빈칸 ①, ②의 값</p>"
       },
       "figures": [],
       "hints": [
@@ -267,7 +267,7 @@
       "html": {
         "original": "<p>유효 엣지 한 번 후 Q0…Q5=① ( )이에요.</p>",
         "conditions": "<p>Q0…Q5=101100이며 정상 이동 모드에서 S=0을 넣어요.</p>",
-        "ask": ""
+        "ask": "<p>빈칸 ①의 값</p>"
       },
       "figures": [],
       "hints": [
@@ -291,7 +291,7 @@
       "html": {
         "original": "<p>주어진 NAND 회로와 핀 명세를 빈 보드에 옮겨 전원·입력·출력과 미사용 핀을 표시하세요.</p>",
         "conditions": "<p>74HC00 한 게이트로 D의 보수 K를 만들어요. LED는 사용하지 않고 3번 출력을 측정점 K로 둬요. 입력 D는 0V 또는 5V 외부 신호예요.</p><div class=\"table-wrap\"><table class=\"chip-spec\"><thead><tr><th>핀</th><th>이름</th><th>역할</th></tr></thead><tbody><tr><td>1,2</td><td>A1,B1</td><td>D 입력을 두 입력에 공통 연결</td></tr><tr><td>3</td><td>Y1</td><td>K 측정 출력</td></tr><tr><td>14</td><td>VCC</td><td>+5V</td></tr><tr><td>7</td><td>GND</td><td>0V</td></tr><tr><td>4,5,9,10,12,13</td><td>미사용 입력</td><td>수업 작도 명세: NC(개방), 실사용 일반 권장과 구분</td></tr><tr><td>6,8,11</td><td>미사용 출력</td><td>NC, 접지 금지</td></tr></tbody></table></div><div class=\"work-board\"><img src=\".pack/figures/questions/inverter-blank.png\" alt=\"v1 배포 PDF 작도용 빈 보드\"></div>",
-        "ask": ""
+        "ask": "<p>전원·입력·출력·미사용 핀을 표시한 브레드보드 작도</p>"
       },
       "figures": [
         {
@@ -321,7 +321,7 @@
       "html": {
         "original": "<p>SIPO의 기능과 마지막 병렬 출력이 만들어지는 과정을 두세 문장으로 설명하세요.</p>",
         "conditions": "<p>이상적 4단 SIPO를 0000으로 초기화하고 입력 1,0,1,1을 순서대로 넣어요. Q0가 첫 칸이에요.</p>",
-        "ask": ""
+        "ask": "<p>SIPO의 기능과 최종 병렬 출력이 만들어지는 과정 (2~3문장)</p>"
       },
       "figures": [],
       "hints": [

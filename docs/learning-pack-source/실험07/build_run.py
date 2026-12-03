@@ -35,11 +35,19 @@ for tid,title,pages,body,summ in TOPICS:
  (R/'sections'/f'{tid}.html').write_text(fragment,encoding='utf8')
 (R/'sections/table-layout.json').write_text(json.dumps(dict(version=1,tables=note_layout),ensure_ascii=False,indent=2),encoding='utf8')
 P={x['id']:x for x in M['problems']};rows=[]
+Q_ASK={
+ 'q-sr':'시프트 레지스터의 기능과 동작',
+ 'q-convert':'직렬-병렬(SIPO)과 병렬-직렬(PISO) 변환기의 동작 비교',
+ 'q-ff-design':'1) 7476 칩 개수와 JK F/F 개수, 2) 4비트 SIPO 회로 설계',
+ 'q-jkff':'시프트 레지스터의 한 단계로 동작하기 위한 JK 입력 조건',
+ 'q-6bit-jk':'필요한 JK Flip-Flop의 개수',
+ 'q-p2s':'병렬-직렬(PISO) 변환기의 동작 설명',
+}
 for q in Q:
  pid,title,topic,cue,_,reason,verify,pitfall,answer=q
  x=P[pid];x.update(title=title,status='included',reason='고유 기출·미확인 문항을 원문 조건 그대로 수록; 예상 JK 문항은 복사 입력 설계의 개념 공백을 보충',topics=[topic],scope='current',given_answer=None,derived_answer=answer,answer_status='verified',duplicate_of=None,workbook_fragment=f'workbook/{pid}.json',explanation_fragment=f'problem-explanations/{pid}.html');x.pop('fragment',None)
  original=''.join(p(html.escape(b['text'])) for b in O[next(bq['representative_occurrence_id'] for bq in B['questions'] if bq['id']==pid)]['blocks'] if b['type']=='text')
- rows.append((x,dict(original=original,conditions=p('원문에 주어진 D F/F는 상승 엣지 기호예요. 첫 칸을 Q0로 정해요.') if pid=='q-ff-design' else '',ask='',problem_figures=['dff-given'] if pid=='q-ff-design' else [],hints=[dict(label='접근 순서',html=p(cue))],solution=dict(steps=[dict(label='풀이',html=p(reason)+(f'<img src="figures/solutions/shift-complete.png" width="500" style="max-width:100%;height:auto" alt="4단 SIPO 완성 회로">' if pid=='q-ff-design' else '')),dict(label='검산',html=p(verify)),dict(label='주의',html=p(pitfall))],answer=p(answer)),notes=[p('보충 예상문항이며 실제 기출 여부를 뜻하지 않아요.')] if x['kind']=='predicted' else [])))
+ rows.append((x,dict(original=original,conditions=p('원문에 주어진 D F/F는 상승 엣지 기호예요. 첫 칸을 Q0로 정해요.') if pid=='q-ff-design' else '',ask=p(Q_ASK[pid]),problem_figures=['dff-given'] if pid=='q-ff-design' else [],hints=[dict(label='접근 순서',html=p(cue))],solution=dict(steps=[dict(label='풀이',html=p(reason)+(f'<img src="figures/solutions/shift-complete.png" width="500" style="max-width:100%;height:auto" alt="4단 SIPO 완성 회로">' if pid=='q-ff-design' else '')),dict(label='검산',html=p(verify)),dict(label='주의',html=p(pitfall))],answer=p(answer)),notes=[p('보충 예상문항이며 실제 기출 여부를 뜻하지 않아요.')] if x['kind']=='predicted' else [])))
 for pid in ['q-ring','q-johnson-nand','q-7496-block','q-7496-circular','q-johnson','q-circular','q-7496-role']:
  x=P[pid];x.update(status='held',reason='2026-2 미실시 실험 범위 제외',topics=[],derived_answer=None,given_answer=None,answer_status='unresolved',duplicate_of=None)
 for typ,suffix,title,topic,page,cond,ask,answer,reason,verify,pitfall in ITEMS:
@@ -56,7 +64,8 @@ for typ,suffix,title,topic,page,cond,ask,answer,reason,verify,pitfall in ITEMS:
   pf=['inverter-given'];steps=[dict(label='연결 기준',html=p(answer)+table(['넷','핀'],[['+5V','14'],['GND','7'],['D','1,2'],['K','3'],['NC','4,5,6,8,9,10,11,12,13']])+p('외부 D는 신호원이고 K는 측정점이에요. IC 위치·홀 좌표가 달라도 같은 넷이면 인정해요.')),
   dict(label='완성 결선도',html='<p>그림은 D=0인 예예요. D 점퍼의 레일 쪽을 +5V로 옮기면 D=1이에요.</p><img src="figures/solutions/inverter-complete.png" width="270" style="max-width:100%;height:auto" alt="완성 결선도: NAND 보수 생성부">'),dict(label='논리 검산',html=p(reason)+p(verify))]
  cue={'true_false':'조건과 반례로 참·거짓을 판단해요','fill_blank':'비트 순서와 신호 역할을 먼저 정해요','breadboard':'같은 넷을 같은 도통 홀에 옮겨요','short_answer':'기능·이동 과정·조건을 연결해 설명해요'}[typ]
- rows.append((x,dict(original=p(ask),conditions=mark_work_tables(cond),ask='',problem_figures=pf,hints=[dict(label='접근 단서',html=p(cue))],solution=dict(steps=steps,answer=p(answer)),notes=[])))
+ item_ask={'tf-01':'참(T)·거짓(F) 판정','tf-02':'참(T)·거짓(F) 판정','tf-04':'참(T)·거짓(F) 판정','blank-01':'빈칸 ①, ②의 값','blank-02':'빈칸 ①의 값','board-01':'전원·입력·출력·미사용 핀을 표시한 브레드보드 작도','short-01':'SIPO의 기능과 최종 병렬 출력이 만들어지는 과정 (2~3문장)'}[suffix]
+ rows.append((x,dict(original=p(ask),conditions=mark_work_tables(cond),ask=p(item_ask),problem_figures=pf,hints=[dict(label='접근 단서',html=p(cue))],solution=dict(steps=steps,answer=p(answer)),notes=[])))
  M['problems'].append(x)
 # Drawings require question IDs/source refs already in the manifest.
 figures.build(R,M)
