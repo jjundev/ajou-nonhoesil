@@ -2517,6 +2517,8 @@
   },
   "workbook_delivery": "pdf",
   "generated_files": [
+    ".pack/assets/explanation-panel.css",
+    ".pack/assets/explanation-panel.js",
     ".pack/assets/note-template.html",
     ".pack/assets/review-interaction.css",
     ".pack/assets/review-interaction.js",
@@ -2656,6 +2658,7 @@
     ".pack/problem-explanations/q-ripple-wave.html",
     ".pack/problem-explanations/q-xbit-ymod.html",
     ".pack/problem-explanations/table-layout.json",
+    ".pack/problem-explanations/검증결과.md",
     ".pack/sections/table-layout.json",
     ".pack/workbook-answers.json",
     ".pack/workbook-problems.json",

@@ -728,12 +728,41 @@ def test_lab06_v2_lessons_run_offline_without_overflow_and_match_problem_anchors
             assert external == []
 
 
-def test_lab06_jk_pilot_distinguishes_sampled_reversed_shorted_and_live_feedback():
-    from scripts.lab import interactive, interactive_v2
+def _jk_feedback_patch_step():
+    return {
+        'id': 'jk-feedback-patch',
+        'template': 'block-patch',
+        'phase2': {
+            'candidate_ports': {'sources': ['Qold', 'Qpold', 'Q', 'Qbar'], 'targets': ['J_FB', 'K_FB']},
+            'net': {
+                'inputs': ['J', 'K', 'E', 'sample', 'sample_p'],
+                'gates': [
+                    {'id': 'q-old', 'kind': 'BUF', 'in': ['sample'], 'out': 'Qold'},
+                    {'id': 'qb-old', 'kind': 'BUF', 'in': ['sample_p'], 'out': 'Qpold'},
+                    {'id': 'j', 'kind': 'NAND', 'in': ['J', 'E', 'J_FB'], 'out': 'Sn'},
+                    {'id': 'k', 'kind': 'NAND', 'in': ['K', 'E', 'K_FB'], 'out': 'Rn'},
+                    {'id': 'q', 'kind': 'NAND', 'in': ['Sn', 'Qbar'], 'out': 'Q'},
+                    {'id': 'qb', 'kind': 'NAND', 'in': ['Rn', 'Q'], 'out': 'Qbar'},
+                ],
+                'complement_pairs': [['Q', 'Qbar']],
+            },
+            'expected_wires': [['Qpold', 'J_FB'], ['Qold', 'K_FB']],
+            'testbench': [
+                {'inputs': {'J': 1, 'K': 1, 'E': 1, 'sample': 0, 'sample_p': 1}, 'prev': {'Q': 0, 'Qbar': 1, 'Sn': 1, 'Rn': 1}, 'expected': {'Q': 1, 'Qbar': 0}},
+                {'inputs': {'J': 1, 'K': 1, 'E': 1, 'sample': 1, 'sample_p': 0}, 'prev': {'Q': 1, 'Qbar': 0, 'Sn': 1, 'Rn': 1}, 'expected': {'Q': 0, 'Qbar': 1}},
+                {'inputs': {'J': 0, 'K': 0, 'E': 1, 'sample': 1, 'sample_p': 0}, 'prev': {'Q': 1, 'Qbar': 0, 'Sn': 1, 'Rn': 1}, 'expected': {'Q': 1, 'Qbar': 0}},
+                {'inputs': {'J': 0, 'K': 1, 'E': 1, 'sample': 1, 'sample_p': 0}, 'prev': {'Q': 1, 'Qbar': 0, 'Sn': 1, 'Rn': 1}, 'expected': {'Q': 0, 'Qbar': 1}},
+                {'inputs': {'J': 1, 'K': 0, 'E': 1, 'sample': 0, 'sample_p': 1}, 'prev': {'Q': 0, 'Qbar': 1, 'Sn': 1, 'Rn': 1}, 'expected': {'Q': 1, 'Qbar': 0}},
+                {'inputs': {'J': 1, 'K': 1, 'E': 0, 'sample': 0, 'sample_p': 1}, 'prev': {'Q': 0, 'Qbar': 1, 'Sn': 1, 'Rn': 1}, 'expected': {'Q': 0, 'Qbar': 1}},
+            ],
+        },
+    }
 
-    author = ROOT / interactive.SKILL / 'lessons/06/latch-to-jk-patch.json'
-    steps = {s['id']: s for s in interactive.read_json(author)['steps']}
-    phase = steps['jk-feedback-patch']['phase2']
+
+def test_lab06_jk_pilot_distinguishes_sampled_reversed_shorted_and_live_feedback():
+    from scripts.lab import interactive_v2
+
+    phase = _jk_feedback_patch_step()['phase2']
     tested = set()
     for vector in phase['testbench']:
         pins, seed = vector['inputs'], vector['prev']

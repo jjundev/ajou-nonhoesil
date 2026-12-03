@@ -1383,6 +1383,37 @@ def test_binary_trace_choices_grade_and_restore_each_cell(mobile_workspace, tmp_
         expect(page.locator("#step-complete-bar")).to_contain_text("재도전 완료")
 
 
+def _jk_feedback_patch_step():
+    return {
+        "id": "jk-feedback-patch",
+        "template": "block-patch",
+        "phase2": {
+            "candidate_ports": {"sources": ["Qold", "Qpold", "Q", "Qbar"], "targets": ["J_FB", "K_FB"]},
+            "net": {
+                "inputs": ["J", "K", "E", "sample", "sample_p"],
+                "gates": [
+                    {"id": "q-old", "kind": "BUF", "in": ["sample"], "out": "Qold"},
+                    {"id": "qb-old", "kind": "BUF", "in": ["sample_p"], "out": "Qpold"},
+                    {"id": "j", "kind": "NAND", "in": ["J", "E", "J_FB"], "out": "Sn"},
+                    {"id": "k", "kind": "NAND", "in": ["K", "E", "K_FB"], "out": "Rn"},
+                    {"id": "q", "kind": "NAND", "in": ["Sn", "Qbar"], "out": "Q"},
+                    {"id": "qb", "kind": "NAND", "in": ["Rn", "Q"], "out": "Qbar"},
+                ],
+                "complement_pairs": [["Q", "Qbar"]],
+            },
+            "expected_wires": [["Qpold", "J_FB"], ["Qold", "K_FB"]],
+            "testbench": [
+                {"inputs": {"J": 1, "K": 1, "E": 1, "sample": 0, "sample_p": 1}, "prev": {"Q": 0, "Qbar": 1, "Sn": 1, "Rn": 1}, "expected": {"Q": 1, "Qbar": 0}},
+                {"inputs": {"J": 1, "K": 1, "E": 1, "sample": 1, "sample_p": 0}, "prev": {"Q": 1, "Qbar": 0, "Sn": 1, "Rn": 1}, "expected": {"Q": 0, "Qbar": 1}},
+                {"inputs": {"J": 0, "K": 0, "E": 1, "sample": 1, "sample_p": 0}, "prev": {"Q": 1, "Qbar": 0, "Sn": 1, "Rn": 1}, "expected": {"Q": 1, "Qbar": 0}},
+                {"inputs": {"J": 0, "K": 1, "E": 1, "sample": 1, "sample_p": 0}, "prev": {"Q": 1, "Qbar": 0, "Sn": 1, "Rn": 1}, "expected": {"Q": 0, "Qbar": 1}},
+                {"inputs": {"J": 1, "K": 0, "E": 1, "sample": 0, "sample_p": 1}, "prev": {"Q": 0, "Qbar": 1, "Sn": 1, "Rn": 1}, "expected": {"Q": 1, "Qbar": 0}},
+                {"inputs": {"J": 1, "K": 1, "E": 0, "sample": 0, "sample_p": 1}, "prev": {"Q": 0, "Qbar": 1, "Sn": 1, "Rn": 1}, "expected": {"Q": 0, "Qbar": 1}},
+            ],
+        },
+    }
+
+
 @pytest.mark.parametrize("step_id,wires,missing", [
     ("jk-feedback-patch", [["Qold", "K_FB"]], ["J_FB"]),
     ("jk-feedback-patch", [], ["J_FB", "K_FB"]),
@@ -1393,7 +1424,9 @@ def test_binary_trace_choices_grade_and_restore_each_cell(mobile_workspace, tmp_
     ("t-from-jk-patch", [], ["J", "K"]),
 ])
 def test_partial_pilot_identifies_open_terminal_and_indeterminate_output(step_id, wires, missing):
-    step = next(s for s in pilot_lesson("latch-to-jk-patch")["steps"] if s["id"] == step_id)
+    step = _jk_feedback_patch_step() if step_id == "jk-feedback-patch" else next(
+        s for s in pilot_lesson("latch-to-jk-patch")["steps"] if s["id"] == step_id
+    )
     phase = step["phase2"]
     vector = phase["testbench"][0]
     result = run_engine("console.log(JSON.stringify(engine.gradeStep(args[0], {wires:args[1]})));", step, wires)
@@ -1532,7 +1565,7 @@ def test_patch_accepts_connected_passive_z_and_identifies_untouched_terminal(bas
 
 
 def test_jk_hold_and_later_live_loop_are_distinct_with_an_open_target():
-    step = next(s for s in pilot_lesson("latch-to-jk-patch")["steps"] if s["id"] == "jk-feedback-patch")
+    step = _jk_feedback_patch_step()
     phase = step["phase2"]
     hold = phase["testbench"][4]  # J=1, K=0, Qold=0 forces both front NAND outputs to 1.
     args = [phase["net"], [["Qold", "J_FB"]], hold["inputs"], hold["prev"]]

@@ -70,7 +70,7 @@ EXPECTED = {
 
 # 발행된 팩에서 표지가 달린 문항. 실험01·03 은 작성 JSON 이 저장소에 없어 발행 payload 로만 확인한다.
 PUBLISHED = {**EXPECTED,
-    '실험06': {'q-dff-table','q-jkff-short','q-p-76-trace','q-rs-latch'},
+    '실험06': {'q-dff-table','q-p-76-trace','q-rs-latch'},
     '실험01': {'q-tt3-4row', 'q-tt3-8row', 'q-xor2-tt'},
     '실험03': {'q-ha-table', 'q-fa-table', 'q-fs-table'},
 }

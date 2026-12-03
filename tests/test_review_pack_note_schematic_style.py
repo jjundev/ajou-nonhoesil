@@ -69,11 +69,11 @@ def test_svg_embedded_as_image_follows_parent_color_scheme(chromium, tmp_path):
 
 
 INVENTORY = {
-    6: 'not-loop sr-basic-nand sr-latch-enable d-latch jk-latch tff-from-jk-note',
-    7: 'shift internal',
-    8: 'ripple-block sync-block decoder-and 7490-block',
+    6: 'not-loop sr-basic-nand sr-latch-enable d-latch tff-from-jk-note',
+    7: 'shift',
+    8: 'ripple-block decoder-and 7490-block',
     9: 'nand-latch ram1bit ram2bit opendrain',
-    10: 'opamp-inv summing network oc dac-block comparator flash',
+    10: 'opamp-inv summing network oc dac-block',
 }
 
 

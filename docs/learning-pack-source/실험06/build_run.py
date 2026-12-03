@@ -138,6 +138,7 @@ manifest['problem_explanation_version'] = 2
 manifest['explanation_checks'] = dict(CHK)
 if FINAL:
     (RUN / '검증결과.md').write_bytes((Path(__file__).parent / '검증결과.md').read_bytes())
+    (RUN / 'problem-explanations/검증결과.md').write_bytes((Path(__file__).parent / 'problem-explanations/검증결과.md').read_bytes())
 manifest['figure_manifest'] = 'figures/redraw-manifest.json'
 extra_src = {'t-start': [NOTICE], 't-74hc76': [DS76, PIN76]}
 manifest['topics'] = [dict(id=i, title=t, requires=req,
