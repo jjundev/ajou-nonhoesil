@@ -73,9 +73,13 @@ def test_export_prints_after_the_page_script_finishes(tmp_path, monkeypatch):
         raise wp.PdfError("stop")
     monkeypatch.setattr(wp, "html_to_pdf", fake_html_to_pdf)
     monkeypatch.setattr(wp, "dom_state", lambda src: ("true", ""))
-    d = wp.NOTES / "실험05"
+    # 실제 팩은 다른 테스트(병렬 워커)도 쓰기 잠금을 잡는다 — 사본으로 돌려 잠금을 나누지 않는다.
+    import shutil
+    (tmp_path / ".vendor").symlink_to((wp.NOTES / ".vendor").resolve(), target_is_directory=True)
+    d = tmp_path / "실험05"
+    shutil.copytree(wp.NOTES / "실험05", d)
     with pytest.raises(wp.PdfError):
-        wp.export(d, "기출풀이", tmp_path)
+        wp.export(d, "기출풀이", tmp_path / "out")
     assert seen.get("virtual_time_budget", 0) >= wp.BUDGET_MS
 
 
