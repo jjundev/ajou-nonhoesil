@@ -55,9 +55,15 @@ def pack_with_layout(tmp_path, name='실험04'):
             _, headers = grid(next(n for n in parser.root.walk() if n.tag == 'table'), 'x')
             tables.append({'key': f'{match.group(1)}/{ordinal}', 'expected_headers': headers,
                            'columns': [{'role': 'description', 'kind': 'text', 'group': '내용'} for _ in headers]})
-    # 발행본 상태와 무관하게 템플릿 사본 동기화·문제설명 재렌더 경로를 타도록 사본을 낡게 만든다.
+    # 발행본 상태와 무관하게 템플릿 사본 동기화·문제설명 재렌더 경로를 타도록 사본의 열 배치 CSS 블록을 낡게 만든다.
+    # 블록 밖은 팩마다 다를 수 있는 보관본이라 도구가 손대지 않는다.
     stale = target / '.pack/assets/note-template.html'
-    stale.write_bytes(stale.read_bytes() + b'<!-- stale -->')
+    data = stale.read_bytes()
+    start = b'/* explanation-table-layout:start */'
+    if start in data:
+        eol = b'\r\n' if b'\r\n' in data else b'\n'
+        at = data.index(eol, data.index(start)) + len(eol)
+        stale.write_bytes(data[:at] + b'    .stale-layout-rule { color: red; }' + eol + data[at:])
     (target / '.pack/sections').mkdir(exist_ok=True)
     manifest = json.loads((target / '.pack/manifest.json').read_text(encoding='utf-8'))
     manifest['generated_files'] = [f for f in manifest['generated_files'] if f != '.pack/sections/table-layout.json']
@@ -126,10 +132,16 @@ def test_apply_changes_only_note_and_template_copy(tmp_path):
     assert manifest['generated_files'] == sorted(manifest['generated_files'])
     assert note_path(folder).relative_to(folder) in changed
     # 문제설명은 템플릿 사본이 바뀐 만큼, 즉 열 배치 CSS 블록만 달라진다.
+    strip = lambda b: re.sub(r'/\* explanation-table-layout:start \*/.*?/\* explanation-table-layout:end \*/', '', b.decode('utf-8'), flags=re.S)
     if explanation in changed:
-        strip = lambda b: re.sub(r'/\* explanation-table-layout:start \*/.*?/\* explanation-table-layout:end \*/', '', b.decode('utf-8'), flags=re.S)
         assert strip(before[explanation]) == strip(after[explanation])
-    assert (folder / '.pack/assets/note-template.html').read_bytes() == (ASSETS / 'note-template.html').read_bytes()
+    # 템플릿 사본은 열 배치 CSS 블록만 공용 템플릿과 같아지고, 블록 밖은 그대로다.
+    copy = Path('.pack/assets/note-template.html')
+    assert strip(before[copy]) == strip(after[copy])
+    assert b'.stale-layout-rule' not in after[copy]
+    canonical = (ASSETS / 'note-template.html').read_text(encoding='utf-8')
+    block = re.search(r'/\* explanation-table-layout:start \*/.*?/\* explanation-table-layout:end \*/', canonical, re.S).group(0)
+    assert block.replace('\r\n', '\n') in after[copy].decode('utf-8').replace('\r\n', '\n')
     assert check_pack(folder) == []
     assert upgrade_packs([folder]) == []
 
