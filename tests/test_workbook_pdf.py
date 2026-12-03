@@ -19,6 +19,7 @@ def test_check_pdf_reports_page_count_and_size(tmp_path):
     assert "크기" in wp.check_pdf(bad, 1)[0]
 
 
+@pytest.mark.chrome
 def test_real_note_smoke(tmp_path):
     assert wp.main(["실험05", "--kind", "기출문제", "--out", str(tmp_path)]) == 0
     assert (tmp_path / "실험05_기출문제.pdf").exists()

@@ -1,4 +1,4 @@
-"""Chrome 헤드리스 PDF 변환 (macOS·Windows).
+"""Chrome 헤드리스 PDF 변환 (macOS·Windows·Linux).
 
 **성공 판정 규칙이 이 모듈의 존재 이유다.** Chrome 은 macOS 에서 정상 동작 중에도
 stderr 로 `task_policy_set TASK_CATEGORY_POLICY: (os/kern) invalid argument` 를
@@ -10,12 +10,16 @@ Chrome 위치는 **후보 목록**으로 받는다. 같은 저장소를 macOS �
 고치지 않으면 모든 PDF 변환이 "Chrome 을 찾을 수 없습니다" 로 멈췄다.
 """
 
+import os
 import subprocess
 from pathlib import Path
 
 DEFAULT_CHROME = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
 )
 
 
@@ -32,6 +36,9 @@ def resolve_chrome(chrome=DEFAULT_CHROME) -> str:
     if chrome is None:
         chrome = DEFAULT_CHROME
     candidates = [chrome] if isinstance(chrome, (str, Path)) else list(chrome)
+    # 목록에 없는 머신(CI·컨테이너)은 LAB_CHROME 으로 경로를 준다. 없는 경로면 다음 후보로 넘어간다.
+    if os.environ.get("LAB_CHROME"):
+        candidates.insert(0, os.environ["LAB_CHROME"])
     for c in candidates:
         if c and Path(c).exists():
             return str(c)
