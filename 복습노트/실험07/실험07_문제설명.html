@@ -149,6 +149,14 @@
     .gist { font-size: 1.08em; line-height: 1.7; }
     tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
     tr[data-row="avoid"] > td { color: var(--warn); }
+    body:not([data-problem-explanation]) details.almanac { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-sub); line-height: 1.7; }
+    body:not([data-problem-explanation]) details.almanac > summary { display: flex; align-items: center; gap: var(--s2); cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::-webkit-details-marker { display: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::after { content: "▾"; margin-left: auto; color: var(--ink-2); font-size: var(--fs-small); transition: transform 150ms ease-out; }
+    body:not([data-problem-explanation]) details.almanac[open] > summary { margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+    body:not([data-problem-explanation]) details.almanac[open] > summary::after { transform: rotate(180deg); }
+    body:not([data-problem-explanation]) details.almanac .table-card,
+    body:not([data-problem-explanation]) details.almanac .equation-card { background: var(--bg); }
     /* note-reading:end */
     /* explanation-v3:start */
     body[data-explanation-version="3"] details.problem-inline[hidden] + [data-explanation="solve"] { margin-top: var(--s4); padding-top: 0; border-top: 0; }
@@ -947,7 +955,10 @@
           tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
           document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
         }
-        if (target) target.scrollIntoView({ block: 'start' });
+        if (target) {
+          for (let d = target.closest('details'); d && main.contains(d); d = d.parentElement.closest('details')) d.open = true;
+          target.scrollIntoView({ block: 'start' });
+        }
         else scroller.scrollTo(0, 0);
       }
 

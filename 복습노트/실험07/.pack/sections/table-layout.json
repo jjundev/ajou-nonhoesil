@@ -132,41 +132,6 @@
     {
       "key": "t-shift/0",
       "expected_headers": [
-        "칸",
-        "D 자리에 들어가는 것",
-        "D 플립플롭 규칙으로 본 결과"
-      ],
-      "columns": [
-        {
-          "role": "index",
-          "kind": "index",
-          "group": "순서"
-        },
-        {
-          "role": "input",
-          "kind": "signal",
-          "group": "입력"
-        },
-        {
-          "role": "output",
-          "kind": "text",
-          "group": "결과"
-        }
-      ],
-      "boundaries": [
-        {
-          "left": 0,
-          "kind": "major"
-        },
-        {
-          "left": 1,
-          "kind": "major"
-        }
-      ]
-    },
-    {
-      "key": "t-shift/1",
-      "expected_headers": [
         "엣지",
         "S",
         "Q0Q1Q2Q3Q4Q5",
@@ -340,59 +305,11 @@
       "key": "t-jk/1",
       "expected_headers": [
         "D",
-        "J",
-        "K",
-        "JK 동작",
-        "결과 Q다음"
-      ],
-      "columns": [
-        {
-          "role": "input",
-          "kind": "signal",
-          "group": "입력"
-        },
-        {
-          "role": "input",
-          "kind": "signal",
-          "group": "입력"
-        },
-        {
-          "role": "input",
-          "kind": "signal",
-          "group": "입력"
-        },
-        {
-          "role": "output",
-          "kind": "signal",
-          "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
-        }
-      ],
-      "boundaries": [
-        {
-          "left": 2,
-          "kind": "major"
-        },
-        {
-          "left": 3,
-          "kind": "major"
-        }
-      ]
-    },
-    {
-      "key": "t-jk/2",
-      "expected_headers": [
-        "D",
         "Q이전",
         "J",
         "K",
         "JK 규칙",
-        "Q다음",
-        "왜 이 값인가요"
+        "Q다음"
       ],
       "columns": [
         {
@@ -424,11 +341,6 @@
           "role": "output",
           "kind": "signal",
           "group": "출력"
-        },
-        {
-          "role": "description",
-          "kind": "text",
-          "group": "설명"
         }
       ],
       "boundaries": [
@@ -442,10 +354,6 @@
         },
         {
           "left": 3,
-          "kind": "major"
-        },
-        {
-          "left": 5,
           "kind": "major"
         }
       ]
