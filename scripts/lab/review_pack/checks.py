@@ -12,6 +12,7 @@ from .bank_asset_checks import check_bank_problem_assets
 from .note_metadata import check_note_metadata
 from .note_summary import check_published_summaries
 from .navigation import check_navigation
+from .seal import sealed_entry,check_seal
 
 def boolean_equivalent(left,right):
     names=sorted(set(variables(left))|set(variables(right)))
@@ -20,6 +21,8 @@ def boolean_equivalent(left,right):
 
 def check_pack(folder):
     folder=Path(folder)
+    # 봉인된 팩은 다시 그려 비교하지 않는다. 코드가 바뀌어도 발행본은 그대로여야 하므로 해시만 대조한다.
+    if sealed_entry(folder) is not None:return check_seal(folder)
     if not (folder/DATA).is_dir():return ['Missing data folder: '+DATA+'/']
     try:m=load_manifest(folder/DATA/'manifest.json')
     except (ValueError,OSError) as e:return [str(e)]

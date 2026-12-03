@@ -16,6 +16,7 @@ from .note_metadata import summary_structure_errors, topic_metadata
 from .note_summary import SUMMARY_FILE, check_topic_ids, load_note_summaries, lost_tokens, replace_summary
 from .pack_md import to_data_frame
 from .table_layout_upgrade import BODY_END, BODY_START, TOPIC
+from .seal import live_packs, require_unsealed
 
 
 def upgrade_summary_html(text: str, summaries: dict, topic_ids: list[str]) -> str:
@@ -132,9 +133,11 @@ def main(argv=None):
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--backup-dir', type=Path)
     args = ap.parse_args(argv)
-    folders = ([p for p in sorted((ROOT / '복습노트').glob('실험[0-9][0-9]')) if (p / DATA / SUMMARY_FILE).is_file()]
+    folders = ([p for p in live_packs(ROOT / '복습노트') if (p / DATA / SUMMARY_FILE).is_file()]
                if args.all else [args.folder])
     try:
+        if not args.all:
+            require_unsealed(args.folder)
         changed = upgrade_packs(folders, apply=args.apply, backup_root=args.backup_dir)
     except (ValueError, OSError) as exc:
         ap.exit(1, str(exc) + '\n')

@@ -6,10 +6,10 @@ made elsewhere has no ledger beside it, so it is an ordinary live pack.
 from datetime import date
 import hashlib
 import json
+import os
 from pathlib import Path
+import tempfile
 import unicodedata
-
-from .navigation_upgrade import _atomic_write
 
 SEAL_FILE = '.sealed.json'
 TEXT_SUFFIXES = {'.html', '.md', '.json', '.css', '.js', '.svg', '.txt'}
@@ -48,10 +48,14 @@ def _read_ledger(folder: Path) -> dict:
 def _write_ledger(folder: Path, ledger: dict) -> None:
     path = _ledger_path(folder)
     data = (json.dumps(ledger, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf-8')
-    if path.exists():
-        _atomic_write(path, data)
-    else:
-        path.write_bytes(data)
+    # 갱신 도구들이 이 모듈을 import 하므로 navigation_upgrade 의 쓰기 함수를 빌리지 않는다(순환 import).
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        stream.write(data)
+    try:
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _hashes(folder: Path) -> dict:

@@ -96,3 +96,47 @@ def test_copy_elsewhere_is_unsealed(pack, tmp_path):
     other = tmp_path / 'other'; other.mkdir()
     shutil.copytree(pack, other / pack.name)
     assert sealed_entry(other / pack.name) is None
+
+
+def test_sealed_check_skips_regeneration(pack, monkeypatch):
+    seal(pack, '시험')
+    import scripts.lab.review_pack.explanation_checks as ec
+    monkeypatch.setattr(ec, 'check_explanations', lambda *a: ['regenerated'])
+    assert check_pack(pack) == []
+    note = pack / f'{pack.name}_실험설명.html'
+    note.write_bytes(note.read_bytes() + b'x')
+    assert check_pack(pack) == ['Sealed pack changed: ' + note.name]
+
+
+def test_cli_seal_unseal_and_refusals(pack, capsys):
+    from scripts.lab.review_pack.__main__ import main
+    assert main(['seal', '--folder', str(pack), '--reason', '시험']) == 0
+    assert sealed_entry(pack)['reason'] == '시험'
+    assert main(['rerender', '--folder', str(pack)]) == 1
+    assert '봉인된 팩: 실험06 (unseal 후 다시 실행)' in capsys.readouterr().out
+    assert main(['explain-stage', '--folder', str(pack), '--author-root', str(pack), '--stage', str(pack.parent / 'stage')]) == 1
+    assert '봉인된 팩: 실험06' in capsys.readouterr().out
+    assert main(['unseal', '--folder', str(pack)]) == 0
+    assert sealed_entry(pack) is None
+    assert main(['check', '--folder', str(pack)]) == 0
+
+
+def test_publish_refuses_sealed_destination(pack, tmp_path):
+    from scripts.lab.review_pack.publish import publish
+    seal(pack, '시험')
+    with pytest.raises(ValueError, match='봉인된 팩: 실험06'):
+        publish(tmp_path / 'stage', pack, tmp_path)
+
+
+@pytest.mark.parametrize('module', ['card_upgrade', 'navigation_upgrade', 'summary_upgrade', 'table_layout_upgrade'])
+def test_upgrade_cli_refuses_sealed_folder_and_all_skips_it(pack, module, monkeypatch, capsys):
+    import importlib
+    mod = importlib.import_module('scripts.lab.review_pack.' + module)
+    seal(pack, '시험')
+    with pytest.raises(SystemExit) as stop:
+        mod.main(['--folder', str(pack)])
+    assert stop.value.code == 1
+    assert '봉인된 팩: 실험06 (unseal 후 다시 실행)' in capsys.readouterr().err
+    monkeypatch.setattr(mod, 'ROOT', pack.parent.parent)
+    assert mod.main(['--all']) == 0
+    assert '0 packs inspected' in capsys.readouterr().out
