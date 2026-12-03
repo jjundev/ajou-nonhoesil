@@ -10,6 +10,13 @@ from scripts.lab.netlist_parser import parse_netlist
 from scripts.lab.spec_parser import parse_spec
 
 
+def printed_procedures(circuit):
+    """현장판에 실리는 확인 절차 — 진단용(`checklist: diagnostic`)은 빠진다."""
+    printed = [p for p in circuit.procedures if p.checklist != 'diagnostic']
+    assert [p.id for p in printed] == ['V9', 'V13']
+    return printed
+
+
 @pytest.fixture(scope='module')
 def checklist():
     root = Path(config.experiment_dir(7))
@@ -35,21 +42,27 @@ def test_no_explanatory_pages_or_duplicate_pin_wiring(checklist):
 def test_every_stage_image_and_observation_row_survives(checklist):
     html, _, netlist = checklist
     circuit = netlist.circuits[0]
-    assert html.count('class="stage"') == 35  # 12 preparation + 11 walks + 12 measurements
+    printed = printed_procedures(circuit)
+    # 12 preparation + 11 walks + 12 measurements
+    assert html.count('class="stage"') == len(circuit.assembly_steps) + len(circuit.stages) == 35
     for stage in circuit.stages:
         assert f'src="../결선도/{stage["diagram"]}"' in html
-    for procedure in circuit.procedures:
+    for procedure in printed:
         assert f'{procedure.id} · {procedure.title}' in html
         for row in procedure.steps:
             assert render._esc(row.action).replace('; ', '<br>') in html
-    assert html.count('class="observation-procedure"') == len(circuit.procedures)
+    for procedure in circuit.procedures:
+        if procedure not in printed:
+            assert f'{procedure.id} · {procedure.title}' not in html
+    assert html.count('class="observation-procedure"') == len(printed)
 
 
 def test_record_tables_keep_all_steps_clock_actions_and_actual_blanks(checklist):
     html, spec, netlist = checklist
-    stage_rows = sum(len(p.steps) for p in netlist.circuits[0].procedures)
+    printed = printed_procedures(netlist.circuits[0])
+    stage_rows = sum(len(p.steps) for p in printed)
     assert html.count('class="actual"') == stage_rows + sum(len(t.rows) for t in spec.tables)
-    assert html.count('class="comparison-table"') == 15
+    assert html.count('class="comparison-table"') == len(printed) + len(spec.tables)
     for table in spec.tables:
         if table.role == 'reference':
             continue
@@ -90,10 +103,12 @@ def test_staged_final_still_validates_sidecar(tmp_path):
 
 def test_unique_e07_operating_conditions_survive(checklist):
     html, _, _ = checklist
+    # 진단 절차(V1·V2)는 현장판에 실리지 않는다. 같은 조건을 V9·V13 의 준비 문장이 지킨다:
+    # 초기 입력값, 공통 접지, 클럭 주기 하한, 전압 범위.
     assert 'D=CLK=CLR=0' in html and 'PR1=PR2=1' in html
-    assert '프로브 GND=회로 GND' in html
-    assert '발생기 정지·분리' in html
-    assert '0~+5V' in html and '주기≥5s' in html
+    assert 'GND를 공통으로 잇는다' in html
+    assert '발생기를 정지·분리하고' in html
+    assert '최소 0V·최대 +5V' in html and '주기 5초 이상' in html
 
 
 def test_chip_port_roles_precede_separate_first_preparation_page(checklist):

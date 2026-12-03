@@ -141,6 +141,28 @@ def _group(items):
         item.add_marker(pytest.mark.xdist_group(group))
 
 
+def _chrome_missing() -> bool:
+    """`chrome` 마크 테스트를 건너뛸지. Chrome 이 없는 머신(CI·컨테이너)은 환경 문제로 skip 한다.
+
+    `LAB_REQUIRE_CHROME=1` 이면 건너뛰지 않는다 — Chrome 이 있어야 하는 머신에서 경로가 틀어진 것을
+    skip 뒤에 숨기지 않으려는 것이다.
+    """
+    import os
+    from scripts.lab import html2pdf
+    if os.environ.get('LAB_REQUIRE_CHROME') == '1':
+        return False
+    try:
+        html2pdf.resolve_chrome()
+    except html2pdf.PdfError:
+        return True
+    return False
+
+
+def pytest_runtest_setup(item):
+    if item.get_closest_marker('chrome') and _chrome_missing():
+        pytest.skip('환경: Chrome 없음')
+
+
 @pytest.fixture
 def published_workbook_preview(tmp_path):
     """Render the published payload into an isolated browser-test workspace."""

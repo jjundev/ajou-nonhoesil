@@ -10,6 +10,7 @@ from .sources import file_sha256
 from scripts.lab import config
 from .bank_provenance import check_bank_import
 from .workbook_storage import pack_write_lock
+from .seal import require_unsealed
 
 
 def publish(stage, destination, root):
@@ -19,6 +20,7 @@ def publish(stage, destination, root):
 
 def _publish_locked(stage,destination,root):
     root=Path(root).resolve();stage=Path(stage).resolve();dest=Path(destination).resolve()
+    require_unsealed(dest)
     errors=check_pack(stage)
     if errors:raise ValueError('\n'.join(errors))
     data=load_manifest(stage/DATA/'manifest.json')

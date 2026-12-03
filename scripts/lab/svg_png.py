@@ -68,6 +68,11 @@ def stamp_png_text(png_path, key: str, value: str) -> None:
     path.write_bytes(b"".join(parts))
 
 
+def svg_digest(svg_path) -> str:
+    """SVG 원본의 SHA-256. 작업 폴더의 줄바꿈(CRLF/LF)은 OS 마다 다르므로 LF 로 맞춰 해시한다."""
+    return hashlib.sha256(Path(svg_path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def render_svg(svg_path, png_path, chrome=DEFAULT_CHROME, scale=2) -> Path:
     svg_path, png_path = Path(svg_path).resolve(), Path(png_path).resolve()
     w, h = svg_size(svg_path.read_text(encoding="utf-8"))
@@ -93,5 +98,5 @@ def render_svg(svg_path, png_path, chrome=DEFAULT_CHROME, scale=2) -> Path:
             raise PdfError(f"Chrome 이 120초 안에 끝나지 않았습니다: {svg_path}") from e
     if not png_path.exists() or (before is not None and png_path.stat().st_mtime == before):
         raise PdfError(f"PNG 가 생기지 않았습니다: {png_path}\n{proc.stderr[-2000:]}")
-    stamp_png_text(png_path, "svg-sha256", hashlib.sha256(svg_path.read_bytes()).hexdigest())
+    stamp_png_text(png_path, "svg-sha256", svg_digest(svg_path))
     return png_path

@@ -19,6 +19,7 @@ def test_check_pdf_reports_page_count_and_size(tmp_path):
     assert "크기" in wp.check_pdf(bad, 1)[0]
 
 
+@pytest.mark.chrome
 def test_real_note_smoke(tmp_path):
     assert wp.main(["실험05", "--kind", "기출문제", "--out", str(tmp_path)]) == 0
     assert (tmp_path / "실험05_기출문제.pdf").exists()
@@ -34,7 +35,8 @@ def _page_pdf(tmp_path, name, texts=(), images=()):
     pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 20, 20), False)
     pix.clear_with(200)
     for rect in images:
-        page.insert_image(pymupdf.Rect(*rect), pixmap=pix)
+        # 정사각형 그림을 비율대로 넣으면 버전에 따라 상자보다 좁게 찍힌다 — 상자를 그대로 채운다.
+        page.insert_image(pymupdf.Rect(*rect), pixmap=pix, keep_proportion=False)
     path = tmp_path / name
     doc.save(path)
     return path
@@ -72,9 +74,13 @@ def test_export_prints_after_the_page_script_finishes(tmp_path, monkeypatch):
         raise wp.PdfError("stop")
     monkeypatch.setattr(wp, "html_to_pdf", fake_html_to_pdf)
     monkeypatch.setattr(wp, "dom_state", lambda src: ("true", ""))
-    d = wp.NOTES / "실험05"
+    # 실제 팩은 다른 테스트(병렬 워커)도 쓰기 잠금을 잡는다 — 사본으로 돌려 잠금을 나누지 않는다.
+    import shutil
+    (tmp_path / ".vendor").symlink_to((wp.NOTES / ".vendor").resolve(), target_is_directory=True)
+    d = tmp_path / "실험05"
+    shutil.copytree(wp.NOTES / "실험05", d)
     with pytest.raises(wp.PdfError):
-        wp.export(d, "기출풀이", tmp_path)
+        wp.export(d, "기출풀이", tmp_path / "out")
     assert seen.get("virtual_time_budget", 0) >= wp.BUDGET_MS
 
 

@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from scripts.lab import md, validate
-from scripts.lab.svg_png import png_text, svg_size
+from scripts.lab.svg_png import png_text, svg_digest, svg_size
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "보고서/프로젝트/output/FPGA_설계_계획서.md"
@@ -216,7 +216,7 @@ def test_figure_text_legible():
 def test_png_matches_svg():
     # 문서에 들어가는 것은 PNG 다. SVG 를 고치고 다시 변환하지 않으면 잡는다
     for name in ["블록다이어그램", "상태도", "키배치"]:
-        digest = hashlib.sha256((FIG / f"{name}.svg").read_bytes()).hexdigest()
+        digest = svg_digest(FIG / f"{name}.svg")
         assert png_text(FIG / f"{name}.png").get("svg-sha256") == digest, name
 
 # ---- 2026-11-23 검토 반영 -------------------------------------------------

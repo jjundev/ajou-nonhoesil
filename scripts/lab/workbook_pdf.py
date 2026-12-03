@@ -26,6 +26,7 @@ from pypdf import PdfReader
 from scripts.lab.html2pdf import DEFAULT_CHROME, PdfError, html_to_pdf, resolve_chrome
 from scripts.lab.review_pack.manifest import DATA, VENDOR_DIR, load_manifest, workbook_pdf_names
 from scripts.lab.review_pack.workbook_storage import pack_write_lock, replace_workbook_files
+from scripts.lab.review_pack.seal import require_unsealed
 from scripts.lab.review_pack.workbook_render import (
     read_workbook_payload, render_workbook_html, workbook_source_path,
 )
@@ -143,6 +144,8 @@ def _render_pdf(src, out, kind):
 
 def _export(note_dir, kinds, out_dir):
     note_dir, out_dir = Path(note_dir), Path(out_dir)
+    if out_dir.resolve() == note_dir.resolve():
+        require_unsealed(note_dir)      # 동결한 팩의 PDF 를 제자리에서 다시 그리지 않는다
     with pack_write_lock(note_dir):
         return _export_locked(note_dir, kinds, out_dir)
 

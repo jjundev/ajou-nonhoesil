@@ -89,6 +89,8 @@ EXTRA_DEPS: dict[str, tuple[str, ...]] = {
     'tests/test_lab_isolate.py': (), 'tests/test_lab_schematic.py': (), 'tests/test_affected.py': (),
     # Chrome 은 파이썬이 tmp 에 쓴 안내 HTML 과 그 옆으로 복사한 그림만 연다 — 원본은 파이썬이 읽어 기록된다.
     'tests/test_breadboard_hand.py': (), 'tests/test_breadboard_v2.py': (),
+    # playwright 는 파이썬이 tmp 에 쓴 SVG·HTML 만 연다 — 글꼴은 파이썬이 읽어 SVG 에 심는다.
+    'tests/test_review_pack_note_schematic_style.py': (),
     # `pdftotext` 는 인자로 준 PDF 한 개만 읽는다 — 그 경로는 띄운 자식의 인자로 기록된다.
     'tests/test_lab_validate.py': (),
     # 추적이 끊긴 자식을 일부러 띄워 보는 시험이고, 자식은 모두 tmp 프로젝트만 만진다.

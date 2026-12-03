@@ -17,6 +17,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from PIL import Image
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / ".claude/skills/breadboard-diagram/scripts/render_breadboard.py"
@@ -688,6 +689,7 @@ class Smoke(unittest.TestCase):
         hits = [(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:] if _inter(a, b)]
         self.assertEqual(hits, [])
 
+    @pytest.mark.chrome
     def test_따라_그리기_PDF_가_층마다_한_쪽이다(self):
         """1200px 그림이 태블릿 쪽(210x420mm)에서 넘치거나 잘리면 `check_pdf` 가 멈춘다."""
         from scripts.lab import trace_guide

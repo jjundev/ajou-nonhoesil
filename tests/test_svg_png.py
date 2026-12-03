@@ -30,3 +30,10 @@ def test_svg_size_ignores_marker_viewbox():
     import pytest
     with pytest.raises(ValueError):
         svg_size('<svg xmlns="http://www.w3.org/2000/svg"><marker viewBox="0 0 10 10"/></svg>')
+
+
+def test_svg_digest_는_줄바꿈과_무관하다(tmp_path):
+    import hashlib
+    from scripts.lab.svg_png import svg_digest
+    (tmp_path / 'a.svg').write_bytes(b'<svg>\r\n</svg>\r\n'); (tmp_path / 'b.svg').write_bytes(b'<svg>\n</svg>\n')
+    assert svg_digest(tmp_path / 'a.svg') == svg_digest(tmp_path / 'b.svg') == hashlib.sha256(b'<svg>\n</svg>\n').hexdigest()

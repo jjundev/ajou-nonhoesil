@@ -1,4 +1,4 @@
-"""python -m scripts.lab.review_pack: sources, import-bank, build, check, publish."""
+"""python -m scripts.lab.review_pack: sources, import-bank, build, check, publish, seal, unseal."""
 import argparse
 import json
 from pathlib import Path
@@ -8,6 +8,7 @@ from .render import assemble
 from .html2md import convert_pack
 from .checks import check_pack
 from .publish import publish
+from .seal import seal, unseal, require_unsealed
 from scripts.lab import config
 from scripts.lab.html2pdf import PdfError
 from .bank_import import import_bank
@@ -16,8 +17,12 @@ from .bank_provenance import check_bank_import
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
-    for cmd in ('sources','import-bank','build','check','publish','rerender','explain-stage'):
+    for cmd in ('sources','import-bank','build','check','publish','rerender','explain-stage','seal','unseal'):
         p=sub.add_parser(cmd)
+        if cmd in {'seal','unseal'}:
+            p.add_argument('--folder',type=Path,required=True)
+            if cmd=='seal':p.add_argument('--reason',required=True)
+            continue
         if cmd not in {'check','rerender','explain-stage'}:p.add_argument('--root',type=Path,required=True)
         if cmd in {'sources','publish'}:p.add_argument('--experiment',type=int,required=True)
         if cmd in {'build','publish'}:p.add_argument('--stage',type=Path,required=True)
@@ -64,7 +69,14 @@ def main(argv=None):
             errors=check_pack(args.stage)
             if errors:raise ValueError('\n'.join(errors))
             print(args.stage)
+        elif args.command=='seal':
+            seal(args.folder,args.reason)
+            print('Sealed '+str(args.folder))
+        elif args.command=='unseal':
+            unseal(args.folder)
+            print('Unsealed '+str(args.folder))
         elif args.command=='explain-stage':
+            require_unsealed(args.folder)
             from .explanation_stage import prepare_explanation_stage
             print(prepare_explanation_stage(args.folder,args.author_root,args.stage,sync_explanation_template=args.sync_explanation_template,explanation_version=args.explanation_version,problem_panel=args.problem_panel))
         elif args.command=='check':
@@ -72,6 +84,7 @@ def main(argv=None):
             if errors:raise ValueError('\n'.join(errors))
             print('OK (mechanical checks only)')
         elif args.command=='rerender':
+            require_unsealed(args.folder)
             from .workbook_rerender import rerender_workbook
             errors=rerender_workbook(args.folder)
             if errors:raise ValueError(chr(10).join(errors))

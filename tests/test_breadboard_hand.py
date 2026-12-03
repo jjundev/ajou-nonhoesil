@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 from PIL import Image
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / ".claude/skills/breadboard-diagram/scripts/render_breadboard.py"
@@ -356,6 +357,7 @@ class HandSimScript(unittest.TestCase):
         self.assertEqual(hand_sim.OUT_DIR, '팀원전달용')
         self.assertEqual(hand_sim.OUT_DIR, trace_guide.OUT_DIR)
 
+    @pytest.mark.chrome
     def test_실험04_MUX_한_장(self):
         from pypdf import PdfReader
         (sim, guide), tmp = self._run('--experiment', '4', '--final', '실험04_1-1_결선도_4x1MUX.png')
@@ -368,6 +370,7 @@ class HandSimScript(unittest.TestCase):
         for s in ('회색 선은 이미 그려져 있어요', '다리', '74HC04'):   # 부품 다리도 회색이다 — 빠뜨리지 않게
             self.assertIn(s, text)
 
+    @pytest.mark.chrome
     def test_실험05_PDF_둘은_완성본마다_한_쪽(self):
         from pypdf import PdfReader
         (sim, guide), _ = self._run('--experiment', '5')
@@ -381,6 +384,7 @@ class HandSimScript(unittest.TestCase):
         self.assertIn('Bit3', texts[0])
         self.assertIn('레일 쪽 끝 중앙GND레일7행 옆', texts[0])
 
+    @pytest.mark.chrome
     def test_실험05_손그림모사는_브레드보드_PDF_판에_글자_없이(self):
         # 작성자가 실험 이름을 손으로 적는다 — 쪽 크기·그림 자리가 빈 판형 PDF 와 같아야 홀이 겹친다
         import pymupdf
@@ -405,6 +409,7 @@ class HandSimScript(unittest.TestCase):
         self.assertIn('넘침', str(cm.exception))
         self.assertEqual(list(self._last_tmp.iterdir()), [])
 
+    @pytest.mark.chrome
     def test_회로_이름이_없으면_항목별_최종본만_싣는다(self):
         # 실험08 FINALS 는 다섯이지만 항목은 둘이다 — 팀원은 실험당 최종본 하나만 그린다
         from pypdf import PdfReader

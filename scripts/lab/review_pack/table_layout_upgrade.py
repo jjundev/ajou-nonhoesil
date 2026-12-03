@@ -15,6 +15,7 @@ from .workbook_render import read_workbook_payload, workbook_source_path
 from .manifest import DATA, EXPLANATION_VERSIONS, load_manifest, output_names
 from .navigation_upgrade import ASSETS, ROOT, _atomic_write
 from .table_layout import TableLayoutError, layout_note_tables, load_note_layouts
+from .seal import live_packs, require_unsealed
 
 BODY_START = '<section id="learning">'
 BODY_END = '</main>'
@@ -66,17 +67,20 @@ def upgrade_layout_html(text: str, layouts: dict) -> str:
     return _replace_css(text[:start] + body + text[end:])
 
 
-def _rerender_explanation(folder, manifest):
+def _rerender_explanation(folder, manifest, template_text: str) -> dict:
     # check_pack은 문제설명을 동봉 템플릿으로 다시 그려 바이트를 비교한다.
-    # 템플릿 사본을 바꾸면 문제설명도 새 템플릿으로 다시 그려야 일치한다.
+    # 템플릿 사본을 바꾸면 문제설명도 바뀐 사본(공용 템플릿이 아니다)으로 다시 그려야 일치한다.
     if manifest.get('problem_explanation_version') not in EXPLANATION_VERSIONS:
         return {}
     question = read_workbook_payload(workbook_source_path(folder, manifest, 'question'))
     changes = {}
-    with TemporaryDirectory(prefix='layout-upgrade-') as scratch:
+    with TemporaryDirectory(prefix='layout-upgrade-') as scratch, \
+            TemporaryDirectory(prefix='layout-template-') as holder:
+        template = Path(holder) / 'note-template.html'
+        template.write_bytes(template_text.encode('utf-8'))
         paths = write_explanations(
             manifest, question, folder / DATA, Path(scratch), folder / DATA / 'assets',
-            note_template=ASSETS / 'note-template.html',
+            note_template=template,
         )
         for path in paths.values():
             target = folder / path.relative_to(scratch)
@@ -110,7 +114,6 @@ def upgrade_packs(folders: list[Path], *, apply: bool = False,
     if len(set(folders)) != len(folders) or len({p.name for p in folders}) != len(folders):
         raise ValueError('Duplicate pack folders')
     changes = {}
-    template = (ASSETS / 'note-template.html').read_bytes()
     # Complete preflight for every pack before making any backup or mutation.
     for folder in folders:
         manifest = load_manifest(folder / DATA / 'manifest.json')
@@ -131,9 +134,16 @@ def upgrade_packs(folders: list[Path], *, apply: bool = False,
         if original != upgraded:
             changes[path] = (original, upgraded)
         changes.update(_own_layout_file(folder))
-        if copy.read_bytes() != template:
-            changes[copy] = (copy.read_bytes(), template)
-            changes.update(_rerender_explanation(folder, manifest))
+        # 사본은 팩마다 다른 시점의 보관본이다. 열 배치 CSS 블록만 맞추고 나머지는 두어야
+        # 문제설명에 이 도구와 무관한 CSS 가 섞여 들어가지 않는다.
+        copy_original = copy.read_bytes()
+        try:
+            copy_text = _replace_css(copy_original.decode('utf-8'))
+        except ValueError as exc:
+            raise ValueError(f'{copy}: {exc}') from None
+        if copy_text.encode('utf-8') != copy_original:
+            changes[copy] = (copy_original, copy_text.encode('utf-8'))
+            changes.update(_rerender_explanation(folder, manifest, copy_text))
     if not apply or not changes:
         return list(changes)
     if backup_root is None:
@@ -166,8 +176,10 @@ def main(argv=None):
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--backup-dir', type=Path)
     args = ap.parse_args(argv)
-    folders = sorted((ROOT / '복습노트').glob('실험[0-9][0-9]')) if args.all else [args.folder]
+    folders = live_packs(ROOT / '복습노트') if args.all else [args.folder]
     try:
+        if not args.all:
+            require_unsealed(args.folder)
         changed = upgrade_packs(folders, apply=args.apply, backup_root=args.backup_dir)
     except (ValueError, OSError) as exc:
         ap.exit(1, str(exc) + '\n')

@@ -1,8 +1,10 @@
 import pymupdf
+import pytest
 from tests.test_review_pack_quiz_flow import publish_quiz_fixture
 from scripts.lab.workbook_pdf import export,check_pdf,check_pdf_content
 
 
+@pytest.mark.chrome
 def test_quiz_pdf_counts_and_content(tmp_path):
     dest=publish_quiz_fixture(tmp_path)
     question,_=export(dest,'기출문제',dest);answer,_=export(dest,'기출풀이',dest)

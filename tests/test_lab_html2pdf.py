@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 from scripts.lab import config
 from scripts.lab.html2pdf import PdfError, html_to_pdf, resolve_chrome
 
@@ -102,6 +104,12 @@ class TestResolveChrome(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        # 목록 해석만 본다 — CI 가 LAB_CHROME 을 걸어 두어도 그것이 맨 앞에 끼지 않게 한다.
+        from unittest import mock
+        patcher = mock.patch.dict(os.environ)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("LAB_CHROME", None)
 
     def _file(self, name: str) -> str:
         path = Path(self.tmp.name) / name
@@ -150,3 +158,44 @@ class TestErrors(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --- Chrome 후보: Linux 경로와 LAB_CHROME, 그리고 Chrome 없는 머신의 skip 판정 ---
+
+def test_LAB_CHROME_이_후보_맨_앞이고_없는_경로면_다음으로(tmp_path, monkeypatch):
+    real = tmp_path / 'chrome'; real.write_text('')
+    other = tmp_path / 'other'; other.write_text('')
+    monkeypatch.setenv('LAB_CHROME', str(real))
+    assert resolve_chrome(('/없는/경로',)) == str(real)
+    assert resolve_chrome((str(other),)) == str(real)
+    monkeypatch.setenv('LAB_CHROME', str(tmp_path / '없음'))
+    assert resolve_chrome((str(other),)) == str(other)
+
+
+def test_Linux_후보가_기본_목록에_있다():
+    from scripts.lab.html2pdf import DEFAULT_CHROME
+    assert '/usr/bin/google-chrome' in DEFAULT_CHROME and '/usr/bin/chromium' in DEFAULT_CHROME
+    assert '/usr/bin/chromium-browser' in DEFAULT_CHROME
+
+
+def test_Chrome_없으면_skip_하고_LAB_REQUIRE_CHROME_이면_실패로_둔다(monkeypatch):
+    import scripts.lab.html2pdf as html2pdf
+    from tests.conftest import _chrome_missing
+    def missing(*a, **k):
+        raise PdfError('없음')
+    monkeypatch.setattr(html2pdf, 'resolve_chrome', missing)
+    monkeypatch.delenv('LAB_REQUIRE_CHROME', raising=False)
+    assert _chrome_missing() is True
+    monkeypatch.setenv('LAB_REQUIRE_CHROME', '1')
+    assert _chrome_missing() is False
+    monkeypatch.undo()
+    monkeypatch.setattr(html2pdf, 'resolve_chrome', lambda *a, **k: '/bin/chrome')
+    assert _chrome_missing() is False
+
+def test_LAB_CHROME_은_명시한_경로_하나를_덮어쓰지_않는다(tmp_path, monkeypatch):
+    real = tmp_path / 'chrome'; real.write_text('')
+    other = tmp_path / 'other'; other.write_text('')
+    monkeypatch.setenv('LAB_CHROME', str(real))
+    assert resolve_chrome(str(other)) == str(other)
+    with pytest.raises(PdfError):
+        resolve_chrome(str(tmp_path / '없음'))

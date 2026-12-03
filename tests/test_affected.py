@@ -324,6 +324,28 @@ def test_x():
     assert trace_file('test_x.py', root=proj, timeout=120)['opaque'] is True
 
 
+def _is_zombie(pid, proc=Path('/proc')):
+    """`/proc/<pid>/stat` 의 상태 문자가 `Z` 면 참. `/proc` 이 없는 OS(macOS)에서는 늘 거짓이다.
+
+    상태 문자는 마지막 `)` 뒤 첫 필드다 — 프로세스 이름(괄호 안)에 공백·괄호가 들어갈 수 있다.
+    """
+    try:
+        stat = (proc / str(pid) / 'stat').read_text()
+    except OSError:
+        return False
+    fields = stat[stat.rindex(')') + 1:].split()
+    return bool(fields) and fields[0] == 'Z'
+
+
+def test_좀비_판정은_stat_의_상태_문자를_본다(tmp_path):
+    (tmp_path / '7').mkdir()
+    (tmp_path / '7' / 'stat').write_text('7 (py (x) y) Z 1 7 7 0')
+    assert _is_zombie(7, proc=tmp_path) is True
+    (tmp_path / '7' / 'stat').write_text('7 (python) S 1 7 7 0')
+    assert _is_zombie(7, proc=tmp_path) is False
+    assert _is_zombie(8, proc=tmp_path) is False
+
+
 @pytest.mark.skipif(os.name != 'posix', reason='프로세스 그룹 정리는 POSIX 에서만 한다(_run_group)')
 def test_정상_종료_뒤에도_남은_손자_프로세스는_죽인다(tmp_path):
     proj = _trace_proj(tmp_path, '''
@@ -339,6 +361,8 @@ def test_x():
         try:
             os.kill(pid, 0)
         except ProcessLookupError:
+            return
+        if _is_zombie(pid):         # 죽었지만 거둘 부모(컨테이너의 PID 1)가 없어 PID 만 남았다
             return
         time.sleep(0.1)
     os.kill(pid, 9)                 # 실패해도 남기지 않는다

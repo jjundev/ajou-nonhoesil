@@ -6,8 +6,8 @@
   },
   "local_adjustments": {
     "note-template.html": {
-      "sha256": "dc07e5f74885f85ef8b4ae882f245cb8717d34632f87ffaa624902d2c99124bd",
-      "reason": "Preserve section spacing and show equations and tables as separate scrollable cards. Themed scrollbar for panels, content and cards. Remove duplicated current-topic/question heading and its JavaScript references; preserve panel title, summary container ID, navigation, aids and stored read/solved state. Summary panel styles for the rules/why/traps parts (sum-label, sum-rules, sum-why, sum-traps). Note reading v1 styles (gist sentence, compare/avoid table rows) in the note-reading block. Add top margin to the first eli5 layer right after h3 when .tags is absent, and round corners on figure/work-board images with var(--radius). Size the paged layout from the viewport box."
+      "sha256": "ce623a234d367d897bdcc8afea66918ef0b16cfeb89782cde8a19b5bb9125382",
+      "reason": "Preserve section spacing and show equations and tables as separate scrollable cards. Themed scrollbar for panels, content and cards. Remove duplicated current-topic/question heading and its JavaScript references; preserve panel title, summary container ID, navigation, aids and stored read/solved state. Summary panel styles for the rules/why/traps parts (sum-label, sum-rules, sum-why, sum-traps). Note reading v1 styles (gist sentence, compare/avoid table rows) in the note-reading block. Add top margin to the first eli5 layer right after h3 when .tags is absent, and round corners on figure/work-board images with var(--radius). Size the paged layout from the viewport box. Problem explanation v3 answer card styles and typeset summary formulas."
     },
     "review-template.html": {
       "sha256": "c2936d7f117a5b5c60a2da151405de74753528ece3e2ee2c08dd13ebfd971cad",

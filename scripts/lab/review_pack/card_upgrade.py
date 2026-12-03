@@ -11,6 +11,7 @@ from .equation_cards import separate_equations
 from .manifest import DATA, load_manifest, output_names
 from .navigation_upgrade import ASSETS, ROOT, _atomic_write
 from .table_cards import separate_tables
+from .seal import live_packs, require_unsealed
 
 BODY_START = '<section id="learning">'
 BODY_END = '</main>'
@@ -102,8 +103,10 @@ def main(argv=None):
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--backup-dir', type=Path)
     args = ap.parse_args(argv)
-    folders = sorted((ROOT / '복습노트').glob('실험[0-9][0-9]')) if args.all else [args.folder]
+    folders = live_packs(ROOT / '복습노트') if args.all else [args.folder]
     try:
+        if not args.all:
+            require_unsealed(args.folder)
         changed = upgrade_packs(folders, apply=args.apply, backup_root=args.backup_dir)
     except (ValueError, OSError) as exc:
         ap.exit(1, str(exc) + '\n')
