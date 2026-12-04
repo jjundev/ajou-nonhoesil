@@ -8,4 +8,4 @@ localparam [2:0] S_IDLE = 3'd0, S_CHECK = 3'd1, S_OPEN = 3'd2, S_NEW_PW = 3'd3,
                  S_GUEST_PW = 3'd7;
 // 메시지
 localparam [2:0] M_ERROR = 3'd0, M_NONE = 3'd1, M_DONE = 3'd2, M_INIT = 3'd3,
-                 M_DEL = 3'd4;
+                 M_DEL = 3'd4, M_SAME = 3'd5;

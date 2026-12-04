@@ -25,7 +25,7 @@ module tb_door_lock;
             "O": g=8'h3F; "P": g=8'h73; "E": g=8'h79; "n": g=8'h54; "r": g=8'h50;
             "o": g=8'h5C; "d": g=8'h5E; "I": g=8'h30; "t": g=8'h78; "W": g=8'h7E;
             "A": g=8'h77; "G": g=8'h3D; "L": g=8'h38; "C": g=8'h39; "K": g=8'h75;
-            "-": g=8'h40; "U": g=8'h3E; "S": g=8'h6D; default: g=8'h00;
+            "-": g=8'h40; "U": g=8'h3E; "S","s": g=8'h6D; "M": g=8'h37; default: g=8'h00;
         endcase
     endfunction
     task check(input [47:0] s);
@@ -100,7 +100,11 @@ module tb_door_lock;
                      keys("56789K"); check("donE  "); wait_msg; check("------");
                      keys("1234K"); check("Error "); wait_msg;
                      keys("56789K"); check("OPEn  ");
-        tag = "E4b"; keys("C56789K"); keys("56789K"); check("donE  "); wait_msg;  // 같은 값으로 변경
+        tag = "E4b"; keys("Z1357K"); wait_msg; keys("56789K");
+                     keys("C12C"); check("OPEn  ");
+                     keys("C4321K43C"); check("OPEn  ");
+                     keys("C56789K"); check("sAME  "); wait_msg; check("OPEn  ");
+                     keys("K1357K"); check("OPEn G"); keys("K");
                      keys("56789K"); check("OPEn  ");
         tag = "E6";  keys("CK"); check("Error "); wait_msg; check("OPEn  ");
                      keys("C123K"); check("Error "); wait_msg; check("OPEn  ");

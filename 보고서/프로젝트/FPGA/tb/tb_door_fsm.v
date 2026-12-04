@@ -104,6 +104,7 @@ module tb_door_fsm;
                 if (s == S_IDLE || s == S_NEW_PW || s == S_NEW_CONFIRM || s == S_GUEST_PW) begin
                     want_l = (k <= 9) ? 1 : 0;
                     if (k == K_OK) begin want_s = S_MSG; want_l = -1; end
+                    if (k == K_CHG && (s == S_NEW_PW || s == S_NEW_CONFIRM)) want_s = S_OPEN;
                 end
                 if (s == S_OPEN) begin
                     if (k == K_OK)  want_s = S_IDLE;
@@ -129,7 +130,11 @@ module tb_door_fsm;
             p(K_BS); is_buf(24'h345000, 3, "BS 4"); p(K_BS); is_buf(24'h340000, 2, "BS 3");
             p(K_BS); is_buf(24'h300000, 1, "BS 2"); p(K_BS); is_buf(0, 0, "BS 1");
             type_n(24'h987000, 3); p(K_CLR); is_buf(0, 0, "CLR"); is(s, "still same state");
-            type_n(24'h987000, 3); p(K_GST); p(K_CHG); p(K_RST); is_buf(24'h987000, 3, "ignored keys");
+            type_n(24'h987000, 3); p(K_GST); p(K_RST); is_buf(24'h987000, 3, "ignored keys");
+            p(K_CHG);
+            if (s == S_NEW_PW || s == S_NEW_CONFIRM) begin
+                is(S_OPEN, "cancel"); is_buf(0, 0, "cancel clears input");
+            end else is_buf(24'h987000, 3, "CHG ignored");
         end
 
         // ---- 메시지 1.5초: 정확히 150클록, 그동안 키 무시, 만료 클록의 키도 무시
@@ -176,8 +181,11 @@ module tb_door_fsm;
         for (q = 4; q <= 6; q = q + 1) begin            // 4, 5, 6자리 저장
             change(24'h246802, q); enter(24'h246802, q); is(S_OPEN, "new length opens");
         end
-        change(24'h246802, 6); enter(24'h246802, 6);    // 같은 비밀번호로 변경 허용
-        is(S_OPEN, "same pw allowed");
+        p(K_CHG); enter(24'h246802, 6); is_msg(M_SAME, "same pw on first OK");
+        msg_end; is(S_OPEN, "open after same pw");
+        do_reset; open_default; change(24'h123400, 5);  // 1234 -> 12340
+        enter(24'h123400, 4); is_msg(M_ERROR, "old length rejected"); msg_end;
+        enter(24'h123400, 5); is(S_OPEN, "new length saved");
 
         // ---- 잠금: 10, 20, 40, 40초, 맞히면 10초. 빈 입력도 오답
         do_reset;

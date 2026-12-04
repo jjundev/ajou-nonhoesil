@@ -192,13 +192,18 @@ module door_fsm #(
 
                 S_NEW_PW:
                     if (key_valid) begin
-                        if (key == K_OK) begin
-                            if (len >= 3'd4) begin
+                        if (key == K_CHG)
+                            go_entry(S_OPEN);
+                        else if (key == K_OK) begin
+                            if (len < 3'd4)
+                                go_msg(M_ERROR, 1'b1);
+                            else if (pw_in == pw && len == pw_len)
+                                go_msg(M_SAME, 1'b1);
+                            else begin
                                 first     <= pw_in;
                                 first_len <= len;
                                 go_entry(S_NEW_CONFIRM);
-                            end else
-                                go_msg(M_ERROR, 1'b1);
+                            end
                         end else begin
                             pw_in <= edit_pw;
                             len   <= edit_len;
@@ -207,7 +212,11 @@ module door_fsm #(
 
                 S_NEW_CONFIRM:
                     if (key_valid) begin
-                        if (key == K_OK) begin
+                        if (key == K_CHG) begin
+                            first     <= 24'd0;
+                            first_len <= 3'd0;
+                            go_entry(S_OPEN);
+                        end else if (key == K_OK) begin
                             if (first_ok) begin
                                 pw     <= first;
                                 pw_len <= first_len;

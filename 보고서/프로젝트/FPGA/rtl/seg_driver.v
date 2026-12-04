@@ -38,6 +38,7 @@ module seg_driver #(parameter BLANK_CLK = 2500) (   // 50us @ 50MHz
             G_A: seg = 8'h77;   G_G: seg = 8'h3D;   G_L: seg = 8'h38;
             G_C: seg = 8'h39;   G_K: seg = 8'h75;   G_DASH: seg = 8'h40;
             G_U: seg = 8'h3E;
+            G_M: seg = 8'h37;   // M 근사: 윗변과 양쪽 세로변
             default: seg = 8'h00;
         endcase
 

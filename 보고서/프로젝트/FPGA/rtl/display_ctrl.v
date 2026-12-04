@@ -40,6 +40,7 @@ module display_ctrl (
                     M_ERROR: chars = {G_E, G_r, G_r, G_o, G_r, G_OFF};
                     M_NONE:  chars = {G_n, G_o, G_n, G_E, G_OFF, G_OFF};
                     M_DONE:  chars = {G_d, G_o, G_n, G_E, G_OFF, G_OFF};
+                    M_SAME:  chars = {5'd5, G_A, G_M, G_E, G_OFF, G_OFF};
                     M_DEL:   chars = {G_d, G_E, G_L, G_OFF, G_OFF, G_OFF};
                     default: chars = {G_I, G_n, G_I, G_t, G_OFF, G_OFF};
                 endcase
