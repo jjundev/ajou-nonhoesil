@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FPGA 디지털 도어락 · 구두평가 연습</title>
+  <meta name="description" content="FPGA 디지털 도어락 · 구두평가 연습">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../.vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../.vendor/katex/katex.min.css">
+  <script defer src="../.vendor/katex/katex.min.js"></script>
+  <script defer src="../.vendor/katex/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-body: 17px; --fs-lead: 20px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: clamp(28px, 6vw, 36px); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: clamp(24px, 5vw, 28px); line-height: 1.35; letter-spacing: -0.01em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); margin-bottom: var(--s2); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; margin: 0 0 var(--s3); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    blockquote { margin: var(--s2) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    pre { margin: var(--s3) 0; padding: var(--s3) var(--s4); overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      font: var(--fs-small)/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: pre; word-break: normal; overflow-wrap: normal; tab-size: 4; }
+    code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .92em; }
+    pre code { font-size: inherit; }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-body); }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 문제 카드 ---------- */
+    .card { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .card h3 { margin: 0 0 var(--s4); font-size: clamp(22px, 5vw, 26px); line-height: 1.4; letter-spacing: -0.01em; }
+    .problem { margin: 0 0 var(--s5); }
+    .problem ol { padding-left: 1.4em; }
+    details { border-top: 1px solid var(--line); }
+    .card details:last-of-type { border-bottom: 1px solid var(--line); }
+    details[open] { padding-bottom: var(--s4); }
+    details > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+      min-height: var(--tap); cursor: pointer; font-weight: 600; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: var(--s1);
+      border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); transition: transform 150ms ease-out; }
+    details[open] > summary::after { transform: rotate(-135deg); }
+    details.original { color: var(--ink-2); font-size: var(--fs-small); }
+    details.original > summary { color: var(--ink); font-size: var(--fs-body); }
+    .answer { font-weight: 700; background: var(--surface); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+    .link-back { font-size: var(--fs-small); color: var(--ink-2); margin: var(--s5) 0 var(--s4); }
+    .top-link { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s2);
+      font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
+    .js .card { padding: 0; border-top: 0; }
+    @media (prefers-reduced-motion: reduce) { details > summary::after { transition: none; } }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-label); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    :root { --scroll: #c9d0db; --scroll-hover: #9aa3b2; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --scroll: #3f414b; --scroll-hover: #5b5e6a; } }
+    :root[data-theme="dark"] { --scroll: #3f414b; --scroll-hover: #5b5e6a; }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    :is(pre, .table-wrap, .katex-display)::-webkit-scrollbar { height: 8px; }
+    :is(.content, .panel-inner, pre, .table-wrap, .katex-display)::-webkit-scrollbar-track { background: transparent; }
+    :is(.content, .panel-inner, .table-wrap, .katex-display)::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    pre::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--surface); }
+    :is(.content, .panel-inner, pre, .table-wrap, .katex-display)::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { :is(.content, .panel-inner, pre, .table-wrap, .katex-display) { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-weight: 700; line-height: 1.45; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+    .toc-mark[data-result="incorrect"] { color: var(--danger); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 섹션 요약 */
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-weight: 700; margin-top: var(--s3); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; }
+    .flow { margin: 0; padding-left: 1.4em; }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.card" data-panels="review" data-range="도어락-구두평가">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">확인문제</strong>
+      <a class="top-link" href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서</a>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>풀이</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">문제 목록</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">푼 문제 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#check">구두평가</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>FPGA 디지털 도어락 · 구두평가 연습</h1>
+      <p>각 질문에 먼저 30초 동안 소리 내어 답해 보세요. 확인 문제를 풀면 예시 답변과 꼬리질문이 열려요.</p>
+    </div>
+<section id="check"><h2>구두평가 연습</h2><article class="card" id="q1" data-objective="o1"><h3>Q1. 기능과 권한</h3><div class="problem"><p><strong>우리 도어락은 누가 문을 열었는지 어떻게 구분하나요?</strong></p><p>등록한 방문자 번호로 처음 인증했을 때의 동작을 골라 보세요.</p><ol class="choices"><li data-choice="A">OPEn을 표시하고 번호 변경을 허용한다.</li><li data-choice="B">OPEn 오른쪽에 G를 표시하고 방문자 번호를 폐기한다.</li><li data-choice="C">G를 표시하고 문을 닫을 때 번호를 폐기한다.</li><li data-choice="D">donE를 표시하고 다음 방문을 위해 번호를 보존한다.</li></ol></div><p class="note-link"><a href="도어락_설계설명.html#t-guest">설계설명 보기 · 방문자 번호는 언제 소모될까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>문이 열린 뒤 같은 번호를 다시 쓸 수 있는지 떠올려 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li data-explains="A">"이 보기를 고른 경우" — 번호 변경은 주인 권한에서 가능합니다.</li><li data-explains="B">방문자 권한을 표시하고 같은 번호의 재사용을 막습니다.</li><li data-explains="C">"이 보기를 고른 경우" — 방문자 인증에 성공한 시점에 폐기합니다.</li><li data-explains="D">"이 보기를 고른 경우" — donE는 등록 완료 화면입니다.</li></ol><p class="answer">정답: B</p><p><strong>구두 답변 예시</strong><br>숫자를 입력하고 OK를 누르면 인증 결과가 여섯 자리 표시기에 나타납니다. 주인은 번호 변경과 방문자 등록이 가능하고, 방문자는 한 번만 열 수 있습니다. 방문자로 열면 오른쪽 끝에 G가 켜집니다.</p><p><strong>꼬리질문</strong><br>주인 번호 1234와 방문자 번호 3456이 모두 들어 있는 123456으로 열면 어느 권한을 얻고 어느 번호가 남나요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q2" data-objective="o2" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;16&quot;, &quot;accepted&quot;: [&quot;16비트&quot;, &quot;16 비트&quot;], &quot;case_sensitive&quot;: false}"><h3>Q2. 최상위 입출력</h3><div class="problem"><p><strong>키트를 가리키면서 입력 신호와 출력 신호를 설명해 보세요.</strong></p><p>버튼 묶음 pb는 몇 비트인가요? 숫자로 입력하세요.</p></div><div class="short-input"><label for="answer-q2">답</label><input type="text" id="answer-q2" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-pin">설계설명 보기 · 핀맵에서 숫자 1의 경로를 찾아봐요 →</a></p><details class="hint" open><summary>힌트 보기</summary><p>최상위 모듈의 pb[15:0]에서 양 끝 인덱스를 포함해 세어 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>입력은 50 MHz 클록 clock_50m과 16개 버튼 선 pb[15:0]입니다. 출력은 여섯 자리 중 하나를 선택하는 fnd_s[5:0]과 그 자리에 켤 획과 소수점을 정하는 fnd_d[7:0]입니다.</li></ol><p class="answer">정답: 16</p><p><strong>꼬리질문</strong><br>세그먼트가 일곱 개인데 fnd_d에는 왜 여덟 비트가 필요할까요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/door_lock.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q3" data-objective="o3"><h3>Q3. 버튼 한 번을 사건 하나로</h3><div class="problem"><p><strong>버튼을 오래 누르고 있어도 숫자가 한 번만 들어가는 이유는 무엇인가요?</strong></p><p>다음 입력을 받을 수 있도록 armed가 다시 1이 되는 조건은 무엇인가요?</p><ol class="choices"><li data-choice="A">누른 채로 10 ms가 더 지난다.</li><li data-choice="B">동시에 두 키가 눌린다.</li><li data-choice="C">key_decode가 키 번호를 숫자로 바꾼다.</li><li data-choice="D">두 번 연속 샘플에서 모든 키를 뗀 상태가 확인된다.</li></ol></div><p class="note-link"><a href="도어락_설계설명.html#t-key">설계설명 보기 · 길게 눌러도 왜 한 글자만 들어갈까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>처음 눌렀을 때와 누른 채 기다릴 때를 구분할 기억 비트를 찾아보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li data-explains="A">"이 보기를 고른 경우" — 누른 상태가 유지되는 동안 armed는 다시 켜지지 않습니다.</li><li data-explains="B">"이 보기를 고른 경우" — 두 키가 함께 눌리면 단일 키 조건을 만족하지 않습니다.</li><li data-explains="C">"이 보기를 고른 경우" — 재입력 허용은 key_input에서 결정합니다.</li><li data-explains="D">안정된 해제를 확인해야 다음 누름에 펄스를 냅니다.</li></ol><p class="answer">정답: D</p><p><strong>구두 답변 예시</strong><br>버튼은 누르면 0이므로 먼저 반전하고 두 플립플롭을 거쳐 클록에 동기화합니다. 10 ms 간격의 두 샘플이 같고 한 키만 눌렸을 때 유효 펄스를 한 클록 냅니다. 모든 키를 안정적으로 뗄 때까지 다음 입력을 막습니다.</p><p><strong>꼬리질문</strong><br>두 플립플롭을 통한 동기화와 10 ms 샘플 비교는 각각 어떤 문제를 줄이나요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/key_input.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q4" data-objective="o4" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;door_fsm&quot;, &quot;accepted&quot;: [&quot;door_fsm.v&quot;], &quot;case_sensitive&quot;: false}"><h3>Q4. 모듈 사이의 신호</h3><div class="problem"><p><strong>OK를 누른 순간부터 OPEn이 보이기까지 어떤 모듈을 지나나요?</strong></p><p>인증 결과와 다음 상태를 결정하는 모듈 이름을 입력하세요.</p></div><div class="short-input"><label for="answer-q4">답</label><input type="text" id="answer-q4" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-path">설계설명 보기 · 키를 누르면 어느 모듈을 지나갈까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>누른 키를 해석하는 일과 저장된 번호를 대조하는 일을 구분해 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>door_lock 안에서 key_input이 안정된 누름을 검출하고 key_decode가 버튼 번호를 기능 키로 바꿉니다. door_fsm이 OK에서 버퍼와 저장 번호를 비교해 상태를 바꿉니다. display_ctrl은 상태에 맞는 여섯 글자를 만들고 seg_driver가 표시기를 구동합니다.</li></ol><p class="answer">정답: door_fsm</p><p><strong>꼬리질문</strong><br>같은 OK를 눌러도 문이 닫혔을 때와 이미 열렸을 때 동작이 다른 이유는 무엇인가요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/door_lock.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q5" data-objective="o5" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;011111&quot;, &quot;accepted&quot;: [&quot;6&#x27;b011111&quot;], &quot;case_sensitive&quot;: false}"><h3>Q5. 7세그먼트 자리 선택</h3><div class="problem"><p><strong>여섯 자리가 획 신호선을 공유하면서 서로 다른 숫자를 어떻게 표시하나요?</strong></p><p>맨 왼쪽 자리만 켤 때 fnd_s[5:0]의 여섯 비트를 순서대로 입력하세요.</p></div><div class="short-input"><label for="answer-q5">답</label><input type="text" id="answer-q5" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-display">설계설명 보기 · 여섯 자리가 어떻게 동시에 켜져 보일까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>자리 선택은 0에서 켜지고 맨 왼쪽은 비트 5에 연결돼요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>seg_driver는 한 번에 한 자리를 선택합니다. 맨 왼쪽이면 fnd_s[5]만 0으로 내리고, 그 글자에서 켤 획은 fnd_d에서 1로 올립니다. 다음 자리로 넘어갈 때 모두 잠시 끈 뒤 새 패턴을 내보내며 여섯 자리를 반복합니다.</li></ol><p class="answer">정답: 011111</p><p><strong>꼬리질문</strong><br>50 MHz에서 2,500클록 동안 출력을 끄면 몇 μs이며 어떤 잔상을 줄이나요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/seg_driver.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q6" data-objective="o6"><h3>Q6. 핀 맵과 버튼 의미</h3><div class="problem"><p><strong>보드에서 누른 방문자 등록 키가 Verilog의 pb[11]까지 어떻게 연결되나요?</strong></p><p>QSF에서 pb[11]에 배정한 패키지 핀을 고르세요.</p><ol class="choices"><li data-choice="A">PIN_E10</li><li data-choice="B">PIN_E11</li><li data-choice="C">PIN_R8</li><li data-choice="D">PIN_N15</li></ol></div><p class="note-link"><a href="도어락_설계설명.html#t-pin">설계설명 보기 · 핀맵에서 숫자 1의 경로를 찾아봐요 →</a></p><details class="hint" open><summary>힌트 보기</summary><p>Quartus 설정에서 -to 뒤의 포트 이름과 대괄호 안 번호를 함께 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li data-explains="A">door_lock.qsf에서 pb[11]을 PIN_E10에 배정합니다.</li><li data-explains="B">"이 보기를 고른 경우" — PIN_E11은 pb[10]입니다.</li><li data-explains="C">"이 보기를 고른 경우" — PIN_R8은 50 MHz 클록 입력입니다.</li><li data-explains="D">"이 보기를 고른 경우" — PIN_N15는 자리 선택 출력 fnd_s[0]입니다.</li></ol><p class="answer">정답: A</p><p><strong>구두 답변 예시</strong><br>보드 배선에 맞춰 QSF에서 PIN_E10을 최상위 포트 pb[11]에 배정했습니다. 이 배정은 물리 연결을 정합니다. 키가 눌리면 입력 회로가 버튼 번호를 검출하고, 키 해석 회로와 FSM이 등록 동작을 결정합니다.</p><p><strong>꼬리질문</strong><br>특정 버튼만 다른 기능으로 동작하면 QSF와 key_decode에서 각각 무엇을 대조할까요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/quartus/door_lock.qsf">설계 파일 보기 →</a></p></details></article><article class="card" id="q7" data-objective="o7" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;20&quot;, &quot;accepted&quot;: [&quot;20초&quot;, &quot;20 초&quot;], &quot;case_sensitive&quot;: false}"><h3>Q7. 잠금 시간의 기억</h3><div class="problem"><p><strong>첫 잠금이 끝난 뒤 세 번 더 틀리면 왜 다음 잠금이 길어지나요?</strong></p><p>중간에 인증 성공이 없을 때 두 번째 잠금의 시작 시간은 몇 초인가요?</p></div><div class="short-input"><label for="answer-q7">답</label><input type="text" id="answer-q7" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-lock">설계설명 보기 · 세 번째 오답 뒤에는 얼마나 기다릴까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>연속 실패 횟수와 잠금 단계를 따로 추적해 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>세 번 연속 실패하면 처음에는 10초 잠급니다. 시간이 끝나면 실패 횟수는 0으로 돌아가지만 잠금 단계는 남습니다. 인증 성공 없이 다시 잠기면 20초, 그다음부터는 40초입니다. 인증에 성공하면 첫 단계로 돌아갑니다.</li></ol><p class="answer">정답: 20</p><p><strong>꼬리질문</strong><br>보고서 사진에 LOCK19가 찍혔다면 그 한 장으로 무엇까지 확인할 수 있나요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q8" data-objective="o8"><h3>Q8. 디버깅 사례 설명</h3><div class="problem"><p><strong>번호 변경 도중 CLR을 누른 사용자가 겪은 문제를 증상, 원인, 수정 순서로 설명해 보세요.</strong></p><p>수정 후 사용자가 기존 번호를 유지하면서 변경 절차를 취소하는 조작은 무엇인가요?</p><ol class="choices"><li data-choice="A">CLR을 두 번 눌러 입력 버퍼를 비운다.</li><li data-choice="B">같은 번호를 두 번 입력하고 OK를 누른다.</li><li data-choice="C">새 번호 입력이나 재확인 중 CHG를 다시 누른다.</li><li data-choice="D">새 번호를 입력한 뒤 BS로 마지막 숫자를 지운다.</li></ol></div><p class="note-link"><a href="도어락_설계설명.html#t-debug">설계설명 보기 · 설계를 고친 이유를 어떻게 설명할까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>숫자 편집과 상태 전이가 각각 무엇을 바꾸는지 떠올려 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li data-explains="A">"이 보기를 고른 경우" — CLR은 입력 버퍼를 비우며 변경 상태를 유지합니다.</li><li data-explains="B">"이 보기를 고른 경우" — 두 입력이 일치하면 변경을 확정하는 절차입니다.</li><li data-explains="C">CHG를 다시 누르면 임시 입력을 폐기하고 열린 상태로 돌아갑니다.</li><li data-explains="D">"이 보기를 고른 경우" — BS는 마지막 숫자 한 자리만 지웁니다.</li></ol><p class="answer">정답: C</p><p><strong>구두 답변 예시</strong><br>처음에는 CLR로 숫자를 모두 지워도 새 번호 입력 화면에 남았습니다. CLR이 버퍼만 비우고 변경 상태는 끝내지 않았기 때문입니다. CHG를 다시 누르면 임시 입력을 버리고 열린 상태로 복귀하도록 고쳤고, 상태 전이 테스트벤치에서 입력과 재확인 두 단계의 취소를 확인했습니다.</p><p><strong>꼬리질문</strong><br>취소한 뒤 기존 번호가 보존됐는지 확인하려면 어떤 순서로 문을 닫고 다시 열어 보겠어요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q9" data-objective="o9" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;234567&quot;, &quot;accepted&quot;: [], &quot;case_sensitive&quot;: false}"><h3>Q9. 입력 버퍼</h3><div class="problem"><p><strong>일곱 번째 숫자를 누르면 앞서 입력한 값은 어떻게 되나요?</strong></p><p>123456 뒤에 7을 누른 직후 버퍼의 여섯 자리를 쓰세요.</p></div><div class="short-input"><label for="answer-q9">답</label><input type="text" id="answer-q9" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-buffer">설계설명 보기 · 입력한 0과 빈자리는 어떻게 구별할까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>어느 쪽 끝에서 한 자리가 밀려나는지 생각해 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>버퍼는 최근 여섯 자리만 보관합니다. 가장 오래된 1이 밀려나고 새 숫자 7이 오른쪽 끝에 들어가므로 234567이 남습니다.</li></ol><p class="answer">정답: 234567</p><p><strong>꼬리질문</strong><br>이후 BS를 누르면 사라진 1도 복구될까요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q10" data-objective="o10" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;4&quot;, &quot;accepted&quot;: [&quot;4자리&quot;], &quot;case_sensitive&quot;: false}"><h3>Q10. 앞자리 0</h3><div class="problem"><p><strong>빈 입력과 0000은 숫자 비트만 보면 같을 수 있습니다. 회로는 둘을 어떻게 구분하나요?</strong></p><p>0000까지 입력했을 때 len의 값을 쓰세요.</p></div><div class="short-input"><label for="answer-q10">답</label><input type="text" id="answer-q10" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-buffer">설계설명 보기 · 입력한 0과 빈자리는 어떻게 구별할까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>버퍼의 내용과 유효한 자리 수를 따로 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>각 숫자는 4비트씩 저장하고 유효한 자리 수를 len에 기록합니다. 빈 입력은 길이 0이고 0000은 길이 4이므로 서로 다른 입력으로 판정합니다.</li></ol><p class="answer">정답: 4</p><p><strong>꼬리질문</strong><br>012305를 저장할 때도 길이가 필요한 이유는 무엇인가요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q11" data-objective="o11" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;S_LOCK&quot;, &quot;accepted&quot;: [&quot;LOCK&quot;, &quot;잠금&quot;, &quot;잠금 상태&quot;], &quot;case_sensitive&quot;: false}"><h3>Q11. 세 번째 빈 인증</h3><div class="problem"><p><strong>아무 숫자도 없이 OK를 누르는 행동을 반복하면 상태가 어떻게 바뀌나요?</strong></p><p>연속 실패가 없던 상태에서 세 번째 빈 입력의 인증 판정이 끝나면 진입하는 상태를 쓰세요.</p></div><div class="short-input"><label for="answer-q11">답</label><input type="text" id="answer-q11" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-lock">설계설명 보기 · 세 번째 오답 뒤에는 얼마나 기다릴까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>앞선 두 번의 안내가 끝날 때마다 다시 OK를 누른다고 가정하세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>처음 두 번은 nonE를 표시하고 실패 횟수가 쌓입니다. 세 번째 빈 인증은 잠금 조건을 만족하므로 즉시 LOCK으로 들어갑니다.</li></ol><p class="answer">정답: S_LOCK</p><p><strong>꼬리질문</strong><br>빈 입력과 잘못된 숫자 입력의 표시가 다르더라도 실패 횟수를 함께 세는 이유는 무엇일까요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q12" data-objective="o12" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;912340&quot;, &quot;accepted&quot;: [], &quot;case_sensitive&quot;: false}"><h3>Q12. 허수 입력의 경계</h3><div class="problem"><p><strong>주인 번호 1234가 입력 중간에 있어도 인증할 수 있는 조건은 무엇인가요?</strong></p><p>방문자 번호가 없을 때 912340과 129340 중 열리는 입력을 쓰세요.</p></div><div class="short-input"><label for="answer-q12">답</label><input type="text" id="answer-q12" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-check">설계설명 보기 · 허수 입력은 어디까지 허용할까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>최근 여섯 자리 안에서 네 자리가 이어지는지 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>912340의 두 번째 자리부터 1234가 연속으로 들어 있습니다. 129340은 2와 3 사이에 9가 끼어 있어 등록 번호와 연속으로 일치하는 구간이 없습니다.</li></ol><p class="answer">정답: 912340</p><p><strong>꼬리질문</strong><br>1234567을 차례로 누른 경우 처음에 입력한 1234가 인증에 쓰일까요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q13" data-objective="o13" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;방문자&quot;, &quot;accepted&quot;: [&quot;방문자 권한&quot;, &quot;게스트&quot;], &quot;case_sensitive&quot;: false}"><h3>Q13. 권한 우선순위</h3><div class="problem"><p><strong>주인 1234와 방문자 3456을 등록한 상태에서 123456으로 열면 어느 번호가 소모되나요?</strong></p><p>문을 닫고 3456으로 다시 열 때 얻는 권한을 쓰세요.</p></div><div class="short-input"><label for="answer-q13">답</label><input type="text" id="answer-q13" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-guest">설계설명 보기 · 방문자 번호는 언제 소모될까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>첫 인증 때 일치하는 구간이 두 개인지 확인하세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>첫 입력은 두 번호에 모두 일치해 주인이 우선됩니다. 주인 인증에서는 방문자 번호를 보존하므로 다음 3456은 방문자로 한 번 사용할 수 있습니다.</li></ol><p class="answer">정답: 방문자</p><p><strong>꼬리질문</strong><br>첫 인증 화면에서 주인으로 열렸다는 것을 어떤 표시로 구분하나요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q14" data-objective="o14" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;1234&quot;, &quot;accepted&quot;: [], &quot;case_sensitive&quot;: false}"><h3>Q14. 변경 재확인</h3><div class="problem"><p><strong>새 번호를 두 번 입력하게 만든 이유를 실패 사례로 설명해 보세요.</strong></p><p>기존 1234에서 4567을 새 번호로 넣고 4568로 재확인했습니다. 남는 주인 번호는 무엇인가요?</p></div><div class="short-input"><label for="answer-q14">답</label><input type="text" id="answer-q14" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-owner">설계설명 보기 · 주인 번호는 어느 순간에 바뀔까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>저장 레지스터에 값을 쓰는 시점을 떠올려 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>첫 입력은 임시로 보관합니다. 두 번째 입력의 길이와 값이 일치해야 저장하기 때문에 재확인 실패 시 Error를 표시하고 기존 1234를 유지합니다.</li></ol><p class="answer">정답: 1234</p><p><strong>꼬리질문</strong><br>인증에서 쓰는 허수 허용 비교를 재확인에도 쓰면 어떤 잘못된 변경이 가능할까요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q15" data-objective="o15" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;40&quot;, &quot;accepted&quot;: [&quot;40초&quot;, &quot;40 초&quot;], &quot;case_sensitive&quot;: false}"><h3>Q15. 잠금 상한</h3><div class="problem"><p><strong>연속 실패 횟수와 잠금 단계를 따로 둔 효과를 설명해 보세요.</strong></p><p>인증 성공 없이 네 번째로 잠겼다면 이번 잠금은 몇 초인가요?</p></div><div class="short-input"><label for="answer-q15">답</label><input type="text" id="answer-q15" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-lock">설계설명 보기 · 세 번째 오답 뒤에는 얼마나 기다릴까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>시간이 두 배가 되는 구간과 상한을 구분하세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>잠금은 10초, 20초, 40초로 늘고 이후에는 40초를 유지합니다. 잠금이 풀리면 다시 세 번의 시도를 받되 이전 단계는 기억합니다.</li></ol><p class="answer">정답: 40</p><p><strong>꼬리질문</strong><br>이후 인증에 한 번 성공하고 다시 세 번 틀리면 몇 초가 되나요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q16" data-objective="o16" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;0&quot;, &quot;accepted&quot;: [&quot;LOW&quot;, &quot;L&quot;], &quot;case_sensitive&quot;: false}"><h3>Q16. 입력 극성</h3><div class="problem"><p><strong>버튼 입력을 맨 앞에서 반전하는 이유는 무엇인가요?</strong></p><p>단 하나의 버튼을 누르고 있을 때 그 버튼에 해당하는 원래 pb 비트값을 쓰세요.</p></div><div class="short-input"><label for="answer-q16">답</label><input type="text" id="answer-q16" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-key">설계설명 보기 · 길게 눌러도 왜 한 글자만 들어갈까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>npb가 아니라 보드에서 들어오는 pb를 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>키패드는 누르면 해당 선이 0이 됩니다. key_input은 이를 반전해서 눌린 키의 비트만 1로 만든 뒤 단일 키 조건을 검사합니다.</li></ol><p class="answer">정답: 0</p><p><strong>꼬리질문</strong><br>아무 키도 누르지 않았을 때 반전한 16비트 값은 무엇인가요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/key_input.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q17" data-objective="o17" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;0&quot;, &quot;accepted&quot;: [&quot;0개&quot;], &quot;case_sensitive&quot;: false}"><h3>Q17. 동시 누름</h3><div class="problem"><p><strong>두 숫자 키를 동시에 눌렀을 때 어느 숫자를 버퍼에 넣나요?</strong></p><p>두 키가 함께 눌린 상태만 안정적으로 관찰됐다면 발생하는 유효 펄스는 몇 개인가요?</p></div><div class="short-input"><label for="answer-q17">답</label><input type="text" id="answer-q17" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-key">설계설명 보기 · 길게 눌러도 왜 한 글자만 들어갈까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>one_key의 조건을 생각해 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>반전한 입력에 1이 정확히 하나일 때만 유효 펄스를 냅니다. 두 비트가 켜진 입력은 무시하고 모든 키를 안정적으로 뗀 뒤 다음 누름을 받습니다.</li></ol><p class="answer">정답: 0</p><p><strong>꼬리질문</strong><br>두 키 중 한 키만 먼저 떼는 것으로 입력이 다시 허용될까요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/key_input.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q18" data-objective="o18" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;500000&quot;, &quot;accepted&quot;: [&quot;500000주기&quot;, &quot;500000 주기&quot;, &quot;500 000&quot;, &quot;500,000&quot;], &quot;case_sensitive&quot;: false}"><h3>Q18. 클록과 샘플링</h3><div class="problem"><p><strong>버튼을 10 ms 간격으로 읽는데 왜 회로 전체는 50 MHz로 동작하나요?</strong></p><p>50 MHz 클록에서 10 ms에 해당하는 주기 수를 숫자로 쓰세요.</p></div><div class="short-input"><label for="answer-q18">답</label><input type="text" id="answer-q18" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-clock">설계설명 보기 · 시간이 다른 동작을 한 클록으로 맞춰요 →</a></p><details class="hint" open><summary>힌트 보기</summary><p>1초에 50,000,000주기가 들어갑니다.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>10 ms는 0.01초이므로 500,000주기입니다. tick_gen이 이 간격으로 한 클록짜리 허용 신호를 만들고 key_input은 같은 시스템 클록에서 그때만 샘플을 비교합니다.</li></ol><p class="answer">정답: 500000</p><p><strong>꼬리질문</strong><br>같은 tick_gen에서 표시기용 tick_1k는 몇 ms마다 발생하나요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/tick_gen.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q19" data-objective="o19" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;0&quot;, &quot;accepted&quot;: [], &quot;case_sensitive&quot;: false}"><h3>Q19. 버튼 번호와 숫자</h3><div class="problem"><p><strong>pb 번호를 그대로 비밀번호 숫자로 저장하면 어떤 문제가 생기나요?</strong></p><p>key_decode에서 pb[13]을 눌렀을 때 내보내는 숫자를 쓰세요.</p></div><div class="short-input"><label for="answer-q19">답</label><input type="text" id="answer-q19" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-path">설계설명 보기 · 키를 누르면 어느 모듈을 지나갈까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>버튼 인덱스는 키패드에서의 배선 위치를 나타내요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>pb[13]은 숫자 0에 배정돼 있습니다. key_input은 물리 버튼 번호를 찾고 key_decode는 키패드 배치에 따라 그 번호를 숫자 또는 기능 코드로 변환합니다.</li></ol><p class="answer">정답: 0</p><p><strong>꼬리질문</strong><br>pb[0]과 pb[13]을 눌렀을 때 각각 어떤 숫자가 들어가나요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/key_decode.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q20" data-objective="o20" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;display_ctrl&quot;, &quot;accepted&quot;: [&quot;display_ctrl.v&quot;], &quot;case_sensitive&quot;: false}"><h3>Q20. 표시할 글자와 출력 핀</h3><div class="problem"><p><strong>방문자로 열렸을 때 G를 어느 자리에 둘지 결정하는 모듈은 무엇인가요?</strong></p><p>글자 여섯 개를 구성하는 Verilog 모듈 이름을 쓰세요.</p></div><div class="short-input"><label for="answer-q20">답</label><input type="text" id="answer-q20" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-display">설계설명 보기 · 여섯 자리가 어떻게 동시에 켜져 보일까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>상태를 글자로 바꾸는 단계와 획을 켜는 단계를 나누어 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>display_ctrl은 열린 상태와 is_guest를 받아 오른쪽 끝에 G를 배치합니다. seg_driver는 완성된 글자 코드를 받아 해당 자리와 획을 켭니다.</li></ol><p class="answer">정답: display_ctrl</p><p><strong>꼬리질문</strong><br>G의 모양만 틀리고 위치는 정확하다면 어느 모듈부터 확인하겠어요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/display_ctrl.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q21" data-objective="o21" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;5&quot;, &quot;accepted&quot;: [&quot;5비트&quot;, &quot;5 비트&quot;], &quot;case_sensitive&quot;: false}"><h3>Q21. 여섯 자리의 표현</h3><div class="problem"><p><strong>display_ctrl에서 seg_driver로 넘기는 chars는 왜 30비트인가요?</strong></p><p>한 자리의 글자 코드는 몇 비트인가요?</p></div><div class="short-input"><label for="answer-q21">답</label><input type="text" id="answer-q21" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-display">설계설명 보기 · 여섯 자리가 어떻게 동시에 켜져 보일까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>맨 왼쪽 자리에는 chars[29:25]를 사용해요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>각 자리를 숫자나 안내 문자 하나를 나타내는 5비트 코드로 표현합니다. 여섯 글자를 묶으면 30비트이고 seg_driver가 현재 자리의 코드만 골라 획 패턴으로 변환합니다.</li></ol><p class="answer">정답: 5</p><p><strong>꼬리질문</strong><br>이 글자 코드와 숫자 입력 버퍼에 저장하는 4비트의 용도는 어떻게 다른가요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/seg_driver.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q22" data-objective="o22" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;06&quot;, &quot;accepted&quot;: [&quot;0x06&quot;, &quot;6&quot;, &quot;0x6&quot;], &quot;case_sensitive&quot;: false}"><h3>Q22. 숫자 1의 획</h3><div class="problem"><p><strong>표시기의 한 자리에 숫자 1만 그리려면 어떤 획을 켜야 하나요?</strong></p><p>비트 순서가 {dp,g,f,e,d,c,b,a}일 때 세그먼트 출력값을 두 자리 16진수로 쓰세요.</p></div><div class="short-input"><label for="answer-q22">답</label><input type="text" id="answer-q22" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-display">설계설명 보기 · 여섯 자리가 어떻게 동시에 켜져 보일까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>숫자 1은 오른쪽 위 b와 오른쪽 아래 c를 켜요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>b와 c는 비트 1과 2입니다. 획 출력은 1일 때 켜지므로 00000110, 즉 16진수 06을 냅니다. 어느 자리에 보이는지는 fnd_s가 정합니다.</li></ol><p class="answer">정답: 06</p><p><strong>꼬리질문</strong><br>자리 선택이 모두 꺼져 있을 때 이 획 패턴만 내보내면 숫자가 보일까요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/seg_driver.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q23" data-objective="o23" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;50&quot;, &quot;accepted&quot;: [&quot;50μs&quot;, &quot;50us&quot;, &quot;50 μs&quot;, &quot;50 us&quot;], &quot;case_sensitive&quot;: false}"><h3>Q23. 잔상 예방</h3><div class="problem"><p><strong>자리를 바꾸는 순간 앞 글자가 다음 자리에 비칠 수 있는 이유와 예방 방법을 설명해 보세요.</strong></p><p>50 MHz에서 두 출력 묶음을 모두 끄는 2,500주기는 몇 μs인가요?</p></div><div class="short-input"><label for="answer-q23">답</label><input type="text" id="answer-q23" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-display">설계설명 보기 · 여섯 자리가 어떻게 동시에 켜져 보일까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>한 클록은 20 ns예요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>여섯 자리가 획 선을 공유하므로 전환 중에 이전 패턴과 다음 자리 선택이 겹칠 수 있습니다. 두 출력을 모두 끄고 2,500 × 20 ns, 즉 50 μs를 기다린 뒤 다음 자리를 켭니다.</li></ol><p class="answer">정답: 50</p><p><strong>꼬리질문</strong><br>자리 선택과 획 출력은 각각 어떤 비트값으로 모두 끄나요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/seg_driver.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q24" data-objective="o24" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;6&quot;, &quot;accepted&quot;: [&quot;6ms&quot;, &quot;6 ms&quot;], &quot;case_sensitive&quot;: false}"><h3>Q24. 표시 주사 주기</h3><div class="problem"><p><strong>한 번의 tick_1k마다 한 자리씩 바꾸면 여섯 자리는 얼마 만에 한 바퀴를 도나요?</strong></p><p>같은 자리를 다시 선택하기까지 몇 ms인지 쓰세요.</p></div><div class="short-input"><label for="answer-q24">답</label><input type="text" id="answer-q24" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-display">설계설명 보기 · 여섯 자리가 어떻게 동시에 켜져 보일까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>자리 전환 틱의 간격은 1 ms예요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>1 ms마다 다음 자리로 이동하고 여섯 자리를 순환하므로 같은 자리로 돌아오기까지 6 ms가 걸립니다. 각 자리의 1 ms 구간에는 전환을 위한 소등 시간도 포함됩니다.</li></ol><p class="answer">정답: 6</p><p><strong>꼬리질문</strong><br>자리 전환 빈도 1 kHz와 같은 한 자리의 갱신 빈도는 어떻게 다른가요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/rtl/seg_driver.v">설계 파일 보기 →</a></p></details></article><article class="card" id="q25" data-objective="o25" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;PIN_R8&quot;, &quot;accepted&quot;: [&quot;R8&quot;], &quot;case_sensitive&quot;: false}"><h3>Q25. 클록 핀 배정</h3><div class="problem"><p><strong>최상위 포트 이름만으로 FPGA가 클록을 받을 핀을 알 수 있나요?</strong></p><p>QSF에서 clock_50m에 대응하는 패키지 핀을 쓰세요.</p></div><div class="short-input"><label for="answer-q25">답</label><input type="text" id="answer-q25" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-pin">설계설명 보기 · 핀맵에서 숫자 1의 경로를 찾아봐요 →</a></p><details class="hint" open><summary>힌트 보기</summary><p>QSF의 set_location_assignment에서 대상 포트를 찾아보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>보드의 50 MHz 클록이 연결된 PIN_R8을 clock_50m에 배정합니다. 합성한 회로의 논리 신호가 실제 패키지 핀과 이어지도록 Quartus 프로젝트에 이 대응을 지정합니다.</li></ol><p class="answer">정답: PIN_R8</p><p><strong>꼬리질문</strong><br>시뮬레이션에서 클록이 잘 들어온다는 사실만으로 이 배정이 맞는지 검증할 수 있나요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/quartus/door_lock.qsf">설계 파일 보기 →</a></p></details></article><article class="card" id="q26" data-objective="o26" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;PIN_N15&quot;, &quot;accepted&quot;: [&quot;N15&quot;], &quot;case_sensitive&quot;: false}"><h3>Q26. 자리선 역추적</h3><div class="problem"><p><strong>가장 오른쪽 자리 선택선을 RTL에서 패키지 핀까지 추적해 보세요.</strong></p><p>fnd_s[0]의 패키지 핀을 쓰세요.</p></div><div class="short-input"><label for="answer-q26">답</label><input type="text" id="answer-q26" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-pin">설계설명 보기 · 핀맵에서 숫자 1의 경로를 찾아봐요 →</a></p><details class="hint" open><summary>힌트 보기</summary><p>왼쪽 자리는 인덱스 5, 오른쪽 자리는 인덱스 0이에요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>seg_driver가 오른쪽 자리를 선택하면 fnd_s[0]이 0이 됩니다. 이 신호는 최상위 모듈에서 같은 이름의 출력으로 이어지고 QSF에서 PIN_N15에 배정됩니다.</li></ol><p class="answer">정답: PIN_N15</p><p><strong>꼬리질문</strong><br>오른쪽에 표시할 글자가 왼쪽에 나타나면 글자 순서와 자리선 배치를 어떻게 나눠 확인하겠어요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/quartus/door_lock.qsf">설계 파일 보기 →</a></p></details></article><article class="card" id="q27" data-objective="o27" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;PIN_L16&quot;, &quot;accepted&quot;: [&quot;L16&quot;], &quot;case_sensitive&quot;: false}"><h3>Q27. 핀과 획 구별</h3><div class="problem"><p><strong>숫자가 올바른 위치에 뜨지만 모든 자리에서 같은 획 하나가 이상하면 어떤 선을 추적할까요?</strong></p><p>a획 출력 fnd_d[0]에 배정된 패키지 핀을 쓰세요.</p></div><div class="short-input"><label for="answer-q27">답</label><input type="text" id="answer-q27" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-pin">설계설명 보기 · 핀맵에서 숫자 1의 경로를 찾아봐요 →</a></p><details class="hint" open><summary>힌트 보기</summary><p>여섯 자리가 공유하는 출력 묶음을 찾으세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>a획은 fnd_d[0]이고 QSF에서는 PIN_L16입니다. 여러 자리에서 같은 획이 이상하면 해당 글자 패턴의 비트, 핀 배정, 실제 획 배선을 차례로 대조할 수 있습니다.</li></ol><p class="answer">정답: PIN_L16</p><p><strong>꼬리질문</strong><br>반대로 한 자리 전체만 꺼져 있다면 어떤 출력 묶음부터 추적하겠어요?</p><p class="note-link"><a href="../../보고서/프로젝트/FPGA/quartus/door_lock.qsf">설계 파일 보기 →</a></p></details></article><article class="card" id="q28" data-objective="o28" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;sAME&quot;, &quot;accepted&quot;: [], &quot;case_sensitive&quot;: false}"><h3>Q28. 변경 완료의 오해</h3><div class="problem"><p><strong>기존 번호를 그대로 다시 등록했는데 변경 완료로 보이는 문제를 어떻게 수정했나요?</strong></p><p>현재 번호와 같은 값을 새 번호로 넣고 첫 OK를 누를 때의 표시를 쓰세요.</p></div><div class="short-input"><label for="answer-q28">답</label><input type="text" id="answer-q28" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-debug">설계설명 보기 · 설계를 고친 이유를 어떻게 설명할까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>두 번째 입력을 받기 전에 현재 번호와 먼저 비교해요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>처음 계획은 같은 값도 두 번 입력하면 완료로 표시했습니다. 첫 OK에서 현재 번호와 길이 및 값을 비교해 같으면 sAME을 표시하고 열린 상태로 복귀하도록 고쳤습니다.</li></ol><p class="answer">정답: sAME</p><p><strong>꼬리질문</strong><br>sAME 경로와 재확인 불일치 경로에서 기존 번호가 유지되는 이유를 각각 설명해 보세요.</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q29" data-objective="o29" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;0&quot;, &quot;accepted&quot;: [&quot;0자리&quot;], &quot;case_sensitive&quot;: false}"><h3>Q29. 방문자 번호 삭제</h3><div class="problem"><p><strong>방문자 등록을 시작했는데 등록된 번호만 삭제하고 싶으면 어떻게 하나요?</strong></p><p>방문자 등록 상태에서 OK로 삭제하려면 입력 길이가 얼마여야 하나요?</p></div><div class="short-input"><label for="answer-q29">답</label><input type="text" id="answer-q29" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-guest">설계설명 보기 · 방문자 번호는 언제 소모될까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>동일한 OK도 현재 상태와 버퍼 길이에 따라 다르게 처리돼요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>주인 권한으로 방문자 등록 상태에 들어간 뒤 빈 입력으로 OK를 누르면 방문자 번호가 삭제됩니다. 일반 인증 상태에서 빈 OK를 누르면 실패로 누적되므로 현재 상태가 중요합니다.</li></ol><p class="answer">정답: 0</p><p><strong>꼬리질문</strong><br>주인 비밀번호를 성공적으로 변경하면 기존 방문자 번호는 어떻게 되나요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q30" data-objective="o30" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;5&quot;, &quot;accepted&quot;: [], &quot;case_sensitive&quot;: false}"><h3>Q30. 잠금 중 입력의 검증</h3><div class="problem"><p><strong>잠금 중 누른 키가 해제 뒤에 뒤늦게 처리되지 않는지 어떻게 시연했나요?</strong></p><p>보고서에서 잠금 중에 눌러 무시되는지 확인한 숫자를 쓰세요.</p></div><div class="short-input"><label for="answer-q30">답</label><input type="text" id="answer-q30" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-lock">설계설명 보기 · 세 번째 오답 뒤에는 얼마나 기다릴까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>결과보고서의 ‘연속 오답과 잠금’에서 현장 관찰을 보세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>잠금 중 숫자 5를 눌렀을 때 입력이 무시되는 것을 현장에서 확인했습니다. 해제 뒤 대기 화면에서 새로 1234를 입력해 열었습니다. 해제 직후 버퍼 표시까지 보면 잠금 중의 키가 남았는지도 설명할 수 있습니다.</li></ol><p class="answer">정답: 5</p><p><strong>꼬리질문</strong><br>허수 입력이 가능하다는 점을 고려하면 마지막 OPEn 화면만으로 5가 무시됐다고 단정할 수 있을까요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q31" data-objective="o31" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;Error&quot;, &quot;accepted&quot;: [], &quot;case_sensitive&quot;: false}"><h3>Q31. 번호 변경의 경계값</h3><div class="problem"><p><strong>새 주인 번호의 최소 길이를 보드에서 어떻게 검사했나요?</strong></p><p>새 번호로 123만 입력하고 OK를 누르면 어떤 안내가 뜨나요?</p></div><div class="short-input"><label for="answer-q31">답</label><input type="text" id="answer-q31" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-owner">설계설명 보기 · 주인 번호는 어느 순간에 바뀔까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>번호를 바꾸는 상태와 문을 여는 상태를 구분하세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>새 주인 번호는 4~6자리여야 합니다. 시연에서는 빈 입력과 세 자리 123을 각각 넣어 Error를 확인했습니다. 네 자리 번호가 재확인 단계로 넘어가는 사례를 함께 보면 하한을 설명할 수 있습니다.</li></ol><p class="answer">정답: Error</p><p><strong>꼬리질문</strong><br>최소 길이를 만족하지만 재확인에서 마지막 숫자가 다르면 어떤 번호가 보존되나요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article><article class="card" id="q32" data-objective="o32" data-format="short" data-short-answer="{&quot;canonical&quot;: &quot;19&quot;, &quot;accepted&quot;: [&quot;19초&quot;, &quot;19 초&quot;], &quot;case_sensitive&quot;: false}"><h3>Q32. 측정 근거의 한계</h3><div class="problem"><p><strong>잠금 사진의 LOCK09와 LOCK19로 무엇을 말할 수 있고 무엇을 추가로 측정해야 하나요?</strong></p><p>두 번째 사진을 찍는 순간 표시된 잔여 시간은 몇 초인가요?</p></div><div class="short-input"><label for="answer-q32">답</label><input type="text" id="answer-q32" autocomplete="off"><button class="btn btn-primary check-answer" type="button">답 확인</button></div><p class="note-link"><a href="도어락_설계설명.html#t-lock">설계설명 보기 · 세 번째 오답 뒤에는 얼마나 기다릴까요? →</a></p><details class="hint" open><summary>힌트 보기</summary><p>진입 순간의 설정값과 사진을 찍은 순간의 잔여값을 구분하세요.</p></details><details class="solution"><summary>풀이 보기</summary><ol class="steps"><li>사진은 촬영 시점에 각각 9초와 19초가 남았다는 근거입니다. 전체 잠금 시간을 실측하려면 잠금에 들어가는 순간부터 대기 화면으로 돌아올 때까지 연속 촬영해 두 시각의 차이를 구합니다.</li></ol><p class="answer">정답: 19</p><p><strong>꼬리질문</strong><br>세 번째 잠금의 현장 관찰과 40초 상한 반복의 시뮬레이션 검증을 어떻게 구분해 말하겠어요?</p><p class="note-link"><a href="../../보고서/프로젝트/제출용/FPGA_설계_결과보고서.pdf">결과보고서 보기 →</a></p></details></article></section>
+  </main>
+  <footer><p>4조 최종 설계 · 2026년 12월 4일 결과보고서와 Verilog 기준</p></footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">풀이 도움</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty">문제로 넘어가면 그 문제의 원문, 힌트, 풀이가 여기에 나옵니다. 먼저 스스로 풀어 본 뒤 여세요.</p>
+        <div class="aids"></div>
+        <button class="solved-btn" id="solved-btn" type="button" aria-pressed="false" hidden><span>푼 문제로 표시</span></button>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      const ICON_WRONG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6m0-6-6 6"/></svg>';
+      const ICON_PENDING = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.88 2.08C12.5 12.15 12 12.75 12 14m0 2.25h.01"/></svg>';
+      const tocResults = {
+        correct: {icon: ICON_DONE, label: '정답'},
+        incorrect: {icon: ICON_WRONG, label: '오답'},
+        pending: {icon: ICON_PENDING, label: '자기채점 대기'},
+        ambiguous: {icon: ICON_PENDING, label: '판정 보류'}
+      };
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      const answerResults = new Map();
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          const result = isDone ? answerResults.get(id) : null;
+          const grade = tocResults[result];
+          mark.classList.toggle('is-done', isDone && (!grade || result === 'correct'));
+          mark.dataset.result = grade ? result : '';
+          mark.innerHTML = grade?.icon ?? (isDone ? ICON_DONE : ICON_TODO);
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + (grade?.label ?? doneLabel) + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set();
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.dataset.cardId = card.id;
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        // Record the grade before the progress handler repaints the list.
+        document.addEventListener('od:answer', ({detail}) => {
+          if (!cards.some(card => card.id === detail.id)) return;
+          if (detail.selected === null) answerResults.delete(detail.id);
+          else answerResults.set(detail.id, detail.result);
+          // The progress handler preserves the saved completion state on restore.
+          if (detail.restored && detail.selected !== null) markToc(solved, cards.length, '푼 문제');
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        let storage;
+        const saveSolved = () => storage?.setItem(KEY, JSON.stringify(Array.from(solved)));
+        document.addEventListener('od:review-storage', ({detail}) => {
+          storage = detail;
+          const saved = JSON.parse(storage.getItem(KEY) || '[]');
+          cards.forEach(card => { if (saved.includes(card.id)) solved.add(card.id); });
+          markToc(solved, cards.length, '푼 문제');
+          if (curId) paintBtn();
+        }, {once: true});
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          saveSolved();
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:answer', ({detail}) => {
+          if (!cards.some(c => c.id === detail.id)) return;
+          if (detail.restored && detail.selected !== null) return;
+          if (detail.selected === null) solved.delete(detail.id);
+          else solved.add(detail.id);
+          saveSolved();
+          if (curId) paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) document.dispatchEvent(new CustomEvent('od:leave', { detail: { index: cur, screen: screens[cur] } }));
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, pre, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+<!-- review-interaction:start -->
+<style>
+/* Progressive enhancement: original source remains readable without scripts. */
+.review-ready .choices { list-style:none; padding:0; }
+.review-ready .choices > li { margin:0 0 var(--s3); }
+/* 문제 문장과 첫 보기 사이를 카드 사이(--s3)보다 넓게 — 문제와 보기가 별개 덩어리로 읽히게. */
+.review-ready .problem > .choices { margin-top:var(--s6); }
+/* 보기 카드 앞에 (A) (B) … 를 붙인다. 보기 식별자는 항상 A~D 순서라 목록 순번으로 만든다(원문·정답·해설 글자는 그대로). */
+.review-ready .problem > .choices { counter-reset:opt; }
+.review-ready .problem > .choices > li { counter-increment:opt; }
+.review-ready .problem > .choices > li > .review-choice::before { content:"(" counter(opt, upper-alpha) ") "; font-weight:700; }
+.review-choice {
+  display:block; width:100%; min-height:44px; text-align:left; font:inherit;
+  color:var(--ink); background:var(--surface); border:1px solid var(--line);
+  border-radius:8px; padding:12px 16px; cursor:pointer; overflow-wrap:anywhere;
+}
+.review-choice:hover { border-color:var(--accent); }
+.review-choice:focus-visible, .review-reset:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.review-choice[aria-expanded] { position:relative; padding-right:44px; }
+.review-choice[aria-expanded]::after { content:""; position:absolute; right:18px; top:20px; width:8px; height:8px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+.review-choice[aria-expanded="true"]::after { transform:rotate(225deg); top:24px; }
+.review-choice[data-result="correct"], .review-choice[data-result="intended"] { border:3px solid var(--accent); }
+.review-choice[data-result="selected"] { border:3px solid var(--danger); }
+.review-choice[data-result="uncertain"] { border:3px solid var(--ink-2); }
+.review-choice-label { display:block; margin-top:6px; font-size:var(--fs-small); font-weight:700; color:var(--ink); }
+.review-choice-label[hidden], .review-diagnostic[hidden], .review-extra[hidden],
+.review-reset[hidden], .review-diagnostics[hidden] { display:none; }
+.review-diagnostics { list-style:none; padding:0; margin:0; }
+.review-diagnostic { padding:12px 16px 8px; color:var(--ink-2); overflow-wrap:anywhere; }
+.review-status { margin:var(--s3) 0; font-weight:650; }
+.review-status:empty { display:none; }
+.review-reset { min-height:44px; margin:var(--s2) 0 var(--s4); }
+.review-choice-content { padding:var(--s2) 0; }
+/* Look comes from the template's .solved-btn; only visibility and focus live here. */
+.review-unsure[hidden] { display:none; }
+.review-unsure.solved-btn[aria-pressed="true"] { border-color:#ffa030; color:#ffa030; }
+.review-unsure:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.review-feedback {
+  position:fixed; top:calc(env(safe-area-inset-top) + 72px); left:50%; z-index:100;
+  transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px);
+  display:flex; align-items:center; gap:12px; padding:10px 16px;
+  border:2px solid var(--line); border-radius:12px; background:var(--bg);
+  color:var(--ink); font-weight:700; pointer-events:none;
+  animation:review-feedback-in 180ms ease-out both;
+}
+.review-feedback[data-result="correct"] { border-color:var(--accent); }
+.review-feedback[data-result="incorrect"] { border-color:var(--danger); }
+.review-feedback[data-result="copied"], .review-feedback[data-result="manual"] { border-color:var(--accent); }
+.review-feedback[data-result="copied"] .review-feedback-icon { border-radius:50%; background:var(--accent); }
+.review-feedback[data-result="copied"] .review-feedback-icon::after {
+  content:""; position:absolute; left:7px; top:3px; width:5px; height:10px;
+  border:solid var(--on-btn); border-width:0 2px 2px 0; rotate:45deg;
+}
+.review-feedback[data-result="unsure"] .review-feedback-icon { display:none; }
+.review-feedback[data-result="manual"] .review-feedback-icon { display:none; }
+.review-feedback-icon { position:relative; flex:none; width:20px; height:20px; }
+.review-feedback[data-result="correct"] .review-feedback-icon {
+  border-radius:50%; background:var(--accent); transform:scale(.45);
+  animation:review-pop 350ms ease-out both;
+}
+.review-feedback[data-result="correct"] .review-feedback-icon::before,
+.review-feedback[data-result="correct"] .review-feedback-icon::after {
+  content:""; position:absolute; left:8px; top:8px; width:4px; height:4px;
+  border-radius:50%; background:var(--accent);
+  box-shadow:0 -16px var(--accent), 16px 0 var(--accent), 0 16px var(--accent), -16px 0 var(--accent);
+  animation:review-burst 650ms ease-out both;
+}
+.review-feedback[data-result="correct"] .review-feedback-icon::after {
+  rotate:45deg; animation-delay:80ms;
+}
+.review-feedback[data-result="incorrect"] .review-feedback-icon {
+  animation:review-shake 320ms ease-in-out;
+}
+.review-feedback[data-result="incorrect"] .review-feedback-icon::before,
+.review-feedback[data-result="incorrect"] .review-feedback-icon::after {
+  content:""; position:absolute; left:9px; top:0; width:3px; height:20px;
+  border-radius:2px; background:var(--danger); rotate:45deg;
+}
+.review-feedback[data-result="incorrect"] .review-feedback-icon::after { rotate:-45deg; }
+@keyframes review-feedback-in {
+  from { opacity:0; translate:0 -8px; } to { opacity:1; translate:0 0; }
+}
+@keyframes review-pop {
+  from { transform:scale(.35); opacity:.5; } to { transform:scale(.65); opacity:1; }
+}
+@keyframes review-shake {
+  0%,100% { translate:0; } 25%,75% { translate:-5px; } 50% { translate:5px; }
+}
+@keyframes review-burst {
+  from { opacity:1; scale:.45; } to { opacity:0; scale:1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-feedback, .review-feedback-icon, .review-feedback-icon::before,
+  .review-feedback-icon::after { animation:none !important; }
+  .review-feedback[data-result="correct"] .review-feedback-icon::before,
+  .review-feedback[data-result="correct"] .review-feedback-icon::after { display:none; }
+}
+.review-export-bar {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px;
+  max-width:var(--measure); margin:0 auto; padding:12px 16px 0;
+}
+.review-export-bar[hidden], body:not(.at-end) .review-export-bar { display:none; }
+@media print {
+  .review-export-bar { display:none !important; }
+  .review-feedback { display:none !important; }
+  .review-reset, .review-status, .review-choice-label, .review-unsure { display:none !important; }
+  .review-diagnostic[hidden] { display:list-item !important; }
+  .review-diagnostics[hidden] { display:block !important; }
+  .review-choice::after { display:none; }
+  .review-extra[hidden] { display:block !important; }
+  .review-choice { border:0 !important; box-shadow:none !important; padding:0; }
+}
+.short-input{display:grid;gap:12px;margin:24px 0}.short-input input{width:100%;min-width:0;padding:12px 16px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px}.short-input button{justify-self:start;min-height:44px}.short-input [hidden]{display:none!important}
+.note-link{margin:16px 0 0}.note-link a{font-weight:600}
+
+</style>
+<script id="review-interaction-model" type="application/json">{"cards": {"q1": {"answer": "B", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}], "version": "7a2b5f7a4426fc4a57f888c3f570f7ed5fc66dca40fd80c7ce6c1e8e7f1f34d4"}, "q10": {"answer": {"accepted": ["4자리"], "canonical": "4", "case_sensitive": false}, "format": "short", "version": "30f8cffb0acea80d7a07032534f910d5bb74d95450052fdda679c63fc1131b71"}, "q11": {"answer": {"accepted": ["LOCK", "잠금", "잠금 상태"], "canonical": "S_LOCK", "case_sensitive": false}, "format": "short", "version": "d831cb5075c20e6d3d9a5d0333e6f5bdd546009bf7dc538da09f296f0e8e18f3"}, "q12": {"answer": {"accepted": [], "canonical": "912340", "case_sensitive": false}, "format": "short", "version": "5c783b6e8b01ae868f8a827f9804e336fce144d4823aa7604c652a67d45949e1"}, "q13": {"answer": {"accepted": ["방문자 권한", "게스트"], "canonical": "방문자", "case_sensitive": false}, "format": "short", "version": "3e7094a42e8262fde39a193caa0555eddadcf1cbaf90444687fa65c27f60fdbf"}, "q14": {"answer": {"accepted": [], "canonical": "1234", "case_sensitive": false}, "format": "short", "version": "53b83809ead2085b754b0b3d047a2d5674a72994dc71cb68c17081bdc2b92fb1"}, "q15": {"answer": {"accepted": ["40초", "40 초"], "canonical": "40", "case_sensitive": false}, "format": "short", "version": "b1ace80ae190aec559d00113f827bdfc4578e1c70a584f5518a048e49602b629"}, "q16": {"answer": {"accepted": ["LOW", "L"], "canonical": "0", "case_sensitive": false}, "format": "short", "version": "1fc1abff289608e50b319020ec206d405ce9dc8c630f35671facafbb10fbb90e"}, "q17": {"answer": {"accepted": ["0개"], "canonical": "0", "case_sensitive": false}, "format": "short", "version": "302577c3a96f8628ecd7f27b77b439ef8ecdfcff586655c4890678d211dfef40"}, "q18": {"answer": {"accepted": ["500000주기", "500000 주기", "500 000", "500,000"], "canonical": "500000", "case_sensitive": false}, "format": "short", "version": "c633185617e806204b769c23c98397ccdbab0338c288d73053e6cc95ce40d54b"}, "q19": {"answer": {"accepted": [], "canonical": "0", "case_sensitive": false}, "format": "short", "version": "f93399207510bb424862b709ac8adc21a6b46e1f91499524ddf89edd0af13e22"}, "q2": {"answer": {"accepted": ["16비트", "16 비트"], "canonical": "16", "case_sensitive": false}, "format": "short", "version": "3abb3a05960623afbd10e4c318275c1385c8744d5cef7b53a96ee5d9fec56f72"}, "q20": {"answer": {"accepted": ["display_ctrl.v"], "canonical": "display_ctrl", "case_sensitive": false}, "format": "short", "version": "e74897f67f070517b8d38805fec383b3b650373c3eb7fc1e96d1b7c140bbf8e2"}, "q21": {"answer": {"accepted": ["5비트", "5 비트"], "canonical": "5", "case_sensitive": false}, "format": "short", "version": "36b550d080ed29cd8f124649b24e5a7f4eb7396667e2406fd3bc4e96676af735"}, "q22": {"answer": {"accepted": ["0x06", "6", "0x6"], "canonical": "06", "case_sensitive": false}, "format": "short", "version": "8fd94f145e98c4cf591f644327a9625b6a19de38e96c974ae82b14b9cd551059"}, "q23": {"answer": {"accepted": ["50μs", "50us", "50 μs", "50 us"], "canonical": "50", "case_sensitive": false}, "format": "short", "version": "acfbbf9d90a19bf498d1b379be15b552f117cede194cbd50a65f25c0efe07558"}, "q24": {"answer": {"accepted": ["6ms", "6 ms"], "canonical": "6", "case_sensitive": false}, "format": "short", "version": "b5bdf3a7fac7d8ff150f69507eadbff39091d14ad79d8e2df1b4f75c3ecae18c"}, "q25": {"answer": {"accepted": ["R8"], "canonical": "PIN_R8", "case_sensitive": false}, "format": "short", "version": "809a77cdea4aa4bd2b07c1963e898235c9d1a6add1bafbf567eff5881ce36b90"}, "q26": {"answer": {"accepted": ["N15"], "canonical": "PIN_N15", "case_sensitive": false}, "format": "short", "version": "6879959e432169bf34b8461aabce9aa66b9289677f1a3ca03a0bf9bfa6a1ca84"}, "q27": {"answer": {"accepted": ["L16"], "canonical": "PIN_L16", "case_sensitive": false}, "format": "short", "version": "83d0b2e2db6c034acd07202e193d1bdf7f31f03f4d8fd31134196266ccd9452a"}, "q28": {"answer": {"accepted": [], "canonical": "sAME", "case_sensitive": false}, "format": "short", "version": "c9ce99e7b7ee51be8d4415e33c78d69dd4653e8ef40c825fbfdc8a3c76f36674"}, "q29": {"answer": {"accepted": ["0자리"], "canonical": "0", "case_sensitive": false}, "format": "short", "version": "66cb5b66f2957ed9035ee47397a6580fb096ba704e6761fbb7da40f1119f739f"}, "q3": {"answer": "D", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}], "version": "afcf3890691956a719a233af31eb5bafb67a1b9d85ed3eb72c70de551a5bed46"}, "q30": {"answer": {"accepted": [], "canonical": "5", "case_sensitive": false}, "format": "short", "version": "2a6befb73fc76e7b575ce370a83ece009bbb32cd9463c0da4f6c1d0a7c5fb04d"}, "q31": {"answer": {"accepted": [], "canonical": "Error", "case_sensitive": false}, "format": "short", "version": "c3643d6b8e6d21d4642536e18b2485de9f0c9e1ad5d94e5ecbbf53fc914d55a1"}, "q32": {"answer": {"accepted": ["19초", "19 초"], "canonical": "19", "case_sensitive": false}, "format": "short", "version": "783eed05f9c461021030980f9b2cf7d29ab7d59f3c5a1b1ded370cfb5275352a"}, "q4": {"answer": {"accepted": ["door_fsm.v"], "canonical": "door_fsm", "case_sensitive": false}, "format": "short", "version": "b436249d2bc6d0b6566bed1a318a31802550a3a66b20ab520a4be06c5365fe09"}, "q5": {"answer": {"accepted": ["6'b011111"], "canonical": "011111", "case_sensitive": false}, "format": "short", "version": "aec51b87a68c1c5b4df4a43576a0f52b65d25999214f5d851f864ca00d0d0609"}, "q6": {"answer": "A", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}], "version": "030f2ca76db4eeb7d612252d9c9ea800c08bfd3b070e3aa223408b35011425c3"}, "q7": {"answer": {"accepted": ["20초", "20 초"], "canonical": "20", "case_sensitive": false}, "format": "short", "version": "af2587a64bfdbf26e1b05dd236059fc22bd981bd66a3b983ff88c237a7a0e859"}, "q8": {"answer": "C", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}], "version": "d1266d17e964edaa2da83915ea793126f0e783fe13d472084b88fae86ebd10ed"}, "q9": {"answer": {"accepted": [], "canonical": "234567", "case_sensitive": false}, "format": "short", "version": "f69769f271f02b8415bbee83dde5425cf8e28e3304f786618360f1b32c127b7f"}}, "documentId": "doorlock-oral", "errors": [], "schema": 1, "skipped": []}</script>
+<script>
+(function (scope) {
+  'use strict';
+  const GROUPS = [
+    ['incorrect', '오답'],
+    ['unsure', '애매함 표시(맞혔지만 확신 없음)'],
+    ['pending', '자기채점 대기'],
+    ['unanswered', '미응답'],
+    ['ambiguous', '출제 모호'],
+  ];
+  const KIND = {review:'복습문제', exam:'시험 예상문제'};
+  const GROUP_RULE = '2. 다시 볼 문항을 개념별로 묶고, 반복되거나 선행 개념인 묶음부터 다뤄.';
+  const DEEP_RULE = '2. 오답·애매함·미응답 문항이 없어. 아래 맞힌 문항이 다룬 개념을 조건을 바꾼 변형 질문으로 하나씩 확인해서, 실제로 이해했는지 찍었는지 가려 줘.';
+
+  function countBy(items) {
+    const counts = {correct:0, unsure:0, incorrect:0, unanswered:0, ambiguous:0, pending:0};
+    items.forEach(item => {counts[item.status] = (counts[item.status] || 0) + 1;});
+    return counts;
+  }
+  function summaryLine(items) {
+    const c = countBy(items);
+    let line = `- 문항 ${items.length}개 · 응답 ${items.length - c.unanswered} · 정답 ${c.correct + c.unsure}(그중 애매함 ${c.unsure})` +
+      ` · 오답 ${c.incorrect} · 미응답 ${c.unanswered}`;
+    if (c.pending) line += ` · 자기채점 대기 ${c.pending}`;
+    if (c.ambiguous) line += ` · 출제 모호 ${c.ambiguous}`;
+    return line;
+  }
+  function answerLine(item) {
+    if (item.format === 'short') {
+      const mine = item.selected == null ? '없음' : `"${item.selected}"`;
+      const accepted = item.accepted && item.accepted.length ? ` (허용: ${item.accepted.join(', ')})` : '';
+      return `내 답: ${mine} / 정답: ${item.answer}${accepted}`;
+    }
+    const mine = item.selected == null ? '없음' : `[${item.selected}]`;
+    return `내 답: ${mine} / 정답: [${item.answer}]`;
+  }
+  function itemBlock(item) {
+    const lines = [`#### ${item.id}. ${item.title}`, `문제: ${item.stem}`];
+    if (item.format !== 'short' && item.options && item.options.length) {
+      lines.push('보기:');
+      item.options.forEach(opt => lines.push(`- [${opt.id}] ${opt.text}`));
+    }
+    lines.push(answerLine(item));
+    if (item.explanations && item.explanations.length) {
+      lines.push('해설:');
+      item.explanations.forEach(e => lines.push(e.label ? `- ${e.label}: ${e.text}` : `- ${e.text}`));
+    }
+    return lines.join('\n');
+  }
+  function buildReviewPrompt(record) {
+    const items = record.items || [];
+    const range = record.range;
+    const review = items.filter(item => item.status !== 'correct');
+    const correct = items.filter(item => item.status === 'correct');
+    const out = [
+      '# 생명과학 복기 요청',
+      '',
+      `너는 내 생명과학 튜터야. 아래는 내가 방금 푼 ${KIND[record.kind] || KIND.review}(${range})의 풀이 기록이야. 이 기록을 출발점으로 내 약한 개념을 찾아 대화로 보완 학습을 진행해 줘.`,
+      '',
+      '## 진행 규칙',
+      '1. 먼저 기록에서 보이는 핵심 진단을 짧게 공유해. 확인된 사실(내 선택, 정답)과 네 가설을 구분하고, 정답률만으로 이해도를 단정하지 마.',
+      review.length ? GROUP_RULE : DEEP_RULE,
+      '3. 한 번에 한 개념만 겨냥한 질문을 하나씩 내. 보기는 숫자로 달고, "모르겠다"와 "답은 골랐지만 찍었거나 확신이 없다"를 별도 숫자 보기로 넣어. 나는 숫자만 답해도 돼.',
+      '4. 원래 문항을 그대로 다시 묻지 말고, 조건이나 비교 대상을 한 가지만 바꾼 새 질문으로 확인해.',
+      '5. 내가 틀리거나 확신이 없으면 맞는 부분과 잘못 연결한 부분을 짚고, 표현을 바꾼 재확인 질문을 한 번 더 내. 설명을 본 뒤 맞힌 것은 "코칭 후 이해"로 기록하고 원래 알던 것으로 치지 마.',
+      `6. "출제 모호" 문항은 내 오개념의 증거로 쓰지 마. 해설은 진단 근거로만 쓰고, 이 범위(${range}) 수업 밖 내용으로 넓히지 마.`,
+      '7. "자기채점 대기" 단답형은 먼저 내 답이 정답·허용답과 같은 뜻인지 판정해 줘.',
+      '8. 모든 묶음을 다루거나 내가 그만하자고 하면 다음 다섯 항목으로 정리해 줘: 내가 어려웠던 부분 / 코칭한 부분 / 학습한 부분 / 아직 어려운 부분 / 복습해야 할 부분.',
+      '',
+      '## 기록 요약',
+      `- 자료: ${record.documentId}`,
+      summaryLine(items),
+      '',
+    ];
+    if (review.length) {
+      out.push('## 다시 볼 문항', '');
+      GROUPS.forEach(([status, title]) => {
+        const group = review.filter(item => item.status === status);
+        if (!group.length) return;
+        out.push(`### ${title}`, '');
+        group.forEach(item => out.push(itemBlock(item), ''));
+      });
+    }
+    if (correct.length) {
+      out.push('## 확신 있게 맞힌 문항');
+      correct.forEach(item => out.push(`- ${item.id}. ${item.title}`));
+      out.push('');
+    }
+    out.push('준비됐으면 핵심 진단부터 공유하고 첫 질문을 내 줘.');
+    return out.join('\n') + '\n';
+  }
+
+  function problemText(problemEl) {
+    const clone = problemEl.cloneNode(true);
+    clone.querySelectorAll('.choices').forEach(node => node.remove());
+    // KaTeX may already have rendered; restore its TeX source instead of MathML + glyph text.
+    clone.querySelectorAll('.katex').forEach(node => {
+      const tex = node.querySelector('annotation[encoding="application/x-tex"]');
+      if (!tex) return;
+      const fence = node.closest('.katex-display') ? '$$' : '$';
+      node.replaceWith(clone.ownerDocument.createTextNode(fence + tex.textContent.trim() + fence));
+    });
+    clone.querySelectorAll('img').forEach(img => {
+      img.replaceWith(clone.ownerDocument.createTextNode(` [그림: ${img.getAttribute('alt') || ''}] `));
+    });
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  function execCopy(win, text, container) {
+    const doc = win.document;
+    const area = doc.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.left = '-9999px';
+    area.style.opacity = '0';
+    const focused = doc.activeElement;
+    container.append(area);
+    try {
+      area.select();
+      return doc.execCommand('copy') === true;
+    } catch (_) {
+      return false;
+    } finally {
+      area.remove();
+      if (focused) focused.focus();
+    }
+  }
+  async function copyText(win, text, container = win.document.body) {
+    const clipboard = win.navigator && win.navigator.clipboard;
+    if (clipboard && typeof clipboard.writeText === 'function') {
+      try {
+        await clipboard.writeText(text);
+        return true;
+      } catch (_) {}
+    }
+    return execCopy(win, text, container);
+  }
+
+  const DIALOG_CSS = `
+.review-prompt-dialog{width:min(25rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);padding:1.25rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);box-shadow:0 12px 36px rgba(0,0,0,.18)}
+.review-prompt-dialog::backdrop{background:rgba(15,20,30,.45)}
+.review-prompt-dialog h2{margin:0;font-size:1.15rem}
+.review-prompt-dialog p{margin:.5rem 0 0;font-size:.9rem;color:var(--ink-2)}
+.review-prompt-dialog p:empty{display:none}
+.review-prompt-dialog textarea{width:100%;height:min(32vh,14rem);margin-top:.75rem;padding:.6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:inherit;font:inherit;resize:vertical}
+.review-prompt-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.review-prompt-actions .btn{min-width:0;padding-inline:.9rem}
+@media print{.review-prompt-dialog{display:none!important}}
+`;
+  function openPromptDialog(doc, record, onCopied) {
+    if (!doc.getElementById('review-prompt-style')) {
+      const style = doc.createElement('style');
+      style.id = 'review-prompt-style';
+      style.textContent = DIALOG_CSS;
+      doc.head.append(style);
+    }
+    const dialog = doc.createElement('dialog');
+    dialog.className = 'review-prompt-dialog';
+    dialog.setAttribute('aria-labelledby', 'review-prompt-title');
+    const title = doc.createElement('h2');
+    title.id = 'review-prompt-title';
+    title.textContent = '복기할 준비가 됐어요';
+    dialog.append(title);
+    const unanswered = record.items.filter(item => item.status === 'unanswered').length;
+    if (unanswered) {
+      const summary = doc.createElement('p');
+      summary.id = 'review-prompt-unanswered';
+      summary.textContent = `미응답 ${unanswered}문항`;
+      dialog.setAttribute('aria-describedby', summary.id);
+      dialog.append(summary);
+    }
+    const status = doc.createElement('p');
+    status.setAttribute('role', 'status');
+    const area = doc.createElement('textarea');
+    area.hidden = true;
+    area.readOnly = true;
+    area.setAttribute('aria-label', '복기 프롬프트');
+    const actions = doc.createElement('div');
+    actions.className = 'review-prompt-actions';
+    const close = doc.createElement('button');
+    close.className = 'btn btn-ghost';
+    close.type = 'button';
+    close.textContent = '닫기';
+    close.addEventListener('click', () => dialog.close());
+    const copy = doc.createElement('button');
+    copy.className = 'btn btn-primary';
+    copy.type = 'button';
+    copy.textContent = '복기 프롬프트 복사';
+    const text = buildReviewPrompt(record);
+    copy.addEventListener('click', async () => {
+      copy.disabled = true;
+      const copied = await copyText(doc.defaultView, text, dialog);
+      copy.disabled = false;
+      if (copied) {
+        dialog.close();
+        onCopied();
+        return;
+      }
+      if (!dialog.open) return;
+      status.textContent = 'Ctrl+C(⌘C)로 복사해 AI 채팅에 붙여 넣으세요.';
+      area.hidden = false;
+      area.value = text;
+      area.focus();
+      area.select();
+    });
+    actions.append(close, copy);
+    dialog.append(status, area, actions);
+    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    doc.body.append(dialog);
+    dialog.showModal();
+  }
+
+  const api = {buildReviewPrompt, problemText, copyText, openPromptDialog};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else scope.ReviewPrompt = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+(function (scope) {
+  'use strict';
+  function stripDiagnosticPrefix(text, id) {
+    const match = text.match(/^\s*(?:\((\d+)\)|([A-Z])[.)])\s*/);
+    return match && (match[1] || match[2]) === id ? text.slice(match[0].length) : text;
+  }
+  function scrollAnswerIntoView(scroller, selectedLi, answerLi, selectedButton, answerButton) {
+    if (!scroller || !selectedLi.getClientRects().length) return;
+    const viewport = scroller.getBoundingClientRect();
+    const height = scroller.clientHeight;
+    const margin = 16;
+    const span = (a, b) => {
+      const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+      return {top:Math.min(x.top, y.top), bottom:Math.max(x.bottom, y.bottom)};
+    };
+    let target = span(selectedLi, answerLi);
+    if (target.bottom - target.top > height - 2 * margin)
+      target = span(selectedButton, answerButton);
+    if (target.bottom - target.top > height - 2 * margin)
+      target = span(selectedButton, selectedButton);
+    scroller.scrollTop += (target.top + target.bottom - viewport.top - viewport.bottom) / 2;
+  }
+  function grade(card, selected) {
+// short-support:start
+    if (card.format === 'short') {
+      if (typeof selected !== 'string' || !selected.trim()) return null;
+      const normalize = value => {
+        const text = value.normalize('NFC').trim();
+        return card.answer.case_sensitive ? text : Array.from(text).map(c => (scope.ReviewShortCasefold || {})[c] ?? c.toLowerCase()).join('');
+      };
+      return [card.answer.canonical, ...card.answer.accepted].some(x => normalize(x) === normalize(selected)) ? 'correct' : 'pending';
+    }
+// short-support:end
+    if (!card.options.some(o => o.id === selected)) return null;
+    if (card.mode === 'ambiguous') return 'ambiguous';
+    return selected === card.answer ? 'correct' : 'incorrect';
+  }
+  function historyStore(win) {
+    const history = win.history;
+    const key = 'od-concept-check:v1';
+    const previous = history.state?.[key];
+    const returning = win.performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    const values = new Map(Object.entries(returning ? previous || {} : {}));
+    function save() {
+      // Hash navigation creates additional history entries for the same quiz.
+      const state = {...history.state};
+      if (values.size) state[key] = Object.fromEntries(values);
+      else if (Object.hasOwn(state, key)) delete state[key];
+      else return;
+      try { history.replaceState(state, ''); } catch {}
+    }
+    if (previous && !returning) save();
+    win.document.addEventListener('od:screen', save);
+    win.addEventListener('pagehide', save);
+    return {
+      getItem(name) { return values.get(name) ?? null; },
+      setItem(name, value) { values.set(name, value); save(); },
+      removeItem(name) { values.delete(name); save(); }
+    };
+  }
+  function storageKey(documentId, cardId) {
+    return 'od-review-attempt:v1:' + encodeURIComponent(documentId) + ':' + encodeURIComponent(cardId);
+  }
+  function readAttempt(storage, key, card) {
+    try {
+      const value = JSON.parse(storage.getItem(key));
+      return value && value.version === card.version && grade(card, value.selected) !== null ? value.selected : null;
+    } catch { return null; }
+  }
+  function readUnsure(storage, key, card) {
+    try {
+      const value = JSON.parse(storage.getItem(key));
+      return !!value && value.version === card.version && grade(card, value.selected) === 'correct' && value.unsure === true;
+    } catch { return false; }
+  }
+  function writeAttempt(storage, key, card, selected, unsure) {
+    try {
+      if (selected === null) storage.removeItem(key);
+      else storage.setItem(key, JSON.stringify({version:card.version, selected, unsure:unsure === true}));
+    } catch {}
+  }
+  function promptApi(scope) {
+    if (scope && scope.ReviewPrompt) return scope.ReviewPrompt;
+    if (typeof require === 'function') {
+      try { return require('./review-prompt.js'); } catch {}
+    }
+    return null;
+  }
+  // Capture plain text before enhancement moves nodes or adds badges.
+  function captureCardText(card, choices, diagnostics, options, solution) {
+    const prompt = promptApi(card.ownerDocument && card.ownerDocument.defaultView);
+    const read = el => !el ? '' : prompt ? prompt.problemText(el) : el.textContent.replace(/\s+/g, ' ').trim();
+    const heading = card.querySelector('h3');
+    const problem = card.querySelector('.problem');
+    const list = Array.isArray(options) ? options : [];
+    const used = new Set(list.map(o => o.diagnostic));
+    const texts = {
+      // The prompt already prints the card id, so drop the "P1." label from the heading.
+      title: heading ? heading.textContent.replace(/\s+/g, ' ').trim().replace(/^P\d+\.\s*/i, '') : '',
+      stem: read(problem),
+      options: list.map(o => ({id:o.id, text:stripDiagnosticPrefix(read(choices[o.index]).trim(), o.id)})),
+      diagnostics: {},
+      extras: diagnostics.filter((_, i) => !used.has(i)).map(read).filter(Boolean)
+    };
+    list.forEach(o => { texts.diagnostics[o.id] = stripDiagnosticPrefix(read(diagnostics[o.diagnostic]).trim(), o.id); });
+    return texts;
+  }
+  function buildPromptRecord(model, texts, ids, selectedById, unsureById, range) {
+    const items = ids.map(id => {
+      const data = model.cards[id];
+      const t = texts[id] || {title:'', stem:'', options:[], diagnostics:{}, extras:[]};
+      const raw = selectedById[id];
+      const result = grade(data, raw);
+// short-support:start
+      if (data.format === 'short') return {
+        id, title:t.title, stem:t.stem, format:'short', options:[], selected:result === null ? null : raw,
+        answer:data.answer.canonical, accepted:data.answer.accepted, status:result === null ? 'unanswered' : result,
+        explanations:t.extras.map(text => ({label:'풀이', text}))
+      };
+// short-support:end
+      const selected = result === null ? null : raw;
+      const status = result === null ? 'unanswered'
+        : result === 'correct' && unsureById && unsureById[id] === true ? 'unsure' : result;
+      const diagnostic = optionId => (t.diagnostics || {})[optionId] || '';
+      const explanations = [];
+      if (selected !== null && selected !== data.answer)
+        explanations.push({label:'내 선택 [' + selected + ']', text:diagnostic(selected)});
+      explanations.push({label:(data.mode === 'ambiguous' ? '출제 의도상 답 [' : '정답 [') + data.answer + ']',
+        text:diagnostic(data.answer)});
+      (t.extras || []).forEach(text => explanations.push({label:'', text}));
+      if (data.notice) explanations.push({label:'출제 주의', text:data.notice});
+      return {id, title:t.title, stem:t.stem, format:'mcq', options:t.options, selected,
+        answer:data.answer, accepted:null, status, explanations};
+    });
+    return {kind:'review', documentId:model.documentId, range:range || '', items};
+  }
+  function mount(root, model, storage) {
+    if (!model || model.schema !== 1 || !model.cards) return;
+    const win = root.defaultView;
+    const emit = (id, selected, result, restored = false) => root.dispatchEvent(
+      new win.CustomEvent('od:answer', {detail:{id, selected, result, restored}}));
+    const element = (tag, cls, text) => {
+      const el = root.createElement(tag);
+      el.className = cls;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+    const selectedById = {};
+    const unsureById = {};
+    const texts = {};
+    let feedback = null;
+    let feedbackTimer = null;
+    let feedbackOwner = null;
+    function clearFeedback(owner = null) {
+      if (owner !== null && owner !== feedbackOwner) return;
+      if (feedbackTimer !== null) win.clearTimeout(feedbackTimer);
+      feedbackTimer = null;
+      if (feedback) feedback.remove();
+      feedback = null;
+      feedbackOwner = null;
+    }
+    function showFeedback(result, id, message, duration) {
+      clearFeedback();
+      if (!message && result !== 'correct' && result !== 'incorrect') return;
+      feedback = element('div', 'review-feedback');
+      feedback.dataset.reviewFeedback = '';
+      feedback.dataset.result = result;
+      if (result === 'copied') feedback.setAttribute('role', 'status');
+      else feedback.setAttribute('aria-hidden', 'true');
+      feedback.append(
+        element('span', 'review-feedback-icon'),
+        element('span', 'review-feedback-text', message || (result === 'correct' ? '정답이에요' : '다시 확인해요'))
+      );
+      root.body.append(feedback);
+      feedbackOwner = id;
+      feedbackTimer = win.setTimeout(clearFeedback, duration || 1100);
+    }
+    const UNSURE_ICON_OFF = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+    const UNSURE_ICON_ON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+    for (const [id, data] of Object.entries(model.cards)) {
+      const card = root.getElementById(id);
+      if (!card || card.classList.contains('review-ready')) continue;
+      const aid = Array.from(root.querySelectorAll('.aid')).find(n => n.dataset.cardId === id);
+      const solution = (aid || card).querySelector('details.solution');
+      const choices = Array.from(card.querySelectorAll('.choices > li'));
+      const diagnostics = solution ? Array.from(solution.querySelectorAll('ol.steps > li')) : [];
+      const options = data.options;
+      try { texts[id] = captureCardText(card, choices, diagnostics, options, solution); } catch {}
+// short-support:start
+      if (data.format === 'short' && solution) {
+        const input = card.querySelector('input[type=text]');
+        const check = card.querySelector('.check-answer');
+        if (!input || !check) continue;
+        texts[id].extras = diagnostics.map(n => n.textContent.replace(/\s+/g, ' ').trim());
+        const status = element('p', 'review-status'); status.setAttribute('role', 'status');
+        const reset = element('button', 'review-reset text-btn', '다시 풀기'); reset.type = 'button';
+        card.querySelector('.short-input').append(status, reset);
+        input.value = ''; input.autocomplete = 'off';
+        const key = storageKey(model.documentId, id);
+        const saved = readAttempt(storage, key, data);
+        selectedById[id] = null;
+        solution.hidden = true; reset.hidden = true;
+        function showAnswer(restored) {
+          selectedById[id] = input.value;
+          const result = grade(data, input.value);
+          input.disabled = true; check.hidden = true; reset.hidden = false;
+          status.textContent = result === 'correct' ? '자동 일치' : '자기채점 대기';
+          solution.hidden = false; solution.open = true;
+          if (!restored) writeAttempt(storage, key, data, input.value);
+          emit(id, input.value, result, restored);
+        }
+        const reveal = () => {
+          if (input.value.trim() && !input.disabled) showAnswer(false);
+        };
+        check.addEventListener('click', reveal);
+        input.addEventListener('keydown', e => {if (e.key === 'Enter') {e.preventDefault(); reveal();}});
+        reset.addEventListener('click', () => {
+          selectedById[id] = null; input.disabled = false; input.value = '';
+          check.hidden = false; reset.hidden = true; status.textContent = '';
+          solution.hidden = true; solution.open = false;
+          writeAttempt(storage, key, data, null);
+          emit(id, null, null); input.focus();
+        });
+        card.classList.add('review-ready');
+        if (saved !== null) {
+          input.value = saved;
+          showAnswer(true);
+        } else if (storage && storage.getItem(key) !== null) {
+          writeAttempt(storage, key, data, null);
+          emit(id, null, null, true);
+        }
+        continue;
+      }
+// short-support:end
+      // Validate every reference before moving a single original node.
+      if (!solution || !Array.isArray(options) || choices.length !== options.length ||
+          !options.length || !options.some(o => o.id === data.answer) ||
+          new Set(options.map(o => o.index)).size !== options.length ||
+          new Set(options.map(o => o.diagnostic)).size !== options.length ||
+          options.some(o => !choices[o.index] || !diagnostics[o.diagnostic])) continue;
+      const positions = diagnostics.map(n => ({node:n, parent:n.parentNode, next:n.nextSibling}));
+      const diagnosticTexts = [];
+      const choiceNodes = choices.map(n => Array.from(n.childNodes));
+      const summary = solution.querySelector('summary');
+      const summaryText = summary ? summary.textContent : '';
+      const originalOpen = solution.open;
+      const originalHidden = solution.hidden;
+      let status, reset, notice, unsureBtn;
+      try {
+        // Some future cards supply the caution only as metadata. Keep its full
+        // explanation in the solution panel, without duplicating existing prose.
+        const compact = text => text.replace(/\s+/g, '');
+        if (data.mode === 'ambiguous' && data.notice &&
+            !compact(solution.textContent).includes(compact(data.notice))) {
+          notice = element('p', 'review-notice', data.notice);
+          solution.append(notice);
+        }
+        const controls = options.map(o => {
+          const li = choices[o.index];
+          const button = element('button', 'review-choice');
+          button.type = 'button';
+          const complex = li.querySelector('a,button,input,select,textarea,table,div,p,figure,ul,ol');
+          if (complex) {
+            button.textContent = o.id + '번 선택';
+            const content = element('div', 'review-choice-content');
+            content.id = id + '-choice-content-' + o.index;
+            content.append(...Array.from(li.childNodes));
+            button.setAttribute('aria-describedby', content.id);
+            li.append(button, content);
+          } else {
+            button.append(...Array.from(li.childNodes));
+            li.append(button);
+          }
+          const badge = element('span', 'review-choice-label');
+          badge.hidden = true;
+          button.append(badge);
+          button.setAttribute('aria-pressed', 'false');
+          const list = element('ol', 'review-diagnostics');
+          list.id = id + '-review-diagnostics-' + o.index;
+          const diagnostic = diagnostics[o.diagnostic];
+          const first = diagnostic.firstChild;
+          if (first && first.nodeType === 3) {
+            diagnosticTexts.push({node:first, text:first.textContent});
+            first.textContent = stripDiagnosticPrefix(first.textContent, o.id);
+          }
+          diagnostic.classList.add('review-diagnostic');
+          diagnostic.hidden = true;
+          list.append(diagnostic);
+          li.append(list);
+          return {id:o.id, button, badge, diagnostic, list};
+        });
+        status = element('p', 'review-status');
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        reset = element('button', 'review-reset text-btn', '다시 풀기');
+        reset.type = 'button';
+        card.querySelector('.choices').before(status);
+        card.querySelector('.choices').after(reset);
+        const key = storageKey(model.documentId, id);
+        let selected = readAttempt(storage, key, data);
+        let unsure = selected !== null && readUnsure(storage, key, data);
+        selectedById[id] = selected;
+        unsureById[id] = unsure;
+        unsureBtn = element('button', 'review-unsure solved-btn');
+        unsureBtn.type = 'button';
+        // Same look and place as the 푼 문제 button: bottom of the aid panel.
+        (aid || solution).append(unsureBtn);
+        const expanded = new Set(selected === null ? [] : [selected, data.answer]);
+        function paintDisclosure(c) {
+          const answered = selected !== null;
+          const open = answered && expanded.has(c.id);
+          c.diagnostic.hidden = !open;
+          c.list.hidden = !open;
+          if (answered) {
+            c.button.setAttribute('aria-expanded', String(open));
+            c.button.setAttribute('aria-controls', c.list.id);
+          } else {
+            c.button.removeAttribute('aria-expanded');
+            c.button.removeAttribute('aria-controls');
+          }
+        }
+        function paint() {
+          const answered = selected !== null;
+          const result = grade(data, selected);
+          reset.hidden = !answered;
+          unsureBtn.hidden = result !== 'correct';
+          unsureBtn.innerHTML = (unsure ? UNSURE_ICON_ON : UNSURE_ICON_OFF) +
+            '<span>' + (unsure ? '애매함 표시 취소' : '애매함으로 표시') + '</span>';
+          unsureBtn.setAttribute('aria-pressed', String(unsure));
+          unsureBtn.dataset.unsure = String(unsure);
+          status.textContent = !answered ? '' : result === 'ambiguous'
+            ? '단일 정답 판정 주의'
+            : result === 'correct' ? '정답이에요.' : '정답이 아니에요. 보기별 이유를 확인해 보세요.';
+          status.dataset.result = result || '';
+          controls.forEach(c => {
+            c.button.dataset.selected = String(c.id === selected);
+            if (answered) c.button.removeAttribute('aria-pressed');
+            else c.button.setAttribute('aria-pressed', 'false');
+            c.button.dataset.result = !answered ? '' : c.id === data.answer
+              ? (data.mode === 'ambiguous' ? 'intended' : 'correct')
+              : c.id === selected ? (data.mode === 'ambiguous' ? 'uncertain' : 'selected') : '';
+            c.badge.hidden = !answered;
+            c.badge.textContent = !answered ? '' : [
+              c.id === selected ? '내 선택' : '',
+              c.id === data.answer ? (data.mode === 'ambiguous' ? '출제 의도상 답' : '정답')
+                : data.mode === 'single' ? '정답 아님' : ''
+            ].filter(Boolean).join(' · ');
+            paintDisclosure(c);
+          });
+          solution.hidden = !answered;
+          solution.open = answered;
+          if (summary) summary.textContent = '추가 해설 · 수업과의 연결';
+        }
+        controls.forEach(c => c.button.addEventListener('click', () => {
+          if (selected !== null) {
+            if (expanded.has(c.id)) expanded.delete(c.id);
+            else expanded.add(c.id);
+            paintDisclosure(c);
+            return;
+          }
+          selected = c.id;
+          selectedById[id] = selected;
+          unsure = false;
+          unsureById[id] = false;
+          expanded.add(selected);
+          expanded.add(data.answer);
+          writeAttempt(storage, key, data, selected);
+          paint();
+          emit(id, selected, grade(data, selected));
+          showFeedback(grade(data, selected), id);
+          const selectedOption = options.find(o => o.id === selected);
+          const answerOption = options.find(o => o.id === data.answer);
+          const selectedControl = controls.find(control => control.id === selected);
+          const answerControl = controls.find(control => control.id === data.answer);
+          win.requestAnimationFrame(() => {
+            if (!card.isConnected || !card.getClientRects().length) return;
+            scrollAnswerIntoView(root.querySelector('.content'),
+              choices[selectedOption.index], choices[answerOption.index],
+              selectedControl.button, answerControl.button);
+          });
+        }));
+        reset.addEventListener('click', () => {
+          clearFeedback(id);
+          selected = null;
+          selectedById[id] = null;
+          unsure = false;
+          unsureById[id] = false;
+          expanded.clear();
+          writeAttempt(storage, key, data, null);
+          paint();
+          emit(id, null, null);
+          controls[0].button.focus();
+        });
+        unsureBtn.addEventListener('click', () => {
+          if (selected === null) return;
+          unsure = !unsure;
+          unsureById[id] = unsure;
+          writeAttempt(storage, key, data, selected, unsure);
+          paint();
+          showFeedback('unsure', id, unsure ? '애매함으로 표시했어요' : '애매함 표시를 취소했어요');
+        });
+        card.classList.add('review-ready');
+        solution.classList.add('review-extra');
+        paint();
+        if (selected !== null) emit(id, selected, grade(data, selected), true);
+        else {
+          try {
+            if (storage.getItem(key) !== null) {
+              writeAttempt(storage, key, data, null);
+              emit(id, null, null, true);
+            }
+          } catch {}
+        }
+      } catch (error) {
+        // Keep a readable static question if enhancement cannot be completed.
+        diagnosticTexts.forEach(p => { p.node.textContent = p.text; });
+        choices.forEach((li, i) => li.replaceChildren(...choiceNodes[i]));
+        positions.slice().reverse().forEach(p => {
+          p.node.hidden = false;
+          p.node.classList.remove('review-diagnostic');
+          p.parent.insertBefore(p.node, p.next);
+        });
+        for (const el of [status, reset, notice, unsureBtn]) if (el) el.remove();
+        solution.hidden = originalHidden;
+        solution.open = originalOpen;
+        if (summary) summary.textContent = summaryText;
+        solution.classList.remove('review-extra');
+        card.classList.remove('review-ready');
+        win.console.warn('문항 상호작용을 적용하지 못했습니다:', id, error);
+      }
+    }
+    const exportCards = Array.from(root.querySelectorAll('main article.card')).filter(el => model.cards[el.id]);
+    const pager = root.querySelector('.pager');
+    const prompt = promptApi(win);
+    if (prompt && exportCards.length && pager && !pager.querySelector('.review-export-bar')) {
+      const ids = exportCards.map(el => el.id);
+      const bar = element('div', 'review-export-bar');
+      bar.hidden = selectedById[ids.at(-1)] == null;
+      const button = element('button', 'btn btn-ghost review-export', '복기 열기');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      bar.append(button);
+      pager.prepend(bar);
+      const openReview = () => {
+        const record = buildPromptRecord(model, texts, ids, selectedById, unsureById, root.body.dataset.range || '');
+        prompt.openPromptDialog(root, record, () => {
+          showFeedback('copied', 'export', '복사했어요. AI 채팅에 붙여 넣으세요', 3000);
+        });
+      };
+      button.addEventListener('click', openReview);
+      root.addEventListener('od:answer', ({detail}) => {
+        if (!bar.hidden || detail.id !== ids.at(-1) || detail.restored || detail.result === null) return;
+        bar.hidden = false;
+        openReview();
+      });
+    }
+    // Existing page CSS hides side panels when printing. Move original details,
+    // including static questions, into their cards for print, then restore them.
+    if (!root.documentElement.dataset.reviewPrint) {
+      root.documentElement.dataset.reviewPrint = 'ready';
+      let printPositions = [];
+      win.addEventListener('beforeprint', () => {
+        if (printPositions.length) return;
+        root.querySelectorAll('.aid[data-card-id]').forEach(aid => {
+          const card = root.getElementById(aid.dataset.cardId);
+          if (!card) return;
+          Array.from(aid.children).forEach(node => {
+            printPositions.push({node, parent:aid, open:node.open});
+            if (node.tagName === 'DETAILS') node.open = true;
+            card.append(node);
+          });
+        });
+      });
+      win.addEventListener('afterprint', () => {
+        printPositions.forEach(p => {p.parent.append(p.node); p.node.open = p.open;});
+        printPositions = [];
+      });
+    }
+  }
+  const api = {stripDiagnosticPrefix, grade, storageKey, readAttempt, readUnsure, writeAttempt, historyStore, mount,
+    captureCardText, buildPromptRecord};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else scope.ReviewInteraction = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>(function () {
+      function start() {
+        try {
+          const storage = ReviewInteraction.historyStore(window);
+          document.dispatchEvent(new CustomEvent('od:review-storage', {detail: storage}));
+          ReviewInteraction.mount(document, JSON.parse(document.getElementById('review-interaction-model').textContent), storage);
+        } catch (error) { console.warn('복습문제 상호작용 초기화 실패:', error); }
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+      else start();
+    })();</script>
+<!-- review-interaction:end -->
+</body>
+</html>

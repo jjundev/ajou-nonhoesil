@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>디지털 도어락 설계설명</title>
+  <meta name="description" content="FPGA 디지털 도어락의 입력, 인증, 잠금, 표시 회로">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../.vendor/pretendard/pretendard.css">
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    /* .tags 가 없는 토픽에서도 h3 바로 아래 첫 eli5 소제목 위에 상단 여백을 둔다. */
+    .topic h3 + .layer.eli5 { margin-top: var(--s5); }
+    /* 앞에 문제 읽기 등 다른 레이어가 있으면 단락 간격을 유지한다. */
+    .layer + .layer.eli5 { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    /* 정확히 말하면: 본문 크기 그대로, 굵은 첫머리만 진하게 */
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    /* 교수님 말씀 · 주의: 보조 정보는 한 단계 작게 */
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); border-radius: var(--radius); }
+    .figure img { max-width: 100%; height: auto; border-radius: var(--radius); }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .work-board img { border-radius: var(--radius); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .equation-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card > p { margin: 0; width: max-content; min-width: 100%; }
+    .equation-card .katex-display { margin: 0; text-align: left; }
+    .equation-card .katex-display > .katex { text-align: left; }
+    .table-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card::-webkit-scrollbar, .table-card::-webkit-scrollbar { height: 8px; }
+    .equation-card::-webkit-scrollbar-track, .table-card::-webkit-scrollbar-track { background: transparent; }
+    .equation-card::-webkit-scrollbar-thumb, .table-card::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--surface); }
+    .equation-card::-webkit-scrollbar-thumb:hover, .table-card::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .equation-card, .table-card { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .table-card > table { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* explanation-table-layout:start */
+    [data-problem-explanation] .work-board img { display: block; max-width: 100%; height: auto; }
+    .table-card:has(> table[data-layout-table]) { container-type: inline-size; position: relative; }
+    .table-card .table-wrap { overflow: visible; }
+    table[data-layout-table] { table-layout: fixed; width: var(--layout-min); min-width: var(--layout-min); margin: 0; }
+    table[data-layout-mode="text"] { width: 100%; }
+    [data-layout-table] th,
+    [data-layout-table] td { min-width: 0; padding: 0.5rem; }
+    [data-layout-table] td { white-space: nowrap; }
+    [data-layout-table] th { white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+    [data-layout-table] [data-layout-kind="text"] { white-space: normal; overflow-wrap: anywhere; }
+    [data-layout-table] [data-layout-boundary~="major-left"] { padding-left: 1rem; }
+    [data-layout-table] [data-layout-boundary~="major-right"] { padding-right: 1rem; }
+    [data-layout-table] [data-layout-boundary~="minor-left"] { padding-left: 0.75rem; }
+    [data-layout-table] [data-layout-boundary~="minor-right"] { padding-right: 0.75rem; }
+    [data-layout-group-row] th { font-size: var(--fs-label); color: var(--ink-3); font-weight: 500; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    /* explanation-table-layout:end */
+    /* note-reading:start */
+    .gist { font-size: 1.08em; line-height: 1.7; }
+    tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+    tr[data-row="avoid"] > td { color: var(--warn); }
+    body:not([data-problem-explanation]) details.almanac { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-sub); line-height: 1.7; }
+    body:not([data-problem-explanation]) details.almanac > summary { display: flex; align-items: center; gap: var(--s2); cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::-webkit-details-marker { display: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::after { content: "▾"; margin-left: auto; color: var(--ink-2); font-size: var(--fs-small); transition: transform 150ms ease-out; }
+    body:not([data-problem-explanation]) details.almanac[open] > summary { margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+    body:not([data-problem-explanation]) details.almanac[open] > summary::after { transform: rotate(180deg); }
+    body:not([data-problem-explanation]) details.almanac .table-card,
+    body:not([data-problem-explanation]) details.almanac .equation-card { background: var(--bg); }
+    /* note-reading:end */
+    /* explanation-v3:start */
+    body[data-explanation-version="3"] details.problem-inline[hidden] + [data-explanation="solve"] { margin-top: var(--s4); padding-top: 0; border-top: 0; }
+    .answer-card { margin-top: var(--s5); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+    .answer-card > :first-child { margin-top: 0; }
+    .answer-card > :last-child { margin-bottom: 0; }
+    .answer-card > h4 { margin: 0 0 var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .answer-card .equation-card, .answer-card .table-card { background: var(--bg); }
+    .note-warn { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border-left: 3px solid var(--warn); border-radius: var(--radius); font-size: var(--fs-sub); }
+    .note-warn > :first-child { margin-top: 0; }
+    .note-warn > :last-child { margin-bottom: 0; }
+    .concept-ref { margin-top: var(--s4); font-size: var(--fs-small); color: var(--ink-2); }
+    @media print { .answer-card { break-inside: avoid; } }
+    /* explanation-v3:end */
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 내부 목차 ---------- */
+    .panel .toc-list { padding-left: 0; }
+    .toc a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+    @media screen and (max-width: 1023.98px) {
+      html:not(.js) body { display: block; height: auto; overflow: visible; }
+      html:not(.js) .layout { display: block; }
+      html:not(.js) .layout .panel-left { display: flex; position: static; visibility: visible; transform: none; width: 100%; }
+      html:not(.js) .content { overflow: visible; }
+      html:not(.js) .panel-close { display: none; }
+    }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-lead { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-size: var(--fs-panel); font-weight: 700; margin-top: var(--s4); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; font-size: var(--fs-sub); line-height: 1.6; color: var(--ink-2); }
+    .flow { margin: 0; padding-left: 1.4em; font-size: var(--fs-sub); }
+    .flow li { margin: var(--s2) 0; }
+    /* 요약 세 칸: 외울 규칙 · 이유 · 헷갈리지 마요 */
+    .sum-label { margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .sum > .sum-label:first-child { margin-top: 0; }
+    .sum-label-warn { color: var(--warn); }
+    .sum-rules { list-style: none; margin: 0; padding: 0; font-size: var(--fs-panel); line-height: 1.6; }
+    .sum-rules li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .sum-rules li:first-child { padding-top: 0; }
+    .sum-rules b { font-weight: 700; color: var(--ink); }
+    .sum .katex-display { margin: var(--s2) 0 0; }
+    .sum .katex-display > .katex { text-align: left; }
+    .sum .keep-equation-together { display: inline-block; white-space: nowrap; }
+    .sum-why { margin: 0; font-size: var(--fs-sub); line-height: 1.7; color: var(--ink-2); }
+    .sum-traps { margin: 0; padding: 0 0 0 var(--s3); list-style: none; border-left: 3px solid var(--warn); font-size: var(--fs-sub); line-height: 1.6; }
+    .sum-traps li + li { margin-top: var(--s2); }
+    /* 문장 안의 분수에만 줄 높이와 간격을 추가한다. */
+    body:not([data-problem-explanation]) #panel-right
+      :is(.sum-rules > li, .sum-why, .sum-traps > li):has(.katex:not(.katex-display .katex) > .katex-mathml mfrac) {
+      line-height: 1.8;
+    }
+    body:not([data-problem-explanation]) #panel-right
+      .sum-rules > li:has(.katex:not(.katex-display .katex) > .katex-mathml mfrac) {
+      padding-block: var(--s3);
+    }
+    body:not([data-problem-explanation]) #panel-right
+      .sum-rules > li:first-child:has(.katex:not(.katex-display .katex) > .katex-mathml mfrac) {
+      padding-block-start: var(--s1);
+    }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="fpga-door-design">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">논리회로실험 · FPGA 설계</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <nav class="toc" aria-label="이 페이지 목차"><ol class="toc-list"><li><a href="#t-start">왜 이 회로를 쓰는지 먼저 알아봐요</a></li><li><a href="#t-path">키를 누르면 어느 모듈을 지나갈까요?</a></li><li><a href="#t-clock">시간이 다른 동작을 한 클록으로 맞춰요</a></li><li><a href="#t-key">길게 눌러도 왜 한 글자만 들어갈까요?</a></li><li><a href="#t-buffer">입력한 0과 빈자리는 어떻게 구별할까요?</a></li><li><a href="#t-check">허수 입력은 어디까지 허용할까요?</a></li><li><a href="#t-owner">주인 번호는 어느 순간에 바뀔까요?</a></li><li><a href="#t-guest">방문자 번호는 언제 소모될까요?</a></li><li><a href="#t-lock">세 번째 오답 뒤에는 얼마나 기다릴까요?</a></li><li><a href="#t-display">여섯 자리가 어떻게 동시에 켜져 보일까요?</a></li><li><a href="#t-pin">핀맵에서 숫자 1의 경로를 찾아봐요</a></li><li><a href="#t-debug">설계를 고친 이유를 어떻게 설명할까요?</a></li></ol></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>디지털 도어락 설계설명</h1>
+      <p>숫자 1을 누른 뒤 어느 신호가 바뀔까요? 버튼 입력부터 인증과 7세그먼트 표시까지 우리 조의 회로를 따라가요.</p>
+    </div>
+<section><article class="topic" id="t-start"><h3>왜 이 회로를 쓰는지 먼저 알아봐요</h3><div class="layer eli5"><p class="gist"><strong>같은 OK 키라도 문이 닫혀 있을 때는 인증을 요청하고, 열려 있을 때는 문을 닫아요.</strong></p><p>숫자 1, 2, 3, 4를 차례로 누르면 마지막 순간에는 4번 키만 눌려 있어요. 도어락이 번호 전체를 알아보려면 앞서 누른 숫자를 기억해야 해요. 또 OK를 해석하려면 지금 문이 어떤 상태인지도 기억해야 해요.</p><p>전원을 켠 뒤 기본 번호 1234를 입력하면 표시가 <code>1234--</code>가 돼요. OK를 누르면 번호를 검사하고, 일치하면 여섯 자리 표시기에 <code>OPEn</code>이 떠요.</p></div><div class="layer formal"><p>입력 버퍼는 입력한 숫자를, 상태 레지스터는 다음 키를 어떻게 해석할지를 기억해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>이 설계에서 열림을 확인하는 출력은 7세그먼트 표시예요. 최상위 모듈에는 문을 움직이는 모터 출력이 없어요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>같은 OK 키라도 문이 닫혀 있을 때는 인증을 요청하고, 열려 있을 때는 문을 닫아요.</li></ul><p class="sum-label">이유</p><p class="sum-why">입력 버퍼는 입력한 숫자를, 상태 레지스터는 다음 키를 어떻게 해석할지를 기억해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>이 설계에서 열림을 확인하는 출력은 7세그먼트 표시예요. 최상위 모듈에는 문을 움직이는 모터 출력이 없어요.</li></ul></div></article><article class="topic" id="t-path"><h3>키를 누르면 어느 모듈을 지나갈까요?</h3><div class="layer eli5"><p class="gist"><strong>최상위 모듈 door_lock은 키를 읽는 회로, 인증하는 회로, 표시하는 회로의 포트를 연결해요.</strong></p><p>버튼 번호와 사용자가 입력한 숫자는 서로 다른 값이에요. 예를 들어 물리 버튼 <code>pb[0]</code>은 숫자 1이에요. 아래 순서대로 한 번의 입력을 따라가 보세요.</p></div><div class="layer formal"><figure class="figure"><svg role="img" aria-label="도어락의 다섯 모듈을 위에서 아래로 이은 신호 흐름" viewBox="0 0 320 228" style="width:100%;max-width:320px;display:block;margin:auto;color:var(--ink)"><title>버튼 입력부터 표시기까지의 신호 흐름</title><rect x="5" y="2" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="25" fill="currentColor" font-size="18">key_input</text><text x="300" y="25" text-anchor="end" fill="currentColor" font-size="18">버튼 위치</text><path d="M160 36v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="49" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="72" fill="currentColor" font-size="18">key_decode</text><text x="300" y="72" text-anchor="end" fill="currentColor" font-size="18">키 의미</text><path d="M160 83v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="96" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="119" fill="currentColor" font-size="18">door_fsm</text><text x="300" y="119" text-anchor="end" fill="currentColor" font-size="18">상태·버퍼</text><path d="M160 130v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="143" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="166" fill="currentColor" font-size="18">display_ctrl</text><text x="300" y="166" text-anchor="end" fill="currentColor" font-size="18">여섯 글자</text><path d="M160 177v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="190" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="213" fill="currentColor" font-size="18">seg_driver</text><text x="300" y="213" text-anchor="end" fill="currentColor" font-size="18">자리·획</text></svg></figure><table><thead><tr><th>담당 모듈</th><th>다음 모듈로 건네는 값</th><th>왜 필요한가요?</th></tr></thead><tbody><tr><td>key_input</td><td>raw_valid, key_code=0</td><td>안정된 한 번의 누름과 버튼 위치를 알려 줘요.</td></tr><tr><td>key_decode</td><td>key_valid, key=1</td><td>버튼 위치를 숫자나 기능 키로 번역해요.</td></tr><tr><td>door_fsm</td><td>state, pw_in, len 등</td><td>유효한 숫자를 저장하고 현재 상태를 기억해요.</td></tr><tr><td>display_ctrl</td><td>chars[29:0]</td><td>여섯 자리에 보여 줄 글자를 골라요.</td></tr><tr><td>seg_driver</td><td>fnd_s, fnd_d</td><td>한 자리와 그 자리에 켤 획을 선택해요.</td></tr></tbody></table><p>문자를 고르는 회로와 실제 핀을 구동하는 회로를 나눠서, 인증 로직은 표시기의 스캔 순서를 몰라도 돼요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>key는 4비트 값이에요. FSM은 키를 받는 상태에서 key_valid가 1일 때만 이 값을 새 입력으로 써요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>최상위 모듈 door_lock은 키를 읽는 회로, 인증하는 회로, 표시하는 회로의 포트를 연결해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">문자를 고르는 회로와 실제 핀을 구동하는 회로를 나눠서, 인증 로직은 표시기의 스캔 순서를 몰라도 돼요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>key는 4비트 값이에요. FSM은 키를 받는 상태에서 key_valid가 1일 때만 이 값을 새 입력으로 써요.</li></ul></div></article><article class="topic" id="t-clock"><h3>시간이 다른 동작을 한 클록으로 맞춰요</h3><div class="layer eli5"><p class="gist"><strong>50 MHz 클록 하나를 쓰고, 키 샘플링과 표시 자리 전환에만 주기적인 허가 신호를 줘요.</strong></p><p>클록 한 주기는 20 ns예요. <code>por</code>는 전원 인가 뒤 처음 65,536주기(약 1.31 ms) 동안 리셋을 걸어요. 이때 FSM은 대기 상태, 기본 번호 1234, 실패 횟수 0으로 시작해요.</p></div><div class="layer formal"><table><thead><tr><th>tick_gen 출력</th><th>50 MHz에서의 간격</th><th>쓰는 곳</th></tr></thead><tbody><tr><td>tick_10ms</td><td>500,000주기 = 10 ms</td><td>key_input이 버튼 값을 샘플링해요.</td></tr><tr><td>tick_1k</td><td>50,000주기 = 1 ms</td><td>seg_driver가 다음 표시 자리로 옮겨요.</td></tr></tbody></table><p>각 틱은 50 MHz의 한 주기만 1이에요. 레지스터는 같은 클록의 상승 에지에서 갱신돼요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>열린 상태의 RST 키는 주인 번호를 기본값으로 되돌리고 방문자 번호를 지우는 명령이에요. 전원 인가 리셋과 경로가 달라요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>50 MHz 클록 하나를 쓰고, 키 샘플링과 표시 자리 전환에만 주기적인 허가 신호를 줘요.</li></ul><p class="sum-label">이유</p><p class="sum-why">각 틱은 50 MHz의 한 주기만 1이에요. 레지스터는 같은 클록의 상승 에지에서 갱신돼요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>열린 상태의 RST 키는 주인 번호를 기본값으로 되돌리고 방문자 번호를 지우는 명령이에요. 전원 인가 리셋과 경로가 달라요.</li></ul></div></article><article class="topic" id="t-key"><h3>길게 눌러도 왜 한 글자만 들어갈까요?</h3><div class="layer eli5"><p class="gist"><strong>두 번 연속 같은 단일 키를 읽고, 직전에 모든 키를 뗀 것이 확인됐을 때 한 번만 입력해요.</strong></p><p>버튼은 누르면 0이므로 <code>~pb</code>로 뒤집어요. 이 값은 클록과 무관하게 바뀌므로 두 레지스터 <code>meta → sync</code>를 거쳐 동기화해요. 이어서 10 ms마다 현재 값과 직전 샘플을 비교해 접점이 잠깐 튀는 영향을 줄여요.</p></div><div class="layer formal"><table><thead><tr><th>10 ms 샘플의 변화</th><th>armed와 출력</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>모두 뗌 → 모두 뗌</td><td>armed=1</td><td>새 누름을 받을 준비가 돼요.</td></tr><tr><td>키 1 → 키 1</td><td>armed=0, 유효 펄스 1회</td><td>안정되고 한 비트만 1이에요.</td></tr><tr><td>키 1을 계속 유지</td><td>추가 펄스 없음</td><td>armed가 이미 0이에요.</td></tr><tr><td>모두 뗌 → 모두 뗌</td><td>armed=1</td><td>그다음 누름을 받을 수 있어요.</td></tr></tbody></table><p>여러 키가 안정적으로 함께 눌리면 유효 펄스 없이 armed를 내려요. 모두 뗀 상태를 다시 확인해야 해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>10 ms는 샘플 간격이에요. 유효 펄스의 폭은 50 MHz 한 주기인 20 ns예요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>두 번 연속 같은 단일 키를 읽고, 직전에 모든 키를 뗀 것이 확인됐을 때 한 번만 입력해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">여러 키가 안정적으로 함께 눌리면 유효 펄스 없이 armed를 내려요. 모두 뗀 상태를 다시 확인해야 해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>10 ms는 샘플 간격이에요. 유효 펄스의 폭은 50 MHz 한 주기인 20 ns예요.</li></ul></div></article><article class="topic" id="t-buffer"><h3>입력한 0과 빈자리는 어떻게 구별할까요?</h3><div class="layer eli5"><p class="gist"><strong>숫자 여섯 개는 24비트 pw_in에, 실제로 입력한 자릿수는 len에 따로 담아요.</strong></p><p>한 숫자를 4비트로 표현해요. 첫 숫자는 맨 왼쪽 네 비트에 쓰고 빈자리는 0으로 둬요. 그래서 숫자 값만 보면 1234와 12340을 구별할 수 없어요.</p></div><div class="layer formal"><table><thead><tr><th>입력 예</th><th>pw_in (16진수) / len</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>1234</td><td>123400 / 4</td><td>뒤의 두 칸은 비어 있어요.</td></tr><tr><td>이어서 0</td><td>123400 / 5</td><td>다섯째 자리에 실제 0이 들어갔어요.</td></tr><tr><td>이어서 BS</td><td>123400 / 4</td><td>마지막 숫자 한 자리만 지워요.</td></tr><tr><td>CLR</td><td>000000 / 0</td><td>버퍼 전체와 길이를 지워요.</td></tr></tbody></table><p>이미 여섯 자리가 찼을 때 숫자를 더 누르면 맨 앞 숫자를 버려요. 123456 다음에 7을 누르면 234567이 남아요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>빈자리는 화면에 대시로 떠요. 표시 회로는 각 위치와 len을 비교해 실제 숫자 0과 대시를 구분해요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>숫자 여섯 개는 24비트 pw_in에, 실제로 입력한 자릿수는 len에 따로 담아요.</li></ul><p class="sum-label">이유</p><p class="sum-why">이미 여섯 자리가 찼을 때 숫자를 더 누르면 맨 앞 숫자를 버려요. 123456 다음에 7을 누르면 234567이 남아요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>빈자리는 화면에 대시로 떠요. 표시 회로는 각 위치와 len을 비교해 실제 숫자 0과 대시를 구분해요.</li></ul></div></article><article class="topic" id="t-check"><h3>허수 입력은 어디까지 허용할까요?</h3><div class="layer eli5"><p class="gist"><strong>OK를 누르면 S_IDLE에서 S_CHECK로 옮겨, 마지막 여섯 자리 안에 등록 번호가 연속해서 들어 있는지 검사해요.</strong></p><p>등록 번호는 4~6자리예요. <code>contains</code>는 시작 위치를 바꾸어 보면서 등록 길이만큼의 숫자만 비교해요. 비교할 끝 위치가 실제 입력 길이를 넘으면 그 후보는 건너뛰어요.</p></div><div class="layer formal"><table><thead><tr><th>기본 번호 1234로 검사</th><th>결과</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>912348</td><td>인증 성공</td><td>두 번째 자리부터 1234가 연속해요.</td></tr><tr><td>129234</td><td>인증 실패</td><td>1, 2와 뒤의 3, 4 사이에 다른 숫자가 있어요.</td></tr><tr><td>1234567</td><td>인증 실패</td><td>OK를 누를 때 남은 234567에는 1234가 없어요.</td></tr></tbody></table><p>네 자리 번호가 여섯 자리 안에 들어갈 시작점은 최대 세 곳이에요. 후보를 왼쪽으로 맞춘 뒤 등록 길이만큼 마스크를 씌워 비교해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>번호를 바꾸는 재확인에서는 허수를 허용하지 않아요. 첫 입력과 두 번째 입력의 값과 길이가 모두 같아야 해요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>OK를 누르면 S_IDLE에서 S_CHECK로 옮겨, 마지막 여섯 자리 안에 등록 번호가 연속해서 들어 있는지 검사해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">네 자리 번호가 여섯 자리 안에 들어갈 시작점은 최대 세 곳이에요. 후보를 왼쪽으로 맞춘 뒤 등록 길이만큼 마스크를 씌워 비교해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>번호를 바꾸는 재확인에서는 허수를 허용하지 않아요. 첫 입력과 두 번째 입력의 값과 길이가 모두 같아야 해요.</li></ul></div></article><article class="topic" id="t-owner"><h3>주인 번호는 어느 순간에 바뀔까요?</h3><div class="layer eli5"><p class="gist"><strong>새 번호는 두 번째 OK에서 재입력이 일치해야 저장돼요.</strong></p><p>주인 권한으로 열린 상태(S_OPEN)에서 CHG를 누르면 새 번호 입력(S_NEW_PW)으로 들어가요. 첫 OK에서 길이가 4 이상이고 기존 번호와 다르면 임시 값 first와 길이 first_len에 보관해요.</p></div><div class="layer formal"><table><thead><tr><th>다음 조작</th><th>도착 상태·표시</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>기존 번호를 그대로 넣고 OK</td><td>S_MSG → SAME → S_OPEN</td><td>길이와 값이 모두 같아서 변경할 필요가 없어요.</td></tr><tr><td>새 번호를 입력하고 첫 OK가 통과</td><td>S_NEW_CONFIRM</td><td>다시 입력할 버퍼만 비우고 첫 값을 보관해요.</td></tr><tr><td>재입력 후 OK, 두 값 일치</td><td>S_MSG → 완료 → S_IDLE</td><td>저장 번호를 바꾸고 방문자 번호를 무효화해요.</td></tr><tr><td>재입력 후 OK, 서로 다름</td><td>S_MSG → 오류 → S_OPEN</td><td>기존 번호를 유지해요.</td></tr></tbody></table><p>입력이나 재확인 도중 CHG를 다시 누르면 열린 상태로 돌아가요. 저장 시점을 마지막으로 미뤄 두 단계 모두 취소할 수 있어요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>CLR은 입력한 숫자만 지워요. 번호 변경 절차에서 빠져나가는 키는 CHG예요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>새 번호는 두 번째 OK에서 재입력이 일치해야 저장돼요.</li></ul><p class="sum-label">이유</p><p class="sum-why">입력이나 재확인 도중 CHG를 다시 누르면 열린 상태로 돌아가요. 저장 시점을 마지막으로 미뤄 두 단계 모두 취소할 수 있어요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>CLR은 입력한 숫자만 지워요. 번호 변경 절차에서 빠져나가는 키는 CHG예요.</li></ul></div></article><article class="topic" id="t-guest"><h3>방문자 번호는 언제 소모될까요?</h3><div class="layer eli5"><p class="gist"><strong>방문자 번호만 일치해 문이 열릴 때 유효 비트 guest_valid를 0으로 내려요.</strong></p><p>주인이 문을 열고 GST를 누르면 방문자 등록 상태(S_GUEST_PW)예요. 4~6자리를 넣고 OK를 누르면 등록돼요. 주인 번호가 연속해서 포함된 값은 거부하고, 빈 입력으로 OK를 누르면 이전 방문자 번호를 지워요.</p></div><div class="layer formal"><table><thead><tr><th>주인 1234 · 방문자 3456</th><th>인증 결과</th><th>방문자 번호의 다음 상태</th></tr></thead><tbody><tr><td>123456 + OK</td><td>두 번호 모두 일치해 주인으로 열려요.</td><td>계속 유효해요.</td></tr><tr><td>문을 닫고 3456 + OK</td><td>방문자로 열리고 오른쪽에 G가 떠요.</td><td>이때 소모돼요.</td></tr><tr><td>문을 닫고 다시 3456 + OK</td><td>인증에 실패해요.</td><td>새로 등록해야 해요.</td></tr></tbody></table><p>두 조건이 함께 참일 때는 주인을 우선해요. 방문자로 열렸으면 OK로 닫을 수 있고 관리 키는 무시해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>방문자가 문을 닫는 순간에 소모되는 것이 아니에요. 인증 성공을 처리하는 클록에서 이미 유효 비트가 내려가요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>방문자 번호만 일치해 문이 열릴 때 유효 비트 guest_valid를 0으로 내려요.</li></ul><p class="sum-label">이유</p><p class="sum-why">두 조건이 함께 참일 때는 주인을 우선해요. 방문자로 열렸으면 OK로 닫을 수 있고 관리 키는 무시해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>방문자가 문을 닫는 순간에 소모되는 것이 아니에요. 인증 성공을 처리하는 클록에서 이미 유효 비트가 내려가요.</li></ul></div></article><article class="topic" id="t-lock"><h3>세 번째 오답 뒤에는 얼마나 기다릴까요?</h3><div class="layer eli5"><p class="gist"><strong>연속 세 번째 오답에서 즉시 S_LOCK에 들어가요. 잠금 시간은 기본 설정에서 10초, 20초, 40초 순으로 늘어요.</strong></p><p>첫째와 둘째 오답은 1.5초 동안 오류 메시지를 보여 줘요. 빈 입력도 실패에 들어가며 이때 메시지는 nonE예요. 세 번째 검사에서는 저장된 실패 횟수 fail이 이미 2라서 오류 메시지 단계를 건너뛰어요.</p></div><div class="layer formal"><table><thead><tr><th>잠금 중 사건</th><th>동작</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>첫 잠금에 진입</td><td>10에서 시작</td><td>현재 단계로 시간을 고른 후 다음 단계를 올려요.</td></tr><tr><td>10에서 1초 경과</td><td>09 표시</td><td>일의 자리가 0이면 십의 자리에서 빌려 와요.</td></tr><tr><td>01에서 1초 경과</td><td>S_IDLE, fail=0</td><td>새 입력을 받되 잠금 단계는 유지해요.</td></tr><tr><td>이후 인증 성공</td><td>fail=0, level=0</td><td>다음 잠금은 다시 10초예요.</td></tr></tbody></table><p>잠금 중에는 모든 키를 무시해요. 성공 없이 실패를 반복할 때 40초에 이르면 다음 잠금도 40초예요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>첫 두 잠금의 시연 사진은 9초와 19초부터 남아 있어요. 사진의 잔여값과 RTL에 설정된 시작 시간을 구별해야 해요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>연속 세 번째 오답에서 즉시 S_LOCK에 들어가요. 잠금 시간은 기본 설정에서 10초, 20초, 40초 순으로 늘어요.</li></ul><p class="sum-label">이유</p><p class="sum-why">잠금 중에는 모든 키를 무시해요. 성공 없이 실패를 반복할 때 40초에 이르면 다음 잠금도 40초예요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>첫 두 잠금의 시연 사진은 9초와 19초부터 남아 있어요. 사진의 잔여값과 RTL에 설정된 시작 시간을 구별해야 해요.</li></ul></div></article><article class="topic" id="t-display"><h3>여섯 자리가 어떻게 동시에 켜져 보일까요?</h3><div class="layer eli5"><p class="gist"><strong>여섯 자리가 획 신호를 공유해서, 한 번에 한 자리씩 빠르게 골라 켜요.</strong></p><p>display_ctrl은 상태에 따라 여섯 글자를 5비트씩 골라 30비트 chars를 만들어요. seg_driver는 현재 위치의 글자를 일곱 획과 소수점 패턴으로 바꿔요. 예를 들어 숫자 1은 b와 c만 켜므로 fnd_d는 0x06이에요.</p></div><div class="layer formal"><table><thead><tr><th>자리 전환 순서</th><th>핀에 보이는 값</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>1 ms 틱 도착</td><td>fnd_s=111111, fnd_d=0x00</td><td>자리를 바꾸기 전에 모두 꺼요.</td></tr><tr><td>50 μs 뒤 맨 왼쪽에 1 표시</td><td>fnd_s=011111, fnd_d=0x06</td><td>왼쪽 선택선만 0, b와 c만 1이에요.</td></tr><tr><td>다음 1 ms 틱</td><td>다음 자리 차례</td><td>여섯 자리 한 바퀴는 6 ms, 약 167 Hz예요.</td></tr></tbody></table><p>자리와 획을 2,500클록 동안 함께 끄는 공백을 둬요. 앞 글자가 다음 자리에 잠깐 비치는 잔상을 줄이기 위해서예요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>자리 선택 fnd_s는 0일 때 켜지고, 획 데이터 fnd_d는 1일 때 켜져요. 두 출력의 극성이 서로 달라요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>여섯 자리가 획 신호를 공유해서, 한 번에 한 자리씩 빠르게 골라 켜요.</li></ul><p class="sum-label">이유</p><p class="sum-why">자리와 획을 2,500클록 동안 함께 끄는 공백을 둬요. 앞 글자가 다음 자리에 잠깐 비치는 잔상을 줄이기 위해서예요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>자리 선택 fnd_s는 0일 때 켜지고, 획 데이터 fnd_d는 1일 때 켜져요. 두 출력의 극성이 서로 달라요.</li></ul></div></article><article class="topic" id="t-pin"><h3>핀맵에서 숫자 1의 경로를 찾아봐요</h3><div class="layer eli5"><p class="gist"><strong>핀맵은 Verilog 최상위 포트의 각 비트와 FPGA 패키지 핀을 일대일로 연결해요.</strong></p><p>이 프로젝트는 16개 푸시버튼을 써요. 숫자 1 한 번을 예로 들면 C8 핀에서 시작해 입력 처리와 FSM을 거치고, 표시기를 스캔하는 동안 L13과 두 획 핀에서 결과를 확인할 수 있어요.</p></div><div class="layer formal"><table><thead><tr><th>보드 신호</th><th>포트 ↔ 패키지 핀</th><th>역할</th></tr></thead><tbody><tr><td>50 MHz 클록</td><td>clock_50m ↔ R8</td><td>입력과 표시 모두의 시간 기준이에요.</td></tr><tr><td>숫자 1 / OK</td><td>pb[0] ↔ C8 / pb[12] ↔ C11</td><td>각 버튼을 누르면 그 핀이 0이 돼요.</td></tr><tr><td>맨 왼쪽 자리</td><td>fnd_s[5] ↔ L13</td><td>스캔할 때 0으로 내려 이 자리를 골라요.</td></tr><tr><td>숫자 1의 두 획</td><td>fnd_d[1] ↔ K16 / fnd_d[2] ↔ R16</td><td>b, c에 1을 보내요.</td></tr></tbody></table><p>Quartus의 door_lock.qsf에서 포트 이름과 비트 번호까지 맞춰요. key_decode가 물리 버튼 번호를 기능으로 바꾸는 작업은 그다음이에요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>표시가 뒤집혔다면 자리 순서 fnd_s와 획 순서 fnd_d를 따로 확인해요. 획 비트의 순서는 상위부터 dp, g, f, e, d, c, b, a예요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>핀맵은 Verilog 최상위 포트의 각 비트와 FPGA 패키지 핀을 일대일로 연결해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">Quartus의 door_lock.qsf에서 포트 이름과 비트 번호까지 맞춰요. key_decode가 물리 버튼 번호를 기능으로 바꾸는 작업은 그다음이에요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>표시가 뒤집혔다면 자리 순서 fnd_s와 획 순서 fnd_d를 따로 확인해요. 획 비트의 순서는 상위부터 dp, g, f, e, d, c, b, a예요.</li></ul></div></article><article class="topic" id="t-debug"><h3>설계를 고친 이유를 어떻게 설명할까요?</h3><div class="layer eli5"><p class="gist"><strong>처음 동작, 문제가 드러난 입력, 바꾼 조건, 다시 기대하는 결과를 한 사례로 연결해요.</strong></p><p>번호 변경을 취소하고 싶은 상황을 떠올려 보세요. 처음에는 CLR로 숫자를 전부 지워도 회로가 새 번호를 기다렸어요. 원인은 입력 버퍼만 비웠기 때문이에요. 변경 중 CHG를 다시 누르면 S_OPEN으로 돌아가도록 상태 전이를 추가했어요.</p></div><div class="layer formal"><table><thead><tr><th>다시 확인할 사례</th><th>관찰할 결과</th><th>확인하는 설계 결정</th></tr></thead><tbody><tr><td>새 번호 첫 입력 후 CHG</td><td>열림 복귀, 기존 번호로 인증 가능</td><td>저장 전 취소가 가능해요.</td></tr><tr><td>현재 번호를 새 번호로 입력하고 OK</td><td>재확인 전에 SAME 표시</td><td>첫 OK에서 값과 길이를 비교해요.</td></tr><tr><td>주인 1234와 방문자 3456 등록 후 123456으로 인증</td><td>주인으로 열림</td><td>두 번호가 겹치면 주인을 우선해요.</td></tr></tbody></table><p>두 번호가 함께 일치하는 입력은 보드에서도 주인 권한으로 열리는 것을 확인했어요. 반면 표시기의 50 μs 공백은 설계 단계에서 예상한 잔상을 줄이려고 넣은 값이에요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>잠금 시간을 실측하려면 잠금 진입부터 해제까지 연속된 시각 기록이 필요해요. 중간에 찍힌 사진만으로 전체 지속 시간을 계산할 수 없어요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>처음 동작, 문제가 드러난 입력, 바꾼 조건, 다시 기대하는 결과를 한 사례로 연결해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">두 번호가 함께 일치하는 입력은 보드에서도 주인 권한으로 열리는 것을 확인했어요. 반면 표시기의 50 μs 공백은 설계 단계에서 예상한 잔상을 줄이려고 넣은 값이에요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>잠금 시간을 실측하려면 잠금 진입부터 해제까지 연속된 시각 기록이 필요해요. 중간에 찍힌 사진만으로 전체 지속 시간을 계산할 수 없어요.</li></ul></div></article></section>
+  </main>
+  <footer><a href="도어락_구두평가.html">도어락 구두평가 연습하기</a></footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 핵심 식과 용어가 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      // 푼 기록은 탭(세션) 단위로만 유지: 뒤로가기·새로고침엔 남고, 창을 닫고 다시 열면 초기화
+      const tabStore = {
+        get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          let id;
+          try { id = decodeURIComponent(a.getAttribute('href').slice(1)); } catch (e) { return; }
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(tabStore.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          tabStore.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 정적으로 생성한 토픽 목록을 화면과 연결한다
+      const links = Array.from(toc.querySelectorAll('.toc-list a'));
+      const tocLinks = screens.map((s) => links.find((a) => a.getAttribute('href') === '#' + s.id));
+
+      function indexFor(hash) {
+        let id;
+        try { id = decodeURIComponent((hash || '').replace(/^#/, '')); } catch (e) { return { i: 0 }; }
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) {
+          for (let d = target.closest('details'); d && main.contains(d); d = d.parentElement.closest('details')) d.open = true;
+          target.scrollIntoView({ block: 'start' });
+        }
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .equation-card, .table-card, .katex-display, .table-wrap, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>
