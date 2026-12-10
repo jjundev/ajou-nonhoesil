@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>디지털 도어락 설계설명</title>
-  <meta name="description" content="FPGA 디지털 도어락의 입력, 인증, 잠금, 표시 회로">
+  <meta name="description" content="실제 FPGA 디지털 도어락의 작동 방식(키 조작, 인증, 변경, 방문자, 잠금)과 핵심 SW·회로 구조">
   <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="stylesheet" href="../.vendor/pretendard/pretendard.css">
   <style>
@@ -441,16 +441,417 @@
           <h2 id="panel-left-title">목차</h2>
           <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
         </div>
-        <nav class="toc" aria-label="이 페이지 목차"><ol class="toc-list"><li><a href="#t-start">왜 이 회로를 쓰는지 먼저 알아봐요</a></li><li><a href="#t-path">키를 누르면 어느 모듈을 지나갈까요?</a></li><li><a href="#t-clock">시간이 다른 동작을 한 클록으로 맞춰요</a></li><li><a href="#t-key">길게 눌러도 왜 한 글자만 들어갈까요?</a></li><li><a href="#t-buffer">입력한 0과 빈자리는 어떻게 구별할까요?</a></li><li><a href="#t-check">허수 입력은 어디까지 허용할까요?</a></li><li><a href="#t-owner">주인 번호는 어느 순간에 바뀔까요?</a></li><li><a href="#t-guest">방문자 번호는 언제 소모될까요?</a></li><li><a href="#t-lock">세 번째 오답 뒤에는 얼마나 기다릴까요?</a></li><li><a href="#t-display">여섯 자리가 어떻게 동시에 켜져 보일까요?</a></li><li><a href="#t-pin">핀맵에서 숫자 1의 경로를 찾아봐요</a></li><li><a href="#t-debug">설계를 고친 이유를 어떻게 설명할까요?</a></li></ol></nav>
+        <nav class="toc" aria-label="이 페이지 목차"><ol class="toc-list"><li><a href="#t-start">도어락 한눈에 보기: 키 배치와 화면 표시</a></li><li><a href="#t-buffer">숫자 입력·편집과 문 열고 닫기</a></li><li><a href="#t-check">허수 입력은 어디까지 허용될까요?</a></li><li><a href="#t-owner">주인 비밀번호 변경과 기본값 초기화</a></li><li><a href="#t-guest">일회용 방문자 번호와 권한 구분</a></li><li><a href="#t-lock">연속 오답과 단계별 잠금</a></li><li><a href="#t-path">[SW 핵심] 회로 구조와 버튼 입력 안정화</a></li><li><a href="#t-display">[SW 핵심] 7세그먼트 표시와 보드 핀맵</a></li><li><a href="#t-debug">[SW 핵심] 설계 보완과 실물 검증 포인트</a></li></ol></nav>
       </div>
     </aside>
     <div class="content">
   <main>
     <div class="hero">
       <h1>디지털 도어락 설계설명</h1>
-      <p>숫자 1을 누른 뒤 어느 신호가 바뀔까요? 버튼 입력부터 인증과 7세그먼트 표시까지 우리 조의 회로를 따라가요.</p>
+      <p>우리가 만든 FPGA 도어락은 실제로 어떻게 작동할까요? 키 조작과 화면 표시 중심의 동작 규칙부터, 뒷단의 핵심 SW·회로 구조까지 한눈에 정리해요.</p>
     </div>
-<section><article class="topic" id="t-start"><h3>왜 이 회로를 쓰는지 먼저 알아봐요</h3><div class="layer eli5"><p class="gist"><strong>같은 OK 키라도 문이 닫혀 있을 때는 인증을 요청하고, 열려 있을 때는 문을 닫아요.</strong></p><p>숫자 1, 2, 3, 4를 차례로 누르면 마지막 순간에는 4번 키만 눌려 있어요. 도어락이 번호 전체를 알아보려면 앞서 누른 숫자를 기억해야 해요. 또 OK를 해석하려면 지금 문이 어떤 상태인지도 기억해야 해요.</p><p>전원을 켠 뒤 기본 번호 1234를 입력하면 표시가 <code>1234--</code>가 돼요. OK를 누르면 번호를 검사하고, 일치하면 여섯 자리 표시기에 <code>OPEn</code>이 떠요.</p></div><div class="layer formal"><p>입력 버퍼는 입력한 숫자를, 상태 레지스터는 다음 키를 어떻게 해석할지를 기억해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>이 설계에서 열림을 확인하는 출력은 7세그먼트 표시예요. 최상위 모듈에는 문을 움직이는 모터 출력이 없어요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>같은 OK 키라도 문이 닫혀 있을 때는 인증을 요청하고, 열려 있을 때는 문을 닫아요.</li></ul><p class="sum-label">이유</p><p class="sum-why">입력 버퍼는 입력한 숫자를, 상태 레지스터는 다음 키를 어떻게 해석할지를 기억해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>이 설계에서 열림을 확인하는 출력은 7세그먼트 표시예요. 최상위 모듈에는 문을 움직이는 모터 출력이 없어요.</li></ul></div></article><article class="topic" id="t-path"><h3>키를 누르면 어느 모듈을 지나갈까요?</h3><div class="layer eli5"><p class="gist"><strong>최상위 모듈 door_lock은 키를 읽는 회로, 인증하는 회로, 표시하는 회로의 포트를 연결해요.</strong></p><p>버튼 번호와 사용자가 입력한 숫자는 서로 다른 값이에요. 예를 들어 물리 버튼 <code>pb[0]</code>은 숫자 1이에요. 아래 순서대로 한 번의 입력을 따라가 보세요.</p></div><div class="layer formal"><figure class="figure"><svg role="img" aria-label="도어락의 다섯 모듈을 위에서 아래로 이은 신호 흐름" viewBox="0 0 320 228" style="width:100%;max-width:320px;display:block;margin:auto;color:var(--ink)"><title>버튼 입력부터 표시기까지의 신호 흐름</title><rect x="5" y="2" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="25" fill="currentColor" font-size="18">key_input</text><text x="300" y="25" text-anchor="end" fill="currentColor" font-size="18">버튼 위치</text><path d="M160 36v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="49" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="72" fill="currentColor" font-size="18">key_decode</text><text x="300" y="72" text-anchor="end" fill="currentColor" font-size="18">키 의미</text><path d="M160 83v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="96" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="119" fill="currentColor" font-size="18">door_fsm</text><text x="300" y="119" text-anchor="end" fill="currentColor" font-size="18">상태·버퍼</text><path d="M160 130v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="143" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="166" fill="currentColor" font-size="18">display_ctrl</text><text x="300" y="166" text-anchor="end" fill="currentColor" font-size="18">여섯 글자</text><path d="M160 177v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/><rect x="5" y="190" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="213" fill="currentColor" font-size="18">seg_driver</text><text x="300" y="213" text-anchor="end" fill="currentColor" font-size="18">자리·획</text></svg></figure><table><thead><tr><th>담당 모듈</th><th>다음 모듈로 건네는 값</th><th>왜 필요한가요?</th></tr></thead><tbody><tr><td>key_input</td><td>raw_valid, key_code=0</td><td>안정된 한 번의 누름과 버튼 위치를 알려 줘요.</td></tr><tr><td>key_decode</td><td>key_valid, key=1</td><td>버튼 위치를 숫자나 기능 키로 번역해요.</td></tr><tr><td>door_fsm</td><td>state, pw_in, len 등</td><td>유효한 숫자를 저장하고 현재 상태를 기억해요.</td></tr><tr><td>display_ctrl</td><td>chars[29:0]</td><td>여섯 자리에 보여 줄 글자를 골라요.</td></tr><tr><td>seg_driver</td><td>fnd_s, fnd_d</td><td>한 자리와 그 자리에 켤 획을 선택해요.</td></tr></tbody></table><p>문자를 고르는 회로와 실제 핀을 구동하는 회로를 나눠서, 인증 로직은 표시기의 스캔 순서를 몰라도 돼요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>key는 4비트 값이에요. FSM은 키를 받는 상태에서 key_valid가 1일 때만 이 값을 새 입력으로 써요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>최상위 모듈 door_lock은 키를 읽는 회로, 인증하는 회로, 표시하는 회로의 포트를 연결해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">문자를 고르는 회로와 실제 핀을 구동하는 회로를 나눠서, 인증 로직은 표시기의 스캔 순서를 몰라도 돼요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>key는 4비트 값이에요. FSM은 키를 받는 상태에서 key_valid가 1일 때만 이 값을 새 입력으로 써요.</li></ul></div></article><article class="topic" id="t-clock"><h3>시간이 다른 동작을 한 클록으로 맞춰요</h3><div class="layer eli5"><p class="gist"><strong>50 MHz 클록 하나를 쓰고, 키 샘플링과 표시 자리 전환에만 주기적인 허가 신호를 줘요.</strong></p><p>클록 한 주기는 20 ns예요. <code>por</code>는 전원 인가 뒤 처음 65,536주기(약 1.31 ms) 동안 리셋을 걸어요. 이때 FSM은 대기 상태, 기본 번호 1234, 실패 횟수 0으로 시작해요.</p></div><div class="layer formal"><table><thead><tr><th>tick_gen 출력</th><th>50 MHz에서의 간격</th><th>쓰는 곳</th></tr></thead><tbody><tr><td>tick_10ms</td><td>500,000주기 = 10 ms</td><td>key_input이 버튼 값을 샘플링해요.</td></tr><tr><td>tick_1k</td><td>50,000주기 = 1 ms</td><td>seg_driver가 다음 표시 자리로 옮겨요.</td></tr></tbody></table><p>각 틱은 50 MHz의 한 주기만 1이에요. 레지스터는 같은 클록의 상승 에지에서 갱신돼요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>열린 상태의 RST 키는 주인 번호를 기본값으로 되돌리고 방문자 번호를 지우는 명령이에요. 전원 인가 리셋과 경로가 달라요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>50 MHz 클록 하나를 쓰고, 키 샘플링과 표시 자리 전환에만 주기적인 허가 신호를 줘요.</li></ul><p class="sum-label">이유</p><p class="sum-why">각 틱은 50 MHz의 한 주기만 1이에요. 레지스터는 같은 클록의 상승 에지에서 갱신돼요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>열린 상태의 RST 키는 주인 번호를 기본값으로 되돌리고 방문자 번호를 지우는 명령이에요. 전원 인가 리셋과 경로가 달라요.</li></ul></div></article><article class="topic" id="t-key"><h3>길게 눌러도 왜 한 글자만 들어갈까요?</h3><div class="layer eli5"><p class="gist"><strong>두 번 연속 같은 단일 키를 읽고, 직전에 모든 키를 뗀 것이 확인됐을 때 한 번만 입력해요.</strong></p><p>버튼은 누르면 0이므로 <code>~pb</code>로 뒤집어요. 이 값은 클록과 무관하게 바뀌므로 두 레지스터 <code>meta → sync</code>를 거쳐 동기화해요. 이어서 10 ms마다 현재 값과 직전 샘플을 비교해 접점이 잠깐 튀는 영향을 줄여요.</p></div><div class="layer formal"><table><thead><tr><th>10 ms 샘플의 변화</th><th>armed와 출력</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>모두 뗌 → 모두 뗌</td><td>armed=1</td><td>새 누름을 받을 준비가 돼요.</td></tr><tr><td>키 1 → 키 1</td><td>armed=0, 유효 펄스 1회</td><td>안정되고 한 비트만 1이에요.</td></tr><tr><td>키 1을 계속 유지</td><td>추가 펄스 없음</td><td>armed가 이미 0이에요.</td></tr><tr><td>모두 뗌 → 모두 뗌</td><td>armed=1</td><td>그다음 누름을 받을 수 있어요.</td></tr></tbody></table><p>여러 키가 안정적으로 함께 눌리면 유효 펄스 없이 armed를 내려요. 모두 뗀 상태를 다시 확인해야 해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>10 ms는 샘플 간격이에요. 유효 펄스의 폭은 50 MHz 한 주기인 20 ns예요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>두 번 연속 같은 단일 키를 읽고, 직전에 모든 키를 뗀 것이 확인됐을 때 한 번만 입력해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">여러 키가 안정적으로 함께 눌리면 유효 펄스 없이 armed를 내려요. 모두 뗀 상태를 다시 확인해야 해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>10 ms는 샘플 간격이에요. 유효 펄스의 폭은 50 MHz 한 주기인 20 ns예요.</li></ul></div></article><article class="topic" id="t-buffer"><h3>입력한 0과 빈자리는 어떻게 구별할까요?</h3><div class="layer eli5"><p class="gist"><strong>숫자 여섯 개는 24비트 pw_in에, 실제로 입력한 자릿수는 len에 따로 담아요.</strong></p><p>한 숫자를 4비트로 표현해요. 첫 숫자는 맨 왼쪽 네 비트에 쓰고 빈자리는 0으로 둬요. 그래서 숫자 값만 보면 1234와 12340을 구별할 수 없어요.</p></div><div class="layer formal"><table><thead><tr><th>입력 예</th><th>pw_in (16진수) / len</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>1234</td><td>123400 / 4</td><td>뒤의 두 칸은 비어 있어요.</td></tr><tr><td>이어서 0</td><td>123400 / 5</td><td>다섯째 자리에 실제 0이 들어갔어요.</td></tr><tr><td>이어서 BS</td><td>123400 / 4</td><td>마지막 숫자 한 자리만 지워요.</td></tr><tr><td>CLR</td><td>000000 / 0</td><td>버퍼 전체와 길이를 지워요.</td></tr></tbody></table><p>이미 여섯 자리가 찼을 때 숫자를 더 누르면 맨 앞 숫자를 버려요. 123456 다음에 7을 누르면 234567이 남아요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>빈자리는 화면에 대시로 떠요. 표시 회로는 각 위치와 len을 비교해 실제 숫자 0과 대시를 구분해요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>숫자 여섯 개는 24비트 pw_in에, 실제로 입력한 자릿수는 len에 따로 담아요.</li></ul><p class="sum-label">이유</p><p class="sum-why">이미 여섯 자리가 찼을 때 숫자를 더 누르면 맨 앞 숫자를 버려요. 123456 다음에 7을 누르면 234567이 남아요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>빈자리는 화면에 대시로 떠요. 표시 회로는 각 위치와 len을 비교해 실제 숫자 0과 대시를 구분해요.</li></ul></div></article><article class="topic" id="t-check"><h3>허수 입력은 어디까지 허용할까요?</h3><div class="layer eli5"><p class="gist"><strong>OK를 누르면 S_IDLE에서 S_CHECK로 옮겨, 마지막 여섯 자리 안에 등록 번호가 연속해서 들어 있는지 검사해요.</strong></p><p>등록 번호는 4~6자리예요. <code>contains</code>는 시작 위치를 바꾸어 보면서 등록 길이만큼의 숫자만 비교해요. 비교할 끝 위치가 실제 입력 길이를 넘으면 그 후보는 건너뛰어요.</p></div><div class="layer formal"><table><thead><tr><th>기본 번호 1234로 검사</th><th>결과</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>912348</td><td>인증 성공</td><td>두 번째 자리부터 1234가 연속해요.</td></tr><tr><td>129234</td><td>인증 실패</td><td>1, 2와 뒤의 3, 4 사이에 다른 숫자가 있어요.</td></tr><tr><td>1234567</td><td>인증 실패</td><td>OK를 누를 때 남은 234567에는 1234가 없어요.</td></tr></tbody></table><p>네 자리 번호가 여섯 자리 안에 들어갈 시작점은 최대 세 곳이에요. 후보를 왼쪽으로 맞춘 뒤 등록 길이만큼 마스크를 씌워 비교해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>번호를 바꾸는 재확인에서는 허수를 허용하지 않아요. 첫 입력과 두 번째 입력의 값과 길이가 모두 같아야 해요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>OK를 누르면 S_IDLE에서 S_CHECK로 옮겨, 마지막 여섯 자리 안에 등록 번호가 연속해서 들어 있는지 검사해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">네 자리 번호가 여섯 자리 안에 들어갈 시작점은 최대 세 곳이에요. 후보를 왼쪽으로 맞춘 뒤 등록 길이만큼 마스크를 씌워 비교해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>번호를 바꾸는 재확인에서는 허수를 허용하지 않아요. 첫 입력과 두 번째 입력의 값과 길이가 모두 같아야 해요.</li></ul></div></article><article class="topic" id="t-owner"><h3>주인 번호는 어느 순간에 바뀔까요?</h3><div class="layer eli5"><p class="gist"><strong>새 번호는 두 번째 OK에서 재입력이 일치해야 저장돼요.</strong></p><p>주인 권한으로 열린 상태(S_OPEN)에서 CHG를 누르면 새 번호 입력(S_NEW_PW)으로 들어가요. 첫 OK에서 길이가 4 이상이고 기존 번호와 다르면 임시 값 first와 길이 first_len에 보관해요.</p></div><div class="layer formal"><table><thead><tr><th>다음 조작</th><th>도착 상태·표시</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>기존 번호를 그대로 넣고 OK</td><td>S_MSG → SAME → S_OPEN</td><td>길이와 값이 모두 같아서 변경할 필요가 없어요.</td></tr><tr><td>새 번호를 입력하고 첫 OK가 통과</td><td>S_NEW_CONFIRM</td><td>다시 입력할 버퍼만 비우고 첫 값을 보관해요.</td></tr><tr><td>재입력 후 OK, 두 값 일치</td><td>S_MSG → 완료 → S_IDLE</td><td>저장 번호를 바꾸고 방문자 번호를 무효화해요.</td></tr><tr><td>재입력 후 OK, 서로 다름</td><td>S_MSG → 오류 → S_OPEN</td><td>기존 번호를 유지해요.</td></tr></tbody></table><p>입력이나 재확인 도중 CHG를 다시 누르면 열린 상태로 돌아가요. 저장 시점을 마지막으로 미뤄 두 단계 모두 취소할 수 있어요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>CLR은 입력한 숫자만 지워요. 번호 변경 절차에서 빠져나가는 키는 CHG예요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>새 번호는 두 번째 OK에서 재입력이 일치해야 저장돼요.</li></ul><p class="sum-label">이유</p><p class="sum-why">입력이나 재확인 도중 CHG를 다시 누르면 열린 상태로 돌아가요. 저장 시점을 마지막으로 미뤄 두 단계 모두 취소할 수 있어요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>CLR은 입력한 숫자만 지워요. 번호 변경 절차에서 빠져나가는 키는 CHG예요.</li></ul></div></article><article class="topic" id="t-guest"><h3>방문자 번호는 언제 소모될까요?</h3><div class="layer eli5"><p class="gist"><strong>방문자 번호만 일치해 문이 열릴 때 유효 비트 guest_valid를 0으로 내려요.</strong></p><p>주인이 문을 열고 GST를 누르면 방문자 등록 상태(S_GUEST_PW)예요. 4~6자리를 넣고 OK를 누르면 등록돼요. 주인 번호가 연속해서 포함된 값은 거부하고, 빈 입력으로 OK를 누르면 이전 방문자 번호를 지워요.</p></div><div class="layer formal"><table><thead><tr><th>주인 1234 · 방문자 3456</th><th>인증 결과</th><th>방문자 번호의 다음 상태</th></tr></thead><tbody><tr><td>123456 + OK</td><td>두 번호 모두 일치해 주인으로 열려요.</td><td>계속 유효해요.</td></tr><tr><td>문을 닫고 3456 + OK</td><td>방문자로 열리고 오른쪽에 G가 떠요.</td><td>이때 소모돼요.</td></tr><tr><td>문을 닫고 다시 3456 + OK</td><td>인증에 실패해요.</td><td>새로 등록해야 해요.</td></tr></tbody></table><p>두 조건이 함께 참일 때는 주인을 우선해요. 방문자로 열렸으면 OK로 닫을 수 있고 관리 키는 무시해요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>방문자가 문을 닫는 순간에 소모되는 것이 아니에요. 인증 성공을 처리하는 클록에서 이미 유효 비트가 내려가요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>방문자 번호만 일치해 문이 열릴 때 유효 비트 guest_valid를 0으로 내려요.</li></ul><p class="sum-label">이유</p><p class="sum-why">두 조건이 함께 참일 때는 주인을 우선해요. 방문자로 열렸으면 OK로 닫을 수 있고 관리 키는 무시해요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>방문자가 문을 닫는 순간에 소모되는 것이 아니에요. 인증 성공을 처리하는 클록에서 이미 유효 비트가 내려가요.</li></ul></div></article><article class="topic" id="t-lock"><h3>세 번째 오답 뒤에는 얼마나 기다릴까요?</h3><div class="layer eli5"><p class="gist"><strong>연속 세 번째 오답에서 즉시 S_LOCK에 들어가요. 잠금 시간은 기본 설정에서 10초, 20초, 40초 순으로 늘어요.</strong></p><p>첫째와 둘째 오답은 1.5초 동안 오류 메시지를 보여 줘요. 빈 입력도 실패에 들어가며 이때 메시지는 nonE예요. 세 번째 검사에서는 저장된 실패 횟수 fail이 이미 2라서 오류 메시지 단계를 건너뛰어요.</p></div><div class="layer formal"><table><thead><tr><th>잠금 중 사건</th><th>동작</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>첫 잠금에 진입</td><td>10에서 시작</td><td>현재 단계로 시간을 고른 후 다음 단계를 올려요.</td></tr><tr><td>10에서 1초 경과</td><td>09 표시</td><td>일의 자리가 0이면 십의 자리에서 빌려 와요.</td></tr><tr><td>01에서 1초 경과</td><td>S_IDLE, fail=0</td><td>새 입력을 받되 잠금 단계는 유지해요.</td></tr><tr><td>이후 인증 성공</td><td>fail=0, level=0</td><td>다음 잠금은 다시 10초예요.</td></tr></tbody></table><p>잠금 중에는 모든 키를 무시해요. 성공 없이 실패를 반복할 때 40초에 이르면 다음 잠금도 40초예요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>첫 두 잠금의 시연 사진은 9초와 19초부터 남아 있어요. 사진의 잔여값과 RTL에 설정된 시작 시간을 구별해야 해요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>연속 세 번째 오답에서 즉시 S_LOCK에 들어가요. 잠금 시간은 기본 설정에서 10초, 20초, 40초 순으로 늘어요.</li></ul><p class="sum-label">이유</p><p class="sum-why">잠금 중에는 모든 키를 무시해요. 성공 없이 실패를 반복할 때 40초에 이르면 다음 잠금도 40초예요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>첫 두 잠금의 시연 사진은 9초와 19초부터 남아 있어요. 사진의 잔여값과 RTL에 설정된 시작 시간을 구별해야 해요.</li></ul></div></article><article class="topic" id="t-display"><h3>여섯 자리가 어떻게 동시에 켜져 보일까요?</h3><div class="layer eli5"><p class="gist"><strong>여섯 자리가 획 신호를 공유해서, 한 번에 한 자리씩 빠르게 골라 켜요.</strong></p><p>display_ctrl은 상태에 따라 여섯 글자를 5비트씩 골라 30비트 chars를 만들어요. seg_driver는 현재 위치의 글자를 일곱 획과 소수점 패턴으로 바꿔요. 예를 들어 숫자 1은 b와 c만 켜므로 fnd_d는 0x06이에요.</p></div><div class="layer formal"><table><thead><tr><th>자리 전환 순서</th><th>핀에 보이는 값</th><th>왜 이 값인가요?</th></tr></thead><tbody><tr><td>1 ms 틱 도착</td><td>fnd_s=111111, fnd_d=0x00</td><td>자리를 바꾸기 전에 모두 꺼요.</td></tr><tr><td>50 μs 뒤 맨 왼쪽에 1 표시</td><td>fnd_s=011111, fnd_d=0x06</td><td>왼쪽 선택선만 0, b와 c만 1이에요.</td></tr><tr><td>다음 1 ms 틱</td><td>다음 자리 차례</td><td>여섯 자리 한 바퀴는 6 ms, 약 167 Hz예요.</td></tr></tbody></table><p>자리와 획을 2,500클록 동안 함께 끄는 공백을 둬요. 앞 글자가 다음 자리에 잠깐 비치는 잔상을 줄이기 위해서예요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>자리 선택 fnd_s는 0일 때 켜지고, 획 데이터 fnd_d는 1일 때 켜져요. 두 출력의 극성이 서로 달라요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>여섯 자리가 획 신호를 공유해서, 한 번에 한 자리씩 빠르게 골라 켜요.</li></ul><p class="sum-label">이유</p><p class="sum-why">자리와 획을 2,500클록 동안 함께 끄는 공백을 둬요. 앞 글자가 다음 자리에 잠깐 비치는 잔상을 줄이기 위해서예요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>자리 선택 fnd_s는 0일 때 켜지고, 획 데이터 fnd_d는 1일 때 켜져요. 두 출력의 극성이 서로 달라요.</li></ul></div></article><article class="topic" id="t-pin"><h3>핀맵에서 숫자 1의 경로를 찾아봐요</h3><div class="layer eli5"><p class="gist"><strong>핀맵은 Verilog 최상위 포트의 각 비트와 FPGA 패키지 핀을 일대일로 연결해요.</strong></p><p>이 프로젝트는 16개 푸시버튼을 써요. 숫자 1 한 번을 예로 들면 C8 핀에서 시작해 입력 처리와 FSM을 거치고, 표시기를 스캔하는 동안 L13과 두 획 핀에서 결과를 확인할 수 있어요.</p></div><div class="layer formal"><table><thead><tr><th>보드 신호</th><th>포트 ↔ 패키지 핀</th><th>역할</th></tr></thead><tbody><tr><td>50 MHz 클록</td><td>clock_50m ↔ R8</td><td>입력과 표시 모두의 시간 기준이에요.</td></tr><tr><td>숫자 1 / OK</td><td>pb[0] ↔ C8 / pb[12] ↔ C11</td><td>각 버튼을 누르면 그 핀이 0이 돼요.</td></tr><tr><td>맨 왼쪽 자리</td><td>fnd_s[5] ↔ L13</td><td>스캔할 때 0으로 내려 이 자리를 골라요.</td></tr><tr><td>숫자 1의 두 획</td><td>fnd_d[1] ↔ K16 / fnd_d[2] ↔ R16</td><td>b, c에 1을 보내요.</td></tr></tbody></table><p>Quartus의 door_lock.qsf에서 포트 이름과 비트 번호까지 맞춰요. key_decode가 물리 버튼 번호를 기능으로 바꾸는 작업은 그다음이에요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>표시가 뒤집혔다면 자리 순서 fnd_s와 획 순서 fnd_d를 따로 확인해요. 획 비트의 순서는 상위부터 dp, g, f, e, d, c, b, a예요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>핀맵은 Verilog 최상위 포트의 각 비트와 FPGA 패키지 핀을 일대일로 연결해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">Quartus의 door_lock.qsf에서 포트 이름과 비트 번호까지 맞춰요. key_decode가 물리 버튼 번호를 기능으로 바꾸는 작업은 그다음이에요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>표시가 뒤집혔다면 자리 순서 fnd_s와 획 순서 fnd_d를 따로 확인해요. 획 비트의 순서는 상위부터 dp, g, f, e, d, c, b, a예요.</li></ul></div></article><article class="topic" id="t-debug"><h3>설계를 고친 이유를 어떻게 설명할까요?</h3><div class="layer eli5"><p class="gist"><strong>처음 동작, 문제가 드러난 입력, 바꾼 조건, 다시 기대하는 결과를 한 사례로 연결해요.</strong></p><p>번호 변경을 취소하고 싶은 상황을 떠올려 보세요. 처음에는 CLR로 숫자를 전부 지워도 회로가 새 번호를 기다렸어요. 원인은 입력 버퍼만 비웠기 때문이에요. 변경 중 CHG를 다시 누르면 S_OPEN으로 돌아가도록 상태 전이를 추가했어요.</p></div><div class="layer formal"><table><thead><tr><th>다시 확인할 사례</th><th>관찰할 결과</th><th>확인하는 설계 결정</th></tr></thead><tbody><tr><td>새 번호 첫 입력 후 CHG</td><td>열림 복귀, 기존 번호로 인증 가능</td><td>저장 전 취소가 가능해요.</td></tr><tr><td>현재 번호를 새 번호로 입력하고 OK</td><td>재확인 전에 SAME 표시</td><td>첫 OK에서 값과 길이를 비교해요.</td></tr><tr><td>주인 1234와 방문자 3456 등록 후 123456으로 인증</td><td>주인으로 열림</td><td>두 번호가 겹치면 주인을 우선해요.</td></tr></tbody></table><p>두 번호가 함께 일치하는 입력은 보드에서도 주인 권한으로 열리는 것을 확인했어요. 반면 표시기의 50 μs 공백은 설계 단계에서 예상한 잔상을 줄이려고 넣은 값이에요.</p></div><div class="layer warn"><span class="layer-title">헷갈리지 마요</span><p>잠금 시간을 실측하려면 잠금 진입부터 해제까지 연속된 시각 기록이 필요해요. 중간에 찍힌 사진만으로 전체 지속 시간을 계산할 수 없어요.</p></div><div class="sum" hidden><p class="sum-label">외울 규칙</p><ul class="sum-rules"><li>처음 동작, 문제가 드러난 입력, 바꾼 조건, 다시 기대하는 결과를 한 사례로 연결해요.</li></ul><p class="sum-label">이유</p><p class="sum-why">두 번호가 함께 일치하는 입력은 보드에서도 주인 권한으로 열리는 것을 확인했어요. 반면 표시기의 50 μs 공백은 설계 단계에서 예상한 잔상을 줄이려고 넣은 값이에요.</p><p class="sum-label sum-label-warn">헷갈리지 마요</p><ul class="sum-traps"><li>잠금 시간을 실측하려면 잠금 진입부터 해제까지 연속된 시각 기록이 필요해요. 중간에 찍힌 사진만으로 전체 지속 시간을 계산할 수 없어요.</li></ul></div></article></section>
+<section>
+<article class="topic" id="t-start">
+  <h3>도어락 한눈에 보기: 키 배치와 화면 표시</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>16개 버튼으로 비밀번호를 입력하고, 6자리 7세그먼트 화면으로 문 열림·안내·잠금 상태를 바로 확인해요.</strong></p>
+    <p>전원을 켜면 기본 주인 비밀번호 <code>1234</code>로 시작하고, 화면에는 대기 표시 <code>------</code>가 떠요. 숫자 키로 번호를 누른 뒤 <code>OK</code>를 누르면 인증하고, 문이 열리면 <code>OPEn</code>이 표시돼요.</p>
+  </div>
+  <div class="layer formal">
+    <figure class="figure">
+      <svg role="img" aria-label="4행 4열 도어락 키패드 배치도. 왼쪽 3열은 숫자 1~9와 OK, 0, BS, 오른쪽 열은 CHG, RST, GST, CLR 기능 키" viewBox="0 0 360 284" style="width:100%;max-width:360px;display:block;margin:auto;color:var(--ink)">
+        <title>4×4 키패드 배치</title>
+        <g stroke="var(--line)" stroke-width="1.5">
+          <rect x="6" y="6" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="95" y="6" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="184" y="6" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="273" y="6" width="80" height="58" rx="8" fill="var(--surface)"/>
+
+          <rect x="6" y="72" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="95" y="72" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="184" y="72" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="273" y="72" width="80" height="58" rx="8" fill="var(--surface)"/>
+
+          <rect x="6" y="138" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="95" y="138" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="184" y="138" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="273" y="138" width="80" height="58" rx="8" fill="var(--surface)"/>
+
+          <rect x="6" y="204" width="80" height="58" rx="8" fill="var(--surface)"/>
+          <rect x="95" y="204" width="80" height="58" rx="8" fill="var(--bg)"/>
+          <rect x="184" y="204" width="80" height="58" rx="8" fill="var(--surface)"/>
+          <rect x="273" y="204" width="80" height="58" rx="8" fill="var(--surface)"/>
+        </g>
+        <g text-anchor="middle" fill="currentColor" font-weight="700" font-size="18">
+          <text x="46" y="37">1</text><text x="135" y="37">2</text><text x="224" y="37">3</text><text x="313" y="34" font-size="15">CHG</text>
+          <text x="46" y="103">4</text><text x="135" y="103">5</text><text x="224" y="103">6</text><text x="313" y="100" font-size="15">RST</text>
+          <text x="46" y="169">7</text><text x="135" y="169">8</text><text x="224" y="169">9</text><text x="313" y="166" font-size="15">GST</text>
+          <text x="46" y="232" font-size="15" fill="var(--accent-ink)">OK</text><text x="135" y="235">0</text><text x="224" y="232" font-size="15">BS</text><text x="313" y="232" font-size="15">CLR</text>
+        </g>
+        <g text-anchor="middle" fill="var(--ink-2)" font-size="11">
+          <text x="46" y="54">pb0</text><text x="135" y="54">pb1</text><text x="224" y="54">pb2</text><text x="313" y="53">변경 · pb3</text>
+          <text x="46" y="120">pb4</text><text x="135" y="120">pb5</text><text x="224" y="120">pb6</text><text x="313" y="119">초기화 · pb7</text>
+          <text x="46" y="186">pb8</text><text x="135" y="186">pb9</text><text x="224" y="186">pb10</text><text x="313" y="185">방문자 · pb11</text>
+          <text x="46" y="251">확인 · pb12</text><text x="135" y="252">pb13</text><text x="224" y="251">지우기 · pb14</text><text x="313" y="251">전체삭제 · pb15</text>
+        </g>
+        <text x="180" y="278" text-anchor="middle" fill="var(--ink-2)" font-size="11">음영 칸은 기능 키(CHG · RST · GST · OK · BS · CLR)</text>
+      </svg>
+    </figure>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>화면 표시</th><th>뜻</th><th>언제 보이나요?</th></tr></thead>
+        <tbody>
+          <tr><td><code>------</code> / <code>1234--</code></td><td>대기 · 입력 중</td><td>닫힌 상태에서 숫자를 누르면 왼쪽부터 채워져요.</td></tr>
+          <tr><td><code>OPEn</code> / <code>OPEn G</code></td><td>주인 열림 / 방문자 열림</td><td>인증에 성공하면 열리고, 방문자는 오른쪽 끝에 <code>G</code>가 붙어요.</td></tr>
+          <tr><td><code>nEW</code> / <code>AGAIn</code> / <code>GUESt</code></td><td>입력 안내</td><td>새 주인 번호, 재확인, 방문자 번호 입력을 기다릴 때 떠요.</td></tr>
+          <tr><td><code>donE</code> / <code>dEL</code> / <code>InIt</code></td><td>완료 안내 (1.5초)</td><td>저장 완료, 방문자 삭제, 기본값 <code>1234</code> 초기화 뒤 대기 화면으로 가요.</td></tr>
+          <tr><td><code>Error</code> / <code>nonE</code> / <code>SAME</code></td><td>오류 안내 (1.5초)</td><td>오답·형식 오류, 빈 입력 인증, 기존과 같은 번호 변경 시 떠요.</td></tr>
+          <tr><td><code>LOCK10</code> ~ <code>LOCK01</code></td><td>입력 잠금</td><td>3회 연속 오답 시 남은 초를 1초씩 세며 모든 키를 막아요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>이 도어락은 별도 모터 출력 대신 6자리 7세그먼트 표시로 문 열림과 모든 상태를 보여 줘요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>전원 인가 시 기본 번호는 <code>1234</code>, 대기 화면은 <code>------</code>예요.</li>
+      <li>열림은 <code>OPEn</code>(주인)과 <code>OPEn G</code>(방문자)로 구분해요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">키패드 16개 키와 6자리 화면 문자열을 먼저 알면 이후 모든 작동 규칙을 바로 따라갈 수 있어요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li>별도 모터 출력이 없으므로 7세그먼트 표시가 곧 도어락의 공식 출력이에요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-buffer">
+  <h3>숫자 입력·편집과 문 열고 닫기</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>닫힌 상태에서 숫자를 최대 6자리까지 입력하고 <code>OK</code>를 누르면 인증하고, 열린 상태에서 <code>OK</code>를 누르면 다시 닫혀요.</strong></p>
+    <p>숫자를 누르면 왼쪽부터 채워지고 아직 안 누른 칸은 대시(<code>-</code>)로 표시돼요. 그래서 <code>1234--</code>(4자리)와 <code>12340-</code>(5자리, 끝이 숫자 0)을 화면에서 바로 구별할 수 있어요.</p>
+  </div>
+  <div class="layer formal">
+    <div class="table-card">
+      <table>
+        <thead><tr><th>조작 예</th><th>화면 변화</th><th>동작 설명</th></tr></thead>
+        <tbody>
+          <tr><td><code>1 2 3 4</code> 입력</td><td><code>1234--</code></td><td>입력한 자릿수(4)만큼 숫자를, 나머지는 <code>-</code>를 띄워요.</td></tr>
+          <tr><td>이어서 <code>0</code> 입력</td><td><code>12340-</code></td><td>빈자리와 실제 숫자 <code>0</code>을 자릿수로 구분해 저장해요.</td></tr>
+          <tr><td><code>BS</code> 누름</td><td><code>1234--</code></td><td>가장 마지막에 넣은 숫자 한 자리만 지워요.</td></tr>
+          <tr><td><code>CLR</code> 누름</td><td><code>------</code></td><td>지금까지 입력한 숫자를 한 번에 모두 비워요.</td></tr>
+          <tr><td><code>123456</code> 뒤 <code>7</code> 입력</td><td><code>234567</code></td><td>6자리가 찬 뒤 더 누르면 맨 앞 숫자를 버리고 최근 6자리만 유지해요.</td></tr>
+          <tr><td>열린 상태(<code>OPEn</code>)에서 <code>OK</code></td><td><code>------</code></td><td>문을 닫고 입력 칸이 비워진 대기 상태로 돌아가요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>같은 <code>OK</code> 키라도 문이 닫혀 있을 때는 인증 버튼으로, 열려 있을 때는 문 닫기 버튼으로 동작해요.</p>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>내부 버퍼의 빈 칸은 0으로 채워져 있지만, 실제 입력 자릿수(<code>len</code>)를 따로 세기 때문에 숫자 <code>0</code>과 빈자리 <code>-</code>가 섞이지 않아요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li><code>BS</code>는 마지막 1자리 삭제, <code>CLR</code>은 전체 삭제예요.</li>
+      <li>6자리를 넘겨 입력하면 맨 앞 숫자가 밀려 나가고 최근 6자리만 남아요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">입력 값과 자릿수를 함께 관리해서 숫자 0과 빈자리를 정확히 나누고, 6자리 입력 창을 넘겨도 멈추지 않아요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li>같은 <code>OK</code> 키라도 닫힌 상태에서는 인증, 열린 상태에서는 문 닫기로 작동해요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-check">
+  <h3>허수 입력은 어디까지 허용할까요?</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>문을 열 때는 마지막 6자리 안에 등록된 비밀번호(4~6자리)가 끊기지 않고 연속으로 들어 있기만 하면 열려요.</strong></p>
+    <p>누군가 옆에서 보고 있을 때 진짜 번호 앞뒤에 가짜 숫자(허수)를 섞어 눌러도 돼요. 다만 입력 창이 최대 6자리이므로 <code>OK</code>를 누르는 시점에 화면에 남아 있는 마지막 6자리 안에 번호가 들어 있어야 해요.</p>
+  </div>
+  <div class="layer formal">
+    <div class="table-card">
+      <table>
+        <thead><tr><th>등록 번호 <code>1234</code>일 때 입력</th><th>인증 결과</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td><code>912348</code> + <code>OK</code></td><td>성공 (<code>OPEn</code>)</td><td>두 번째 자리부터 <code>1234</code>가 연속해서 들어 있어요.</td></tr>
+          <tr><td><code>129234</code> + <code>OK</code></td><td>실패 (<code>Error</code>)</td><td><code>12</code>와 <code>34</code> 사이에 다른 숫자가 끼어 끊겼어요.</td></tr>
+          <tr><td><code>1234567</code> + <code>OK</code></td><td>실패 (<code>Error</code>)</td><td>7번째 숫자에서 맨 앞 <code>1</code>이 밀려나 화면에 <code>234567</code>만 남아요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>4자리 번호라면 6자리 안에서 시작할 수 있는 위치는 1·2·3번째 세 곳이에요. 5자리 번호는 두 곳, 6자리 번호는 정확히 일치할 때만 열려요.</p>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>허수 입력은 문을 열 때만 허용돼요. 비밀번호를 바꿀 때 두 번째 재확인(<code>AGAIn</code>)에서는 허수 없이 값과 길이가 똑같아야 해요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>마지막 6자리 입력 안에 등록 번호(4~6자리)가 연속 포함되면 인증에 성공해요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">앞뒤 허수 숫자로 엿보기를 막되, 6자리 버퍼를 넘겨 진짜 번호가 밀려나지 않게 해야 해요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li>새 비밀번호 재확인(<code>AGAIn</code>)에서는 허수를 허용하지 않고 완전 일치만 통과해요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-owner">
+  <h3>주인 비밀번호 변경과 기본값 초기화</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>주인으로 문이 열린 상태에서 <code>CHG</code>로 새 번호를 두 번 확인해 바꾸고, <code>RST</code>로 기본 번호 <code>1234</code>로 되돌려요.</strong></p>
+    <p><code>CHG</code>를 누르면 <code>nEW</code>가 떠요. 4~6자리 새 번호를 넣고 <code>OK</code>를 누르면 <code>AGAIn</code>이 뜨고, 한 번 더 똑같이 입력해 <code>OK</code>를 눌러야 비로소 <code>donE</code>과 함께 저장돼요.</p>
+  </div>
+  <div class="layer formal">
+    <div class="table-card">
+      <table>
+        <thead><tr><th>상황과 조작</th><th>화면 흐름</th><th>결과</th></tr></thead>
+        <tbody>
+          <tr><td>3자리 이하 입력 후 <code>OK</code></td><td><code>Error</code> (1.5초) → <code>OPEn</code></td><td>4~6자리 조건을 어겨 거부해요.</td></tr>
+          <tr><td>현재 번호와 같은 값으로 <code>OK</code></td><td><code>SAME</code> (1.5초) → <code>OPEn</code></td><td>바꿀 필요가 없어 재확인 전에 멈춰요.</td></tr>
+          <tr><td>1차 통과 → 재입력 일치 후 <code>OK</code></td><td><code>AGAIn</code> → <code>donE</code> → <code>------</code></td><td>새 번호를 저장하고 기존 방문자 번호도 함께 지워요.</td></tr>
+          <tr><td>재입력 불일치 후 <code>OK</code></td><td><code>Error</code> (1.5초) → <code>OPEn</code></td><td>기존 주인 번호를 그대로 유지해요.</td></tr>
+          <tr><td>변경·재확인 도중 <code>CHG</code> 다시 누름</td><td>즉시 <code>OPEn</code> 복귀</td><td>변경을 취소하고 기존 번호를 지켜요.</td></tr>
+          <tr><td>주인 열림에서 <code>RST</code> 누름</td><td><code>InIt</code> (1.5초) → <code>------</code></td><td>주인 번호를 <code>1234</code>로 초기화하고 방문자 번호를 삭제해요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>두 번째 <code>OK</code>를 통과하기 전까지는 저장된 비밀번호가 바뀌지 않으므로, 어느 단계에서 취소하거나 틀려도 기존 번호로 안전하게 돌아가요.</p>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p><code>CLR</code>은 지금 입력한 숫자만 지울 뿐 변경 화면에 그대로 남아요. 변경 자체를 취소하고 나올 때는 <code>CHG</code>를 다시 누르세요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>주인 번호 변경은 <code>nEW</code> → <code>AGAIn</code> 두 번 일치해야 저장되며, 도중 <code>CHG</code>로 취소해요.</li>
+      <li>열린 상태의 <code>RST</code>는 주인 번호를 <code>1234</code>로 되돌리고 방문자 번호를 지워요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">오타로 엉뚱한 번호가 저장되는 사고를 막고, 주인 번호가 바뀌거나 초기화되면 예전 방문자 권한도 같이 정리해요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li><code>CLR</code>은 입력 칸 비우기, <code>CHG</code>가 변경 취소예요.</li>
+      <li>열린 상태의 <code>RST</code> 키는 기본 번호 복구 명령이지 전원 리셋이 아니에요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-guest">
+  <h3>일회용 방문자 번호와 권한 구분</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>방문자 번호는 주인이 열어 등록하는 1회용 번호로, 한 번 문을 여는 순간 바로 소모돼요.</strong></p>
+    <p>주인 열림(<code>OPEn</code>)에서 <code>GST</code>를 누르면 <code>GUESt</code>가 떠요. 4~6자리를 넣고 <code>OK</code>를 누르면 <code>donE</code>과 함께 등록되고, 아무것도 안 넣고 <code>OK</code>를 누르면 <code>dEL</code>과 함께 기존 방문자 번호를 삭제해요.</p>
+  </div>
+  <div class="layer formal">
+    <div class="table-card">
+      <table>
+        <thead><tr><th>상황 (주인 <code>1234</code> · 방문자 <code>3456</code>)</th><th>화면 표시</th><th>권한과 방문자 번호 상태</th></tr></thead>
+        <tbody>
+          <tr><td><code>123456</code> + <code>OK</code> (둘 다 포함)</td><td><code>OPEn</code></td><td>주인 우선으로 열려요. 방문자 번호는 그대로 유지돼요.</td></tr>
+          <tr><td><code>3456</code> + <code>OK</code> (방문자만 일치)</td><td><code>OPEn G</code></td><td>방문자로 열리고, <strong>열리는 순간 즉시 소모</strong>돼요.</td></tr>
+          <tr><td>방문자 열림에서 <code>CHG</code>/<code>RST</code>/<code>GST</code></td><td>변화 없음</td><td>관리 키는 무시되고 <code>OK</code>(닫기)만 동작해요.</td></tr>
+          <tr><td>닫은 뒤 다시 <code>3456</code> + <code>OK</code></td><td><code>Error</code></td><td>이미 소모되어 재사용할 수 없어요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>등록할 때 1~3자리이거나 주인 비밀번호가 연속으로 포함된 값은 <code>Error</code>로 거부해요. 또한 주인 비밀번호를 변경하거나 <code>RST</code>로 초기화하면 등록된 방문자 번호도 자동으로 무효화돼요.</p>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>방문자 번호는 문을 닫을 때가 아니라 방문자 인증에 성공해 <code>OPEn G</code>로 열리는 바로 그 순간에 소모돼요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>방문자 번호는 <code>OPEn G</code>로 한 번 열리는 즉시 소모되며, 방문자 상태에서는 닫기(<code>OK</code>)만 가능해요.</li>
+      <li>주인 번호와 방문자 번호가 동시에 일치하면 주인이 우선이고 방문자 번호는 남아요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">방문자가 비밀번호를 바꾸거나 초기화하지 못하게 권한을 분리하고, 1회 사용 원칙을 지키기 위해서예요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li>빈 입력으로 <code>GST</code> → <code>OK</code>를 누르면 오류가 아니라 기존 방문자 번호 삭제(<code>dEL</code>)예요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-lock">
+  <h3>연속 오답과 단계별 잠금</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>연속 세 번째 오답에서는 오류 메시지 없이 즉시 잠기고, 잠금 시간은 10초 → 20초 → 40초로 늘어나요.</strong></p>
+    <p>첫째·둘째 오답은 1.5초 동안 <code>Error</code>(아무것도 안 넣고 <code>OK</code>를 누른 빈 입력이면 <code>nonE</code>)를 보여 준 뒤 대기 화면으로 돌아가요. 세 번째로 연속 틀리면 바로 <code>LOCK10</code> 카운트다운이 시작돼요.</p>
+  </div>
+  <div class="layer formal">
+    <div class="table-card">
+      <table>
+        <thead><tr><th>단계</th><th>화면과 동작</th><th>잠금 해제 후 상태</th></tr></thead>
+        <tbody>
+          <tr><td>1회·2회 오답</td><td><code>nonE</code> 또는 <code>Error</code> (1.5초)</td><td>대기(<code>------</code>)로 복귀, 실패 횟수 누적</td></tr>
+          <tr><td>3회 오답 (1차 잠금)</td><td>즉시 <code>LOCK10</code> → <code>LOCK01</code></td><td>실패 횟수 0으로 초기화, 다음 잠금 단계(20초) 유지</td></tr>
+          <tr><td>다시 3회 오답 (2차)</td><td>즉시 <code>LOCK20</code> → <code>LOCK01</code></td><td>다음 잠금 단계(40초) 유지</td></tr>
+          <tr><td>다시 3회 오답 (3차+)</td><td>즉시 <code>LOCK40</code> → <code>LOCK01</code></td><td>최대 40초 상한에서 반복 유지</td></tr>
+          <tr><td>이후 인증 성공</td><td><code>OPEn</code> / <code>OPEn G</code></td><td>실패 횟수와 잠금 단계 모두 초기화(다음 잠금은 다시 10초)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>잠금 카운트다운 동안에는 어떤 버튼을 눌러도 완전히 무시돼요. <code>LOCK01</code>에서 1초가 더 지나면 비로소 <code>------</code>로 돌아와 새 입력을 받아요.</p>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>빈 입력(<code>nonE</code>)도 오답 1회로 세어요. 또 잠금이 풀린 직후에는 실패 횟수만 0이 되고, 인증에 한 번 성공해야 잠금 시간 단계가 10초로 초기화돼요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>연속 3회 오답 시 즉시 잠기며, 시간은 10초 → 20초 → 40초(상한) 순으로 늘어요.</li>
+      <li>잠금 중에는 모든 키가 무시되고, 인증에 성공해야 잠금 단계가 초기화돼요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">무차별 대입 시도를 지연시키되, 정당한 사용자가 인증에 성공하면 페널티를 정상 복구하기 위해서예요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li>빈 입력(<code>nonE</code>)도 실패 횟수에 포함돼요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-path">
+  <h3>[SW 핵심] 회로 구조와 버튼 입력 안정화</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>최상위 모듈 <code>door_lock</code>은 입력·판단·표시 5개 모듈을 한 줄로 연결하고, 50 MHz 클록 하나로 모든 타이밍을 맞춰요.</strong></p>
+    <p>버튼을 눌렀을 때 물리 접점의 떨림을 걸러내고, 도어락의 모든 상태 판단은 <code>door_fsm</code>에 모아 둬서 표시 회로와 역할을 깔끔하게 분리했어요.</p>
+  </div>
+  <div class="layer formal">
+    <figure class="figure">
+      <svg role="img" aria-label="도어락의 다섯 모듈을 위에서 아래로 이은 신호 흐름" viewBox="0 0 320 228" style="width:100%;max-width:320px;display:block;margin:auto;color:var(--ink)">
+        <title>버튼 입력부터 표시기까지의 신호 흐름</title>
+        <rect x="5" y="2" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="25" fill="currentColor" font-size="18">key_input</text><text x="300" y="25" text-anchor="end" fill="currentColor" font-size="16">디바운스 · 1회 펄스</text>
+        <path d="M160 36v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/>
+        <rect x="5" y="49" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="72" fill="currentColor" font-size="18">key_decode</text><text x="300" y="72" text-anchor="end" fill="currentColor" font-size="16">pb 번호 → 키 의미</text>
+        <path d="M160 83v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/>
+        <rect x="5" y="96" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="119" fill="currentColor" font-size="18">door_fsm</text><text x="300" y="119" text-anchor="end" fill="currentColor" font-size="16">상태 · 버퍼 · 인증</text>
+        <path d="M160 130v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/>
+        <rect x="5" y="143" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="166" fill="currentColor" font-size="18">display_ctrl</text><text x="300" y="166" text-anchor="end" fill="currentColor" font-size="16">상태 → 6글자 선택</text>
+        <path d="M160 177v10m-4 -4 4 4 4 -4" fill="none" stroke="currentColor"/>
+        <rect x="5" y="190" width="310" height="33" rx="6" fill="var(--surface)" stroke="currentColor"/><text x="18" y="213" fill="currentColor" font-size="18">seg_driver</text><text x="300" y="213" text-anchor="end" fill="currentColor" font-size="16">자리 · 획 핀 구동</text>
+      </svg>
+    </figure>
+    <div id="t-clock">
+      <p><b>단일 클록과 타이밍(<code>por</code> · <code>tick_gen</code>)</b> — 전체 회로는 50 MHz(1주기 20 ns) 단일 클록으로 동작해요. 전원을 켜면 <code>por</code>가 처음 65,536클록(약 1.31 ms) 동안 자동 리셋을 걸고, <code>tick_gen</code>이 10 ms(<code>tick_10ms</code>, 버튼 샘플링)와 1 ms(<code>tick_1k</code>, 화면 스캔)마다 1클록짜리 허가 펄스를 만들어요.</p>
+    </div>
+    <div id="t-key">
+      <p><b>길게 눌러도 1글자만 입력되는 이유(<code>key_input</code>)</b> — 버튼은 누르면 0이므로 <code>~pb</code>로 반전한 뒤 2단 플립플롭(<code>meta → sync</code>)으로 동기화해요. 이후 10 ms마다 두 번 연속 같은 단일 키가 읽히고, 직전에 모든 키를 뗀 상태(<code>armed=1</code>)였을 때만 <code>key_valid</code> 펄스를 1클록 내보내고 <code>armed</code>를 0으로 내려요. 두 키가 동시에 눌리면 펄스 없이 <code>armed</code>를 내려 오입력을 막아요.</p>
+    </div>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>10 ms는 버튼을 읽어 보는 간격이고, <code>door_fsm</code>에 전달되는 <code>key_valid</code> 펄스 폭은 50 MHz 기준 딱 1클록(20 ns)이에요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>5개 모듈(<code>key_input</code>→<code>key_decode</code>→<code>door_fsm</code>→<code>display_ctrl</code>→<code>seg_driver</code>)이 50 MHz 단일 클록으로 동작해요.</li>
+      <li>10 ms 연속 동일 단일 키 + 직전 전체 해제(<code>armed=1</code>)일 때만 1회 입력돼요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">분주 신호를 별도 클록으로 쓰지 않고 허가 펄스(틱)로 써서 타이밍 오류를 줄이고, <code>armed</code> 비트로 장시간 누름·동시 누름을 한 번에 막아요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li><code>key_valid</code>는 10 ms 동안 유지되는 게 아니라 20 ns(1클록) 펄스예요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-display">
+  <h3>[SW 핵심] 7세그먼트 표시와 보드 핀맵</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>6자리가 획 선을 공유하기 때문에 1 ms마다 한 자리씩 빠르게 돌아가며 켜고, 자리 전환 전 50 μs 동안 모두 꺼 잔상을 막아요.</strong></p>
+    <p><code>display_ctrl</code>이 상태에 맞는 6글자(<code>chars[29:0]</code>)를 고르면, <code>seg_driver</code>가 이를 7세그먼트 획 패턴으로 바꿔 실제 핀(<code>fnd_s</code>, <code>fnd_d</code>)을 구동해요.</p>
+  </div>
+  <div class="layer formal">
+    <p><b>동적 스캔과 잔상 방지</b> — 1 ms 틱(<code>tick_1k</code>)이 오면 먼저 자리 선택과 획을 모두 끄고(<code>fnd_s=111111</code>, <code>fnd_d=0x00</code>) 50 μs(2,500클록) 기다린 뒤 다음 자리만 켜요. 6자리 한 바퀴는 6 ms(약 167 Hz)라 사람 눈에는 6자리가 동시에 켜져 보여요.</p>
+    <div id="t-pin" class="table-card">
+      <table>
+        <thead><tr><th>보드 신호</th><th>포트 ↔ FPGA 핀 (<code>door_lock.qsf</code>)</th><th>핵심 역할</th></tr></thead>
+        <tbody>
+          <tr><td>50 MHz 클록</td><td><code>clock_50m</code> ↔ <code>R8</code></td><td>전체 회로의 단일 시간 기준</td></tr>
+          <tr><td>16개 버튼</td><td><code>pb[15:0]</code> (예: 숫자 1 <code>pb[0]</code> ↔ <code>C8</code>, OK <code>pb[12]</code> ↔ <code>C11</code>)</td><td>누르면 0 (Active-Low)</td></tr>
+          <tr><td>자리 선택</td><td><code>fnd_s[5:0]</code> (맨 왼쪽 <code>fnd_s[5]</code> ↔ <code>L13</code>)</td><td><strong>0일 때 켜짐</strong> (Active-Low)</td></tr>
+          <tr><td>획 데이터</td><td><code>fnd_d[7:0]</code> (예: 숫자 1 <code>0x06</code> → <code>fnd_d[1]</code> <code>K16</code>, <code>fnd_d[2]</code> <code>R16</code>)</td><td><strong>1일 때 켜짐</strong>, 순서 <code>{dp,g,f,e,d,c,b,a}</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>자리 선택 <code>fnd_s</code>는 0일 때 켜지고, 획 데이터 <code>fnd_d</code>는 1일 때 켜져요. 두 출력의 극성이 서로 반대예요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>1 ms마다 자리를 바꾸며(한 바퀴 6 ms ≈ 167 Hz), 전환 시 50 μs 소등 공백을 둬요.</li>
+      <li><code>fnd_s</code>는 0일 때 켜지고, <code>fnd_d</code>는 1일 때 켜져요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">자리를 바꾸는 짧은 순간에 앞자리 글자가 다음 자리에 번져 보이는 잔상을 없애고, 핀맵으로 Verilog 포트와 보드 핀을 1:1 연결해요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li>획 비트 순서는 상위부터 <code>dp, g, f, e, d, c, b, a</code>예요.</li>
+    </ul>
+  </div>
+</article>
+
+<article class="topic" id="t-debug">
+  <h3>[SW 핵심] 설계 보완과 실물 검증 포인트</h3>
+  <div class="layer eli5">
+    <p class="gist"><strong>실제 사용 시나리오에서 드러난 불편과 경계 조건을 상태 전이와 실물 보드 시연으로 보완·검증했어요.</strong></p>
+    <p>예를 들어 초기에 비밀번호 변경 중 <code>CLR</code>을 눌러도 입력 칸만 비워지고 변경 화면에서 못 빠져나오는 문제가 있어, 변경·재확인 도중 <code>CHG</code>를 다시 누르면 <code>OPEn</code>으로 취소되도록 상태 전이를 추가했어요.</p>
+  </div>
+  <div class="layer formal">
+    <div class="table-card">
+      <table>
+        <thead><tr><th>검증·보완 사례</th><th>보드에서 확인한 결과</th><th>반영된 설계 결정</th></tr></thead>
+        <tbody>
+          <tr><td>변경 중 <code>CHG</code> 재입력</td><td>즉시 <code>OPEn</code> 복귀, 기존 번호 유지</td><td>저장 전 두 단계 모두 취소 경로 확보</td></tr>
+          <tr><td>현재 번호를 새 번호로 <code>OK</code></td><td>재확인 전에 <code>SAME</code> 표시 후 복귀</td><td>1차 <code>OK</code>에서 기존 번호와 값·길이 비교</td></tr>
+          <tr><td>주인 <code>1234</code> + 방문자 <code>3456</code> 상태에서 <code>123456</code></td><td><code>OPEn</code>(주인 권한)으로 열림</td><td>동시 일치 시 주인 우선, 방문자 번호 보존</td></tr>
+          <tr><td>자리 전환 시 50 μs 소등 공백</td><td>6자리 표시에서 잔상 없이 선명함</td><td>설계 단계에서 예상 잔상을 선제 차단</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="layer warn">
+    <span class="layer-title">헷갈리지 마요</span>
+    <p>시연 사진의 <code>LOCK09</code>·<code>LOCK19</code>는 촬영 순간의 잔여 시간이에요. 전체 잠금 지속 시간(10·20·40초)을 실측하려면 진입부터 해제까지 연속된 시각 기록이 필요해요.</p>
+  </div>
+  <div class="sum" hidden>
+    <p class="sum-label">외울 규칙</p>
+    <ul class="sum-rules">
+      <li>처음 동작 → 문제 입력 → 수정한 조건 → 보드 확인 결과를 한 흐름으로 설명해요.</li>
+    </ul>
+    <p class="sum-label">이유</p>
+    <p class="sum-why">구두평가에서는 단순 기능 나열보다 “왜 이 조건을 넣었고 보드에서 무엇을 확인했는가”가 핵심이에요.</p>
+    <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+    <ul class="sum-traps">
+      <li>중간 캡처 사진의 잔여 초(<code>LOCK09</code>, <code>LOCK19</code>)와 RTL 시작 설정값(10초, 20초)을 구분해서 말해야 해요.</li>
+    </ul>
+  </div>
+</article>
+</section>
   </main>
   <footer><a href="도어락_구두평가.html">도어락 구두평가 연습하기</a></footer>
     </div>
