@@ -779,38 +779,156 @@
 <article class="topic" id="t-display">
   <h3>[SW 핵심] 7세그먼트 표시와 보드 핀맵</h3>
   <div class="layer eli5">
-    <p class="gist"><strong>6자리가 획 선을 공유하기 때문에 1 ms마다 한 자리씩 빠르게 돌아가며 켜고, 자리 전환 전 50 μs 동안 모두 꺼 잔상을 막아요.</strong></p>
-    <p><code>display_ctrl</code>이 상태에 맞는 6글자(<code>chars[29:0]</code>)를 고르면, <code>seg_driver</code>가 이를 7세그먼트 획 패턴으로 바꿔 실제 핀(<code>fnd_s</code>, <code>fnd_d</code>)을 구동해요.</p>
+    <p class="gist"><strong>6칸짜리 7세그먼트가 획 전선 8개를 나눠 쓰기 때문에, 1 ms마다 한 칸씩 빠르게 번갈아 켜고 칸을 바꾸기 직전 50 μs 동안 잠깐 불을 꺼 잔상을 막아요.</strong></p>
+    <p>역할도 둘로 깔끔하게 나뉘어요. <code>display_ctrl</code>이 “화면에 어떤 6글자를 띄울지” 고르면, <code>seg_driver</code>가 각 글자를 LED 획 모양으로 바꿔 실제 보드 핀(<code>fnd_s</code>, <code>fnd_d</code>)을 켜고 꺼요.</p>
   </div>
   <div class="layer formal">
-    <p><b>동적 스캔과 잔상 방지</b> — 1 ms 틱(<code>tick_1k</code>)이 오면 먼저 자리 선택과 획을 모두 끄고(<code>fnd_s=111111</code>, <code>fnd_d=0x00</code>) 50 μs(2,500클록) 기다린 뒤 다음 자리만 켜요. 6자리 한 바퀴는 6 ms(약 167 Hz)라 사람 눈에는 6자리가 동시에 켜져 보여요.</p>
+    <p><b>① 왜 한 자리씩 돌아가며 켤까? (동적 스캔과 잔상 방지)</b> — 6자리에 획 전선을 따로 붙이면 48개나 필요하지만, 획 선 8개(<code>fnd_d</code>)를 함께 쓰고 “어느 칸을 켤지” 고르는 선 6개(<code>fnd_s</code>)만 두면 14개로 줄일 수 있어요. 대신 <code>seg_driver</code>가 매 순간 다음 3단계를 반복해요.</p>
+    <ol class="steps">
+      <li><b>1 ms마다 전환 신호 도착 (<code>tick_1k</code>)</b> — 다음 자리로 넘어갈 타이밍이 와요.</li>
+      <li><b>50 μs 동안 잠깐 모두 끄기 (소등 공백)</b> — 자리 선택(<code>fnd_s=111111</code>)과 획(<code>fnd_d=0x00</code>)을 2,500클록(50 μs) 동안 모두 꺼요. 그래야 앞자리 글자가 다음 자리에 번져 보이는 <b>잔상</b>이 생기지 않아요.</li>
+      <li><b>다음 자리만 켜고 새 글자 표시</b> — 6자리 한 바퀴를 도는 데 6 ms(약 167 Hz)밖에 안 걸려 사람 눈에는 6자리가 동시에 켜져 보여요.</li>
+    </ol>
+    <figure class="figure">
+      <svg role="img" aria-label="1 ms마다 한 자리씩 켜고 자리 전환 직전에 50 μs 동안 모두 끄는 동적 스캔 타임라인. 6자리 한 바퀴는 6 ms(약 167 Hz)" viewBox="0 0 560 156" style="width:100%;max-width:560px;display:block;margin:auto;color:var(--ink)">
+        <title>7세그먼트 동적 스캔과 50 μs 소등 공백 타임라인</title>
+        <text x="8" y="20" fill="var(--ink-2)" font-size="12" font-weight="600">시간 흐름 →</text>
+        <g>
+          <rect x="8" y="34" width="112" height="44" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="64" y="54" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">1번째 자리 ON</text>
+          <text x="64" y="70" text-anchor="middle" fill="var(--ink-2)" font-size="11">1 ms 동안 표시</text>
+
+          <rect x="124" y="34" width="32" height="44" rx="4" fill="var(--warn)" fill-opacity="0.18" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="140" y="54" text-anchor="middle" fill="var(--warn)" font-size="10" font-weight="700">OFF</text>
+          <text x="140" y="68" text-anchor="middle" fill="var(--warn)" font-size="9">50 μs</text>
+
+          <rect x="160" y="34" width="112" height="44" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="216" y="54" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">2번째 자리 ON</text>
+          <text x="216" y="70" text-anchor="middle" fill="var(--ink-2)" font-size="11">1 ms 동안 표시</text>
+
+          <rect x="276" y="34" width="32" height="44" rx="4" fill="var(--warn)" fill-opacity="0.18" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="292" y="54" text-anchor="middle" fill="var(--warn)" font-size="10" font-weight="700">OFF</text>
+          <text x="292" y="68" text-anchor="middle" fill="var(--warn)" font-size="9">50 μs</text>
+
+          <rect x="312" y="34" width="102" height="44" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="363" y="60" text-anchor="middle" fill="var(--ink-2)" font-size="13" font-weight="600">3 ~ 5번째 ...</text>
+
+          <rect x="418" y="34" width="24" height="44" rx="4" fill="var(--warn)" fill-opacity="0.18" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="430" y="60" text-anchor="middle" fill="var(--warn)" font-size="9" font-weight="700">OFF</text>
+
+          <rect x="446" y="34" width="106" height="44" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="499" y="54" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">6번째 자리 ON</text>
+          <text x="499" y="70" text-anchor="middle" fill="var(--ink-2)" font-size="11">1 ms 동안 표시</text>
+        </g>
+        <path d="M140 82v14h10" fill="none" stroke="var(--warn)" stroke-width="1.4"/>
+        <text x="155" y="100" fill="var(--warn)" font-size="11" font-weight="600">전환 전 50 μs 소등 공백 (fnd_s=111111, fnd_d=0x00) → 잔상 차단</text>
+        <path d="M10 116v8h540v-8" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>
+        <text x="280" y="143" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">6자리 한 바퀴 = 6 ms (약 167 Hz) → 사람 눈에는 6자리가 동시에 켜져 보임</text>
+      </svg>
+    </figure>
+
+    <p><b>② 자리 선택(<code>fnd_s</code>)과 획(<code>fnd_d</code>)은 켜지는 신호가 반대예요</b> — “어느 칸을 켤지” 고르는 <code>fnd_s[5:0]</code>는 <strong>0을 넣어야 켜지고(Active-Low)</strong>, “그 칸에서 어느 획을 켤지” 정하는 <code>fnd_d[7:0]</code>는 <strong>1을 넣어야 켜져요(Active-High)</strong>. 획 8개는 상위 비트부터 <code>{dp, g, f, e, d, c, b, a}</code> 순서로 연결돼요.</p>
+    <figure class="figure">
+      <svg role="img" aria-label="7세그먼트 획 a부터 g와 dp 배치, 그리고 맨 왼쪽 자리에 숫자 1을 표시할 때 fnd_s는 011111(0일 때 켜짐), fnd_d는 00000110(1일 때 켜짐, 0x06)으로 극성이 반대인 그림" viewBox="0 0 560 198" style="width:100%;max-width:560px;display:block;margin:auto;color:var(--ink)">
+        <title>7세그먼트 획 배치와 fnd_s / fnd_d 극성 비교</title>
+        <!-- 왼쪽: 7세그먼트 획 배치 (숫자 1 강조: b, c) -->
+        <rect x="6" y="6" width="184" height="186" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="98" y="24" text-anchor="middle" fill="var(--ink-2)" font-size="12" font-weight="600">획 배치 (예: 숫자 1)</text>
+        <!-- a -->
+        <rect x="64" y="45" width="54" height="9" rx="4.5" fill="var(--line)"/>
+        <text x="91" y="41" text-anchor="middle" fill="var(--ink-2)" font-size="11">a</text>
+        <!-- f -->
+        <rect x="53" y="53" width="9" height="46" rx="4.5" fill="var(--line)"/>
+        <text x="44" y="80" text-anchor="end" fill="var(--ink-2)" font-size="11">f</text>
+        <!-- b (ON) -->
+        <rect x="120" y="53" width="9" height="46" rx="4.5" fill="var(--accent)"/>
+        <text x="137" y="80" fill="var(--accent-ink)" font-size="12" font-weight="700">b (ON)</text>
+        <!-- g -->
+        <rect x="64" y="101" width="54" height="9" rx="4.5" fill="var(--line)"/>
+        <text x="91" y="98" text-anchor="middle" fill="var(--ink-2)" font-size="11">g</text>
+        <!-- e -->
+        <rect x="53" y="112" width="9" height="46" rx="4.5" fill="var(--line)"/>
+        <text x="44" y="139" text-anchor="end" fill="var(--ink-2)" font-size="11">e</text>
+        <!-- c (ON) -->
+        <rect x="120" y="112" width="9" height="46" rx="4.5" fill="var(--accent)"/>
+        <text x="137" y="139" fill="var(--accent-ink)" font-size="12" font-weight="700">c (ON)</text>
+        <!-- d -->
+        <rect x="64" y="160" width="54" height="9" rx="4.5" fill="var(--line)"/>
+        <text x="91" y="182" text-anchor="middle" fill="var(--ink-2)" font-size="11">d</text>
+        <!-- dp -->
+        <circle cx="146" cy="164" r="5" fill="var(--line)"/>
+        <text x="157" y="168" fill="var(--ink-2)" font-size="11">dp</text>
+
+        <!-- 오른쪽 상단: fnd_s (Active-Low) -->
+        <rect x="204" y="6" width="350" height="86" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="218" y="27" fill="currentColor" font-size="13" font-weight="700">fnd_s[5:0] 자리 선택</text>
+        <text x="540" y="27" text-anchor="end" fill="var(--warn)" font-size="12" font-weight="700">0일 때 켜짐 (Active-Low)</text>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+          <rect x="218" y="38" width="36" height="26" rx="5" fill="var(--accent)"/><text x="236" y="56" fill="var(--on-btn)">0</text>
+          <rect x="259" y="38" width="36" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="277" y="56" fill="var(--ink-2)">1</text>
+          <rect x="300" y="38" width="36" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="318" y="56" fill="var(--ink-2)">1</text>
+          <rect x="341" y="38" width="36" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="359" y="56" fill="var(--ink-2)">1</text>
+          <rect x="382" y="38" width="36" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="400" y="56" fill="var(--ink-2)">1</text>
+          <rect x="423" y="38" width="36" height="26" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="441" y="56" fill="var(--ink-2)">1</text>
+        </g>
+        <text x="218" y="81" fill="var(--ink-2)" font-size="11">맨 왼쪽 자리(fnd_s[5])만 0 → 1칸만 켜짐</text>
+
+        <!-- 오른쪽 하단: fnd_d (Active-High) -->
+        <rect x="204" y="102" width="350" height="90" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="218" y="123" fill="currentColor" font-size="13" font-weight="700">fnd_d[7:0] 획 데이터</text>
+        <text x="540" y="123" text-anchor="end" fill="var(--accent-ink)" font-size="12" font-weight="700">1일 때 켜짐 (Active-High)</text>
+        <g font-size="10" fill="var(--ink-2)" text-anchor="middle">
+          <text x="233" y="140">dp</text><text x="272" y="140">g</text><text x="311" y="140">f</text><text x="350" y="140">e</text>
+          <text x="389" y="140">d</text><text x="428" y="140" fill="var(--accent-ink)" font-weight="700">c</text><text x="467" y="140" fill="var(--accent-ink)" font-weight="700">b</text><text x="506" y="140">a</text>
+        </g>
+        <g font-size="12" font-weight="700" text-anchor="middle">
+          <rect x="218" y="145" width="31" height="24" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="233" y="162" fill="var(--ink-2)">0</text>
+          <rect x="257" y="145" width="31" height="24" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="272" y="162" fill="var(--ink-2)">0</text>
+          <rect x="296" y="145" width="31" height="24" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="311" y="162" fill="var(--ink-2)">0</text>
+          <rect x="335" y="145" width="31" height="24" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="350" y="162" fill="var(--ink-2)">0</text>
+          <rect x="374" y="145" width="31" height="24" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="389" y="162" fill="var(--ink-2)">0</text>
+          <rect x="413" y="145" width="31" height="24" rx="4" fill="var(--accent)"/><text x="428" y="162" fill="var(--on-btn)">1</text>
+          <rect x="452" y="145" width="31" height="24" rx="4" fill="var(--accent)"/><text x="467" y="162" fill="var(--on-btn)">1</text>
+          <rect x="491" y="145" width="31" height="24" rx="4" fill="var(--bg)" stroke="var(--line)"/><text x="506" y="162" fill="var(--ink-2)">0</text>
+        </g>
+        <text x="218" y="185" fill="var(--ink-2)" font-size="11">b·c 획만 1 → 0000_0110 (0x06) = 숫자 1</text>
+      </svg>
+    </figure>
+
+    <p><b>③ 보드 핀맵(<code>door_lock.qsf</code>)이 하는 일</b> — Verilog 코드 속 포트 이름은 사람이 붙인 별명일 뿐이에요. Quartus의 핀맵 파일(<code>door_lock.qsf</code>)이 이 포트 이름을 FPGA 보드의 실제 물리 핀 번호와 1:1로 짝지어 줘야 버튼 입력과 7세그먼트 출력이 보드에서 동작해요.</p>
     <div id="t-pin" class="table-card">
       <table>
-        <thead><tr><th>보드 신호</th><th>포트 ↔ FPGA 핀 (<code>door_lock.qsf</code>)</th><th>핵심 역할</th></tr></thead>
+        <thead><tr><th>무슨 신호인가</th><th>언제 켜지나 / 동작</th><th style="white-space:nowrap">Verilog 포트</th><th>FPGA 핀 예시 (<code>door_lock.qsf</code>)</th></tr></thead>
         <tbody>
-          <tr><td>50 MHz 클록</td><td><code>clock_50m</code> ↔ <code>R8</code></td><td>전체 회로의 단일 시간 기준</td></tr>
-          <tr><td>16개 버튼</td><td><code>pb[15:0]</code> (예: 숫자 1 <code>pb[0]</code> ↔ <code>C8</code>, OK <code>pb[12]</code> ↔ <code>C11</code>)</td><td>누르면 0 (Active-Low)</td></tr>
-          <tr><td>자리 선택</td><td><code>fnd_s[5:0]</code> (맨 왼쪽 <code>fnd_s[5]</code> ↔ <code>L13</code>)</td><td><strong>0일 때 켜짐</strong> (Active-Low)</td></tr>
-          <tr><td>획 데이터</td><td><code>fnd_d[7:0]</code> (예: 숫자 1 <code>0x06</code> → <code>fnd_d[1]</code> <code>K16</code>, <code>fnd_d[2]</code> <code>R16</code>)</td><td><strong>1일 때 켜짐</strong>, 순서 <code>{dp,g,f,e,d,c,b,a}</code></td></tr>
+          <tr><td>50 MHz 클록</td><td>전체 회로의 단일 시간 기준</td><td style="white-space:nowrap"><code>clock_50m</code></td><td><code>R8</code></td></tr>
+          <tr><td>16개 버튼</td><td>누르면 0 (Active-Low)</td><td style="white-space:nowrap"><code>pb[15:0]</code></td><td>숫자 1 <code>pb[0]</code>↔<code>C8</code>, OK <code>pb[12]</code>↔<code>C11</code></td></tr>
+          <tr><td>자리 선택</td><td><strong>0일 때 켜짐</strong> (Active-Low)</td><td style="white-space:nowrap"><code>fnd_s[5:0]</code></td><td>맨 왼쪽 <code>fnd_s[5]</code>↔<code>L13</code></td></tr>
+          <tr><td>획 데이터</td><td><strong>1일 때 켜짐</strong>, 순서 <code>{dp,g,f,e,d,c,b,a}</code></td><td style="white-space:nowrap"><code>fnd_d[7:0]</code></td><td><code>b</code>(<code>fnd_d[1]</code>)↔<code>K16</code>, <code>c</code>(<code>fnd_d[2]</code>)↔<code>R16</code></td></tr>
         </tbody>
       </table>
     </div>
+    <details class="almanac">
+      <summary><span>예시로 자세히 보기: 숫자 1이 <code>0x06</code>이 되는 과정과 <code>chars[29:0]</code></span></summary>
+      <p><b>숫자 <code>1</code> → <code>0x06</code></b> — <code>fnd_d[7:0]</code>은 상위 비트부터 <code>{dp, g, f, e, d, c, b, a}</code> 순서예요. 숫자 <code>1</code>은 오른쪽 세로 두 획인 <code>b</code>(1번 비트, 핀 <code>K16</code>)와 <code>c</code>(2번 비트, 핀 <code>R16</code>)만 켜면 되므로 이진수 <code>0000_0110</code>, 16진수로 <code>0x06</code>이 돼요.</p>
+      <p><b><code>chars[29:0]</code>의 뜻</b> — <code>display_ctrl</code>은 한 글자를 5비트 코드로 나타내고, 6자리(5비트 × 6 = 30비트)를 한 묶음(<code>chars[29:0]</code>)으로 <code>seg_driver</code>에 넘겨요.</p>
+    </details>
   </div>
   <div class="layer warn">
     <span class="layer-title">헷갈리지 마요</span>
-    <p>자리 선택 <code>fnd_s</code>는 0일 때 켜지고, 획 데이터 <code>fnd_d</code>는 1일 때 켜져요. 두 출력의 극성이 서로 반대예요.</p>
+    <p>자리 선택 <code>fnd_s</code>는 <strong>0일 때 켜지고(Active-Low)</strong>, 획 데이터 <code>fnd_d</code>는 <strong>1일 때 켜져요(Active-High)</strong>. 두 출력의 극성이 서로 반대라서, 50 μs 소등 공백에도 <code>fnd_s=111111</code>(모두 1)·<code>fnd_d=0x00</code>(모두 0)으로 반대로 꺼요.</p>
   </div>
   <div class="sum" hidden>
     <p class="sum-label">외울 규칙</p>
     <ul class="sum-rules">
-      <li>1 ms마다 자리를 바꾸며(한 바퀴 6 ms ≈ 167 Hz), 전환 시 50 μs 소등 공백을 둬요.</li>
-      <li><code>fnd_s</code>는 0일 때 켜지고, <code>fnd_d</code>는 1일 때 켜져요.</li>
+      <li>1 ms마다 한 자리씩 순환(한 바퀴 6 ms ≈ 167 Hz)하고, 자리 전환 전 50 μs(2,500클록) 동안 <code>fnd_s=111111</code>·<code>fnd_d=0x00</code>으로 모두 꺼요.</li>
+      <li><code>fnd_s</code>는 0일 때 켜지고(Active-Low), <code>fnd_d</code>는 1일 때 켜져요(Active-High).</li>
+      <li><code>door_lock.qsf</code> 핀맵이 Verilog 포트와 FPGA 보드 물리 핀을 1:1 연결해요.</li>
     </ul>
     <p class="sum-label">이유</p>
-    <p class="sum-why">자리를 바꾸는 짧은 순간에 앞자리 글자가 다음 자리에 번져 보이는 잔상을 없애고, 핀맵으로 Verilog 포트와 보드 핀을 1:1 연결해요.</p>
+    <p class="sum-why">6자리가 획 선을 나눠 쓰기 때문에 빠르게 번갈아 켜고, 전환 전 잠깐 모두 꺼서 앞자리 글자가 다음 자리에 번지는 잔상을 막아요.</p>
     <p class="sum-label sum-label-warn">헷갈리지 마요</p>
     <ul class="sum-traps">
-      <li>획 비트 순서는 상위부터 <code>dp, g, f, e, d, c, b, a</code>예요.</li>
+      <li>획 비트 순서는 상위부터 <code>{dp, g, f, e, d, c, b, a}</code>예요.</li>
     </ul>
   </div>
 </article>
