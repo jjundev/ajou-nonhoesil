@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>실험 7 · Shift Register — 기말퀴즈 파이널 정리노트</title>
+  <meta name="description" content="문제풀이를 위한 실험 7 핵심 압축 정리">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../../../복습노트/.vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../../복습노트/.vendor/katex/katex.min.css">
+  <script defer src="../../../복습노트/.vendor/katex/katex.min.js"></script>
+  <script defer src="../../../복습노트/.vendor/katex/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .topic h3 + .layer.eli5 { margin-top: var(--s5); }
+    .layer + .layer.eli5 { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 600px; color: var(--ink); border-radius: var(--radius); }
+    .figure img { max-width: 100%; height: auto; border-radius: var(--radius); }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .equation-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card > p { margin: 0; width: max-content; min-width: 100%; }
+    .equation-card .katex-display { margin: 0; text-align: left; }
+    .equation-card .katex-display > .katex { text-align: left; }
+    .table-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card::-webkit-scrollbar, .table-card::-webkit-scrollbar { height: 8px; }
+    .equation-card::-webkit-scrollbar-track, .table-card::-webkit-scrollbar-track { background: transparent; }
+    .equation-card::-webkit-scrollbar-thumb, .table-card::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--surface); }
+    .equation-card::-webkit-scrollbar-thumb:hover, .table-card::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .equation-card, .table-card { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .table-card > table { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 5em; }
+
+    /* note-reading */
+    .gist { font-size: 1.08em; line-height: 1.7; }
+    tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+    tr[data-row="avoid"] > td { color: var(--warn); font-weight: 600; }
+    body:not([data-problem-explanation]) details.almanac { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-sub); line-height: 1.7; }
+    body:not([data-problem-explanation]) details.almanac > summary { display: flex; align-items: center; gap: var(--s2); cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::-webkit-details-marker { display: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::after { content: "▾"; margin-left: auto; color: var(--ink-2); font-size: var(--fs-small); transition: transform 150ms ease-out; }
+    body:not([data-problem-explanation]) details.almanac[open] > summary { margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+    body:not([data-problem-explanation]) details.almanac[open] > summary::after { transform: rotate(180deg); }
+    .answer-card { margin-top: var(--s4); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+    .answer-card > :first-child { margin-top: 0; }
+    .answer-card > :last-child { margin-bottom: 0; }
+    .answer-card > h4 { margin: 0 0 var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .note-warn { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border-left: 3px solid var(--warn); border-radius: var(--radius); font-size: var(--fs-sub); }
+    .note-warn > :first-child { margin-top: 0; }
+    .note-warn > :last-child { margin-bottom: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: var(--surface); }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 ---------- */
+    .toc { display: flex; flex-direction: column; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+    .panel .toc-list { padding-left: 0; }
+    .toc a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+    @media screen and (max-width: 1023.98px) {
+      html:not(.js) body { display: block; height: auto; overflow: visible; }
+      html:not(.js) .layout { display: block; }
+      html:not(.js) .layout .panel-left { display: flex; position: static; visibility: visible; transform: none; width: 100%; }
+      html:not(.js) .content { overflow: visible; }
+      html:not(.js) .panel-close { display: none; }
+    }
+
+    /* ---------- 한 화면에 하나씩 ---------- */
+    html:not(.js) .pager { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 10vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-label { margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .sum > .sum-label:first-child { margin-top: 0; }
+    .sum-label-warn { color: var(--warn); }
+    .sum-rules { list-style: none; margin: 0; padding: 0; font-size: var(--fs-panel); line-height: 1.6; }
+    .sum-rules li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .sum-rules li:first-child { padding-top: 0; }
+    .sum-rules b { font-weight: 700; color: var(--ink); }
+    .sum-why { margin: 0; font-size: var(--fs-sub); line-height: 1.7; color: var(--ink-2); }
+    .sum-traps { margin: 0; padding: 0 0 0 var(--s3); list-style: none; border-left: 3px solid var(--warn); font-size: var(--fs-sub); line-height: 1.6; }
+    .sum-traps li + li { margin-top: var(--s2); }
+
+    /* 넓은 화면 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면 */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="final-quiz-07">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">기말퀴즈 정리노트 · 실험 07</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <nav class="toc" aria-label="이 페이지 목차">
+          <ol class="toc-list">
+            <li><a href="#t-register"><span class="toc-title">1. 레지스터 vs 시프트 레지스터 &amp; 칩 수</span></a></li>
+            <li><a href="#t-shift"><span class="toc-title">2. 공통 클록 이동 규칙과 6비트 추적</span></a></li>
+            <li><a href="#t-jk-shift"><span class="toc-title">3. JK F/F로 시프트 레지스터 만들기</span></a></li>
+            <li><a href="#t-convert"><span class="toc-title">4. 직렬·병렬 변환 (SIPO / PISO)</span></a></li>
+            <li><a href="#t-solve"><span class="toc-title">5. 기말퀴즈 3초 판별 루틴</span></a></li>
+          </ol>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="content">
+      <main>
+        <div class="hero">
+          <h1>실험 7 · Shift Register<br>기말퀴즈 파이널 정리노트</h1>
+          <p>문제를 풀기 위한 핵심 직관 · 이동 규칙 · JK 직결 구조 · 3초 판별 루틴 압축본</p>
+          <div class="table-card" style="margin-top: var(--s5);">
+            <table>
+              <thead>
+                <tr>
+                  <th>화면</th>
+                  <th>핵심 한 줄</th>
+                  <th>대응 기출 유형</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>1. 레지스터 &amp; 칩 수</b></td><td>저장만 = 레지스터 · 저장+한 칸 이동 = 시프트 · <code>7476 1칩 = JK 2개</code></td><td>시프트 레지스터 정의 · JK/칩 개수</td></tr>
+                <tr><td><b>2. 공통 클록 이동</b></td><td>모든 칸 공통 <code>CLK</code> → 한 엣지에 직전 값만 읽어 딱 한 칸 이동</td><td>한 칸 이동 벡터 계산 · T/F</td></tr>
+                <tr><td><b>3. JK 시프트 결선</b></td><td><code>J=D, K=D′</code> → 복사 칸 · 2번째 칸부터 <code>Q→J, Q′→K</code> 직결</td><td>JK 입력 조건 · NAND NOT 작도</td></tr>
+                <tr><td><b>4. 직렬·병렬 변환</b></td><td>SIPO(먼저 온 비트가 끝 칸) · PISO(이동 전 첫 비트 먼저 읽기)</td><td>SIPO/PISO 비교 · 4비트 설계</td></tr>
+                <tr><td><b>5. 판별 루틴</b></td><td>시험장에서 헷갈리지 않는 유형별 5가지 풀이 공식</td><td>전 문항 최종 점검</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section id="final-notes">
+          <h2>실험 7 핵심 정리</h2>
+
+          <!-- ==================== TOPIC 1: 레지스터 vs 시프트 레지스터 & 칩 수 ==================== -->
+          <article class="topic" id="t-register">
+            <h3>1. 레지스터 vs 시프트 레지스터 &amp; 칩 수</h3>
+            <div class="tags">
+              <span class="tag">n비트 = F/F n개</span>
+              <span class="tag">74HC76 1칩 = JK 2개</span>
+              <span class="tag">공통 CLK</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 일반 레지스터는 ‘저장만’, 시프트 레지스터는 ‘저장 + 옆으로 밀기’</span>
+              <p class="gist"><strong>플립플롭 1개는 1비트를 기억하고, <code>n</code>개를 묶으면 <code>n</code>비트 레지스터가 됩니다.</strong> 여기에 데이터 경로를 직렬(앞 칸 <code>Q</code> → 다음 칸 입력)로 잇고 같은 <code>CLK</code>를 공유하면 클록마다 한 칸씩 옆으로 밀어내는 <b>시프트 레지스터</b>가 됩니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>핵심 역할</th>
+                      <th>데이터 연결</th>
+                      <th>클록(CLK)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>일반 레지스터</b></td><td><b>저장만 하는 회로</b> (n비트 동시 보관)</td><td>각 칸이 독립 입력 가능 (병렬 등)</td><td>공통 <code>CLK</code></td></tr>
+                    <tr data-row="compare"><td><b>시프트 레지스터</b></td><td><b>저장 + 클록마다 한 칸씩 이동</b></td><td><b>직렬 연결</b> (앞 칸 <code>Q</code> → 다음 칸 입력)</td><td><b>공통 <code>CLK</code></b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">플립플롭 개수와 7476 칩 개수는 다른 질문이에요</span>
+              <p>실험 7에서 쓰는 <b>74HC76(7476 계열) IC 1개에는 JK 플립플롭이 2개</b> 들어 있습니다. 문제에서 묻는 것이 <b>플립플롭 수</b>인지 <b>칩 수</b>인지 반드시 구분해서 답하세요.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>저장 용량 (비트 수)</th>
+                      <th>필요한 플립플롭(JK F/F) 수</th>
+                      <th>필요한 7476 계열 칩(IC) 수</th>
+                      <th>비고</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>4비트</b></td><td><b>4개</b></td><td><b>2개</b></td><td>기출 단골 (4비트 SIPO 설계)</td></tr>
+                    <tr data-row="compare"><td><b>6비트</b></td><td><b>6개</b></td><td><b>3개</b></td><td>실험 7 보고서 지정 회로 (실험 1)</td></tr>
+                    <tr><td><b>n비트</b></td><td><b>n개</b></td><td><b>$\lceil n/2 \rceil$개</b></td><td>1칩 = 2 F/F 기준</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">시험 함정 3가지</span>
+              <ul>
+                <li><b>“클록도 직렬인가요?” → 아닙니다!</b> 데이터만 직렬이고 <b>모든 플립플롭이 하나의 공통 <code>CLK</code>를 공유</b>합니다. 덕분에 한 엣지에 끝 칸까지 쭉 밀리지 않고 딱 한 칸씩만 이동합니다.</li>
+                <li><b>칩 수 ↔ F/F 수 바꿔 쓰기 주의:</b> “6비트 시프트 레지스터에 필요한 JK F/F 수”는 <b>6개</b>, “7476 칩 수”는 <b>3개</b>입니다.</li>
+                <li><b>초기값 미지정:</b> 초기화 조건(`CLR=0` 등)이 없으면 전원 직후 각 칸의 값은 <code>0</code>이 아니라 <b>미정(<code>?</code>)</b>입니다.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>일반 레지스터</b> → n비트 저장 전용</li>
+                <li><b>시프트 레지스터</b> → 저장 + 클록마다 한 칸 이동</li>
+                <li><b>용량 계산</b> → n비트 = F/F n개 = 7476 칩 $\lceil n/2 \rceil$개</li>
+                <li><b>4비트 / 6비트</b> → JK 4개(칩 2개) / JK 6개(칩 3개)</li>
+                <li><b>클록 연결</b> → 모든 칸이 <b>하나의 공통 CLK</b> 공유</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">한 선으로 시간 순서대로 들어온 비트들을 여러 칸의 공간 순서로 나누어 담기 위해 플립플롭을 직렬로 잇고, 모든 칸이 동시에 직전 값을 읽도록 공통 클록을 묶습니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>F/F 개수와 7476 칩 개수를 절대 섞지 마세요 (6비트 = F/F 6개, 칩 3개).</li>
+                <li>초기화 조건이 없으면 최초 상태는 0이 아니라 <b>미정(?)</b>입니다.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 2: 공통 클록 이동 규칙과 6비트 추적 ==================== -->
+          <article class="topic" id="t-shift">
+            <h3>2. 공통 클록 이동 규칙과 6비트 추적</h3>
+            <div class="tags">
+              <span class="tag">한 엣지 = 한 칸 이동</span>
+              <span class="tag">엣지 직전 값 읽기</span>
+              <span class="tag">비트 순서 고정</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 공통 클록 엣지 순간, 모든 칸이 ‘직전 값’을 동시에 한 칸씩 넘겨받아요</span>
+              <p class="gist"><strong>유효 엣지가 오면 첫 칸 <code>Q0</code>는 새 입력 <code>S</code>를 받고, 나머지 칸 <code>Qi</code>는 바로 앞 칸의 ‘엣지 직전 값’ <code>Q(i-1)</code>을 동시에 받습니다.</strong> 마지막 칸에 있던 비트는 밖으로 밀려나 사라집니다.</p>
+              <div class="equation-card" role="group" aria-label="시프트 레지스터 이동 식">
+                <p>$$Q_{0,\text{다음}}=S,\qquad Q_{i,\text{다음}}=Q_{i-1,\text{이전}}\quad (i \ge 1)$$</p>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">6비트 이동 단계 추적 &amp; 4단 D 시프트 레지스터 구조</span>
+              <p>초기 상태 <code>Q0Q1Q2Q3Q4Q5 = 000000</code>에서 입력 <code>S</code>를 <code>1 → 0 → 1 → 1</code> 순으로 넣으면 매 유효 엣지마다 아래와 같이 밀립니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>유효 엣지</th>
+                      <th>새 입력 <code>S</code></th>
+                      <th>엣지 후 <code>Q0Q1Q2Q3Q4Q5</code></th>
+                      <th>무슨 일이 일어났나요</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>초기화</td><td>—</td><td><code>000000</code></td><td>비동기 <code>CLR=0</code> 후 <code>1</code>로 해제</td></tr>
+                    <tr><td>①</td><td><code>1</code></td><td><code>100000</code></td><td><code>Q0</code>에 <code>1</code> 진입, 나머지 <code>0</code> 우측 이동</td></tr>
+                    <tr><td>②</td><td><code>0</code></td><td><code>010000</code></td><td><code>Q0</code>에 <code>0</code> 진입, 직전 <code>Q0=1</code>이 <code>Q1</code>로 이동</td></tr>
+                    <tr data-row="compare"><td>③</td><td><code>1</code></td><td><code>101000</code></td><td>새 <code>1</code>이 <code>Q0</code>에 붙고 <code>010000</code>이 한 칸 밀림</td></tr>
+                    <tr data-row="compare"><td>④</td><td><code>1</code></td><td><code>110100</code></td><td>직전 <code>101000</code> 앞에 <code>1</code> 진입, 끝 칸 <code>0</code>은 버려짐</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <figure class="figure">
+                <img src="../../../복습노트/실험07/.pack/figures/shift.svg" alt="공통 클록의 4단 상승 엣지 D 시프트 레지스터 회로도">
+                <figcaption>공통 클록의 4단 D 시프트 레지스터(상승 엣지 <code>▷</code> 모형): 앞 칸 <code>Q</code>가 다음 칸 <code>D</code>로 연결되고, <code>Q0~Q3</code>을 동시에 뽑아 병렬 출력합니다. (실험 1의 74HC76 JK 6비트 회로는 하강 엣지 <code>○▷</code>에서 동일 규칙으로 이동)</figcaption>
+              </figure>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">추적 문제에서 실수 막는 2가지 습관</span>
+              <ul>
+                <li><b>비트 순서 먼저 확인:</b> 왼쪽이 <code>Q0</code>인지 오른쪽이 <code>Q0</code>인지 문제 조건을 먼저 표시하고 벡터를 적으세요.</li>
+                <li><b>새 입력 <code>S</code>는 첫 칸만 결정:</b> 엣지 ③과 ④처럼 <code>S=1</code>이 같아도 직전 상태가 다르면 결과가 다릅니다. 또한 유효 엣지가 아니면 모든 칸이 직전 값을 그대로 유지합니다.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>유효 엣지 없음</b> → 모든 칸 유지</li>
+                <li><b>첫 칸 <code>Q0</code></b> → $Q_{0,\text{다음}}=S$</li>
+                <li><b>나머지 칸 <code>Qi</code></b> → $Q_{i,\text{다음}}=Q_{i-1,\text{이전}}$ (엣지 직전 값!)</li>
+                <li><b>마지막 칸 이전 값</b> → 밖으로 밀려나 사라짐</li>
+                <li><b>setup/hold</b> → 유효 엣지 직전·직후 입력이 안정되어야 정상 이동</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">공통 클록의 유효 엣지 순간 모든 플립플롭이 동시에 앞 칸의 ‘엣지 직전 출력’을 샘플링하므로, 한 엣지에 여러 칸을 건너뛰지 않고 정확히 한 칸씩만 이동합니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li><code>Q1</code>은 같은 엣지에서 방금 바뀐 <code>Q0</code>가 아니라 <b>엣지 직전 <code>Q0</code></b>를 받습니다.</li>
+                <li>벡터를 쓰기 전에 어느 쪽이 <code>Q0</code>인지 먼저 정하세요.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 3: JK F/F로 시프트 레지스터 만들기 ==================== -->
+          <article class="topic" id="t-jk-shift">
+            <h3>3. JK F/F로 시프트 레지스터 만들기</h3>
+            <div class="tags">
+              <span class="tag">J=D, K=D′ → 복사 칸</span>
+              <span class="tag">Q→J, Q′→K 직결</span>
+              <span class="tag">74HC76 하강 엣지</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: <code>J=D, K=D′</code>로 묶으면 JK가 D 플립플롭(복사 칸)이 돼요</span>
+              <p class="gist"><strong>JK에 <code>J = D</code>, <code>K = D′</code>를 넣으면 항상 <code>(1, 0)</code>(Set) 또는 <code>(0, 1)</code>(Reset)만 걸려 이전 상태와 무관하게 <code>Q<sub>다음</sub> = D</code>가 됩니다.</strong> 여기서 <code>D</code>를 앞 칸의 <code>Q</code>로 놓으면 하강 엣지마다 앞 칸 값이 다음 칸으로 그대로 복사됩니다!</p>
+              <ul>
+                <li><b>1번째 칸 (<code>Q0</code>):</b> 직렬 입력 <code>S</code>에는 보수 신호가 없으므로, 외부 NOT(실험 7에서는 <b>74HC00 NAND 두 입력 공통 연결</b>)을 거쳐 <code>J0 = S</code>, <code>K0 = S′</code>를 넣습니다.</li>
+                <li><b>2번째 칸부터는 NOT 불필요!</b> 앞 칸 74HC76에 이미 <b><code>Q</code>와 <code>Q′</code> 출력 핀이 둘 다</b> 있으므로, 앞 칸 <b><code>Q → 다음 칸 J</code></b>, 앞 칸 <b><code>Q′ → 다음 칸 K</code></b>로 바로 직결하면 끝입니다.</li>
+              </ul>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">JK 복사 조건 유도표 &amp; 2단 직결 구조도</span>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>입력 <code>D</code></th>
+                      <th>직전 <code>Q</code></th>
+                      <th><code>J = D</code></th>
+                      <th><code>K = D′</code></th>
+                      <th>JK 동작</th>
+                      <th>다음 <code>Q</code></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td>Reset</td><td><b><code>0</code></b> (= D)</td></tr>
+                    <tr><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td>Reset</td><td><b><code>0</code></b> (= D)</td></tr>
+                    <tr data-row="compare"><td><code>1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td><td>Set</td><td><b><code>1</code></b> (= D)</td></tr>
+                    <tr data-row="compare"><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td><code>0</code></td><td>Set</td><td><b><code>1</code></b> (= D)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <figure class="figure">
+                <svg viewBox="0 0 640 250" role="img" aria-label="1번째 칸은 NAND NOT으로 S와 S′을 넣고 2번째 칸부터는 앞 칸 Q를 J에 Q′을 K에 직결하는 74HC76 2단 시프트 레지스터 연결도">
+                  <style>
+                    .s-box { fill: var(--surface); stroke: currentColor; stroke-width: 1.8; }
+                    .s-wire { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+                    .s-accent { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+                    .s-clk { fill: none; stroke: var(--warn); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+                    .s-txt { fill: currentColor; font-family: var(--font); font-size: 13px; font-weight: 700; }
+                    .s-sub { fill: var(--ink-2); font-family: var(--font); font-size: 11px; font-weight: 600; }
+                    .s-tag { fill: var(--accent-ink); font-family: var(--font); font-size: 11px; font-weight: 700; }
+                    .s-dot { fill: currentColor; }
+                    .s-cdot { fill: var(--warn); }
+                  </style>
+                  <!-- Title badges -->
+                  <text x="86" y="22" text-anchor="middle" class="s-sub">1번째 칸만 외부 NOT</text>
+                  <text x="382" y="22" text-anchor="middle" class="s-tag">2번째 칸부터 NOT 없이 직결!</text>
+
+                  <!-- Serial input S -->
+                  <text x="16" y="75" class="s-txt">S</text>
+                  <line x1="30" y1="70" x2="210" y2="70" class="s-wire"/>
+                  <circle cx="52" cy="70" r="3" class="s-dot"/>
+
+                  <!-- NAND-as-NOT gate (74HC00) -->
+                  <path d="M52 70 V135 H74 M52 150 H74 M52 135 V150" class="s-wire"/>
+                  <path d="M74 126 H94 A17 17 0 0 1 94 160 H74 Z" class="s-box"/>
+                  <circle cx="115" cy="143" r="4" class="s-box"/>
+                  <text x="88" y="147" text-anchor="middle" class="s-sub">NOT</text>
+                  <text x="92" y="176" text-anchor="middle" class="s-sub">(74HC00)</text>
+                  <!-- S' to K0 -->
+                  <line x1="119" y1="143" x2="210" y2="143" class="s-wire"/>
+                  <text x="162" y="136" text-anchor="middle" class="s-sub">S′ (= K0)</text>
+                  <text x="162" y="63" text-anchor="middle" class="s-sub">S (= J0)</text>
+
+                  <!-- FF0 (1st JK) -->
+                  <rect x="210" y="45" width="110" height="125" rx="6" class="s-box"/>
+                  <text x="265" y="103" text-anchor="middle" class="s-txt">JK F/F 0</text>
+                  <text x="265" y="120" text-anchor="middle" class="s-sub">(74HC76)</text>
+                  <text x="220" y="75" class="s-txt">J</text>
+                  <text x="220" y="148" class="s-txt">K</text>
+                  <text x="308" y="75" text-anchor="end" class="s-txt">Q0</text>
+                  <text x="308" y="148" text-anchor="end" class="s-txt">Q0′</text>
+                  <!-- Falling edge clock symbol on FF0 -->
+                  <circle cx="205" cy="107" r="4" class="s-box"/>
+                  <path d="M210 100 L220 107 L210 114" class="s-wire"/>
+
+                  <!-- Direct cross-free wires Q0 -> J1, Q0' -> K1 -->
+                  <line x1="320" y1="70" x2="450" y2="70" class="s-accent"/>
+                  <line x1="320" y1="143" x2="450" y2="143" class="s-accent"/>
+                  <text x="385" y="62" text-anchor="middle" class="s-tag">Q0 → J1</text>
+                  <text x="385" y="135" text-anchor="middle" class="s-tag">Q0′ → K1</text>
+
+                  <!-- FF1 (2nd JK) -->
+                  <rect x="450" y="45" width="110" height="125" rx="6" class="s-box"/>
+                  <text x="505" y="103" text-anchor="middle" class="s-txt">JK F/F 1</text>
+                  <text x="505" y="120" text-anchor="middle" class="s-sub">(74HC76)</text>
+                  <text x="460" y="75" class="s-txt">J</text>
+                  <text x="460" y="148" class="s-txt">K</text>
+                  <text x="548" y="75" text-anchor="end" class="s-txt">Q1</text>
+                  <text x="548" y="148" text-anchor="end" class="s-txt">Q1′</text>
+                  <!-- Falling edge clock symbol on FF1 -->
+                  <circle cx="445" cy="107" r="4" class="s-box"/>
+                  <path d="M450 100 L460 107 L450 114" class="s-wire"/>
+
+                  <!-- Next stage arrow -->
+                  <line x1="560" y1="70" x2="606" y2="70" class="s-wire"/>
+                  <line x1="560" y1="143" x2="606" y2="143" class="s-wire"/>
+                  <text x="612" y="74" class="s-sub">→ J2</text>
+                  <text x="612" y="147" class="s-sub">→ K2</text>
+
+                  <!-- Common CLK rail -->
+                  <text x="16" y="216" class="s-txt" style="fill: var(--warn);">CLK (↓)</text>
+                  <path d="M74 212 H418 V107 H441" class="s-clk"/>
+                  <path d="M180 212 V107 H201" class="s-clk"/>
+                  <circle cx="180" cy="212" r="3" class="s-cdot"/>
+                  <text x="310" y="234" text-anchor="middle" class="s-sub">공통 CLK (하강 엣지 1→0) · 평소 PR = CLR = 1 (VCC 고정)</text>
+                </svg>
+                <figcaption>실험 7 74HC76 직렬 시프트 연결 구조: 첫 칸만 NAND NOT을 쓰고, 2번째 칸부터는 앞 칸 <code>Q</code>와 <code>Q′</code>을 그대로 <code>J</code>·<code>K</code>에 직결합니다.</figcaption>
+              </figure>
+
+              <details class="almanac">
+                <summary>심화 추적: 2칸 직결에서 하강 엣지 1회 따라가기 (S=0, Q0=1 → Q0Q1=01)</summary>
+                <p><code>PR=CLR=1</code>이고 하강 엣지 직전에 <code>S=0, Q0=1</code>이라면:</p>
+                <ol class="steps">
+                  <li><b>첫 칸(F/F 0):</b> <code>S=0</code> → <code>J0=0, K0=1</code> (Reset) 예약</li>
+                  <li><b>둘째 칸(F/F 1):</b> 엣지 직전 <code>Q0=1, Q0′=0</code> → <code>J1=1, K1=0</code> (Set) 예약</li>
+                  <li><b>하강 엣지 순간:</b> 두 칸이 동시에 갱신되어 <b><code>Q0=0, Q1=1</code></b>이 됩니다. 방금 바뀐 <code>Q0=0</code>은 다음 하강 엣지에야 둘째 칸으로 넘어갑니다.</li>
+                </ol>
+              </details>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">기출 단골 함정 3가지</span>
+              <ul>
+                <li><b><code>J = K = D</code>로 묶으면 오답!</b> <code>D=1</code>일 때 <code>JK=11</code>(Toggle)이 되어, <code>Q<sub>이전</sub>=1</code>이면 복사가 아니라 <code>0</code>으로 반전됩니다. (반드시 <code>J=D, K=D′</code>!)</li>
+                <li><b>74HC76 비동기 제어(<code>PR</code>, <code>CLR</code>):</b> Active Low이므로 정상 시프트 중에는 둘 다 <b><code>1</code>(HIGH, VCC)</b>로 고정하고, 초기화할 때만 <code>CLR=0</code>을 짧게 넣었다가 <code>1</code>로 풉니다. (<code>PR=CLR=0</code> 동시 금지)</li>
+                <li><b>74HC00 NOT 작도 시 미사용 핀:</b> 1·2번 공통 입력 <code>D</code>, 3번 출력 <code>K</code>, 14번 VCC, 7번 GND. 수업 작도 명세 기준 미사용 입력·출력은 개방(NC), 미사용 출력은 절대 접지 금지.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>JK 복사 조건</b> → $J=D,\; K=\overline{D}$ ⇒ 하강 엣지마다 $Q_{\text{다음}}=D$</li>
+                <li><b>1번째 칸</b> → 외부 NOT (74HC00 NAND 입력 공통 연결) 필요</li>
+                <li><b>2번째 칸~</b> → 앞 칸 <b><code>Q→J</code>, <code>Q′→K</code></b> 직결 (NOT 불필요)</li>
+                <li><b>비동기 핀</b> → 평소 <code>PR=CLR=1</code>, 초기화만 <code>CLR=0</code></li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why"><code>J</code>와 <code>K</code>를 항상 반대로 걸면 JK 진리표에서 유지(00)와 반전(11)이 사라지고 Set(10)·Reset(01)만 남아 D 플립플롭처럼 동작하며, 앞 칸 내장 <code>Q′</code> 덕분에 2단부터는 인버터가 필요 없습니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li><code>J=K=D</code>는 <code>D=1</code>에서 Toggle! 반례: <code>D=1, Q이전=1 → Q다음=0</code>.</li>
+                <li>74HC76은 <b>하강 엣지(↓)</b> 동작이며 전원 핀은 <b>VCC 5번 · GND 13번</b>입니다.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 4: 직렬·병렬 변환 (SIPO / PISO) ==================== -->
+          <article class="topic" id="t-convert">
+            <h3>4. 직렬·병렬 변환 (SIPO / PISO)</h3>
+            <div class="tags">
+              <span class="tag">SIPO · PISO · SISO · PIPO</span>
+              <span class="tag">시간 순서 vs 칸 순서</span>
+              <span class="tag">PISO 첫 비트 함정</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 직렬(한 선·시간 순서)과 병렬(여러 선·동시)의 4가지 조합</span>
+              <p class="gist"><strong>한 선으로 한 비트씩 다루면 직렬(Serial), 여러 선으로 동시에 다루면 병렬(Parallel)입니다.</strong> 입력과 출력의 조합에 따라 4가지로 나뉘며, 기출 핵심은 <b>SIPO</b>와 <b>PISO</b>입니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>약어</th>
+                      <th>입력 방식</th>
+                      <th>출력 방식</th>
+                      <th>핵심 용도 / 특징</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="compare"><td><b>SIPO</b></td><td>직렬 (한 비트씩)</td><td>병렬 (<code>Q0~Qn</code> 동시)</td><td><b>직렬 → 병렬 변환기</b> (실험 1의 6비트 회로)</td></tr>
+                    <tr data-row="compare"><td><b>PISO</b></td><td>병렬 (동시 적재)</td><td>직렬 (끝 칸 1비트씩)</td><td><b>병렬 → 직렬 변환기</b> (통신 송신용)</td></tr>
+                    <tr><td><b>SISO</b></td><td>직렬</td><td>직렬</td><td>시간 지연(Delay) 버퍼</td></tr>
+                    <tr><td><b>PIPO</b></td><td>병렬</td><td>병렬</td><td>일반 병렬 저장 레지스터</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">SIPO와 PISO 단계별 추적 — 두 가지 결정적 차이</span>
+              <p><b>① SIPO (직렬 입력 → 병렬 출력):</b> <code>0000</code>에서 <code>1, 0, 1, 1</code>을 순서대로 넣으면 <b>먼저 들어온 첫 비트(<code>1</code>)가 클록을 가장 많이 타서 맨 끝 칸(<code>Q3</code>)</b>으로 갑니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>엣지</th>
+                      <th>직렬 입력 <code>S</code></th>
+                      <th><code>Q0Q1Q2Q3</code></th>
+                      <th>포인트</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>초기화</td><td>—</td><td><code>0000</code></td><td>시작</td></tr>
+                    <tr data-row="compare"><td>①</td><td><b><code>1</code></b> (첫 비트)</td><td><code><b>1</b>000</code></td><td>첫 비트 <code>1</code>이 <code>Q0</code>에 진입</td></tr>
+                    <tr><td>②</td><td><code>0</code></td><td><code>0<b>1</b>00</code></td><td>첫 비트 <code>1</code>이 <code>Q1</code>로 이동</td></tr>
+                    <tr><td>③</td><td><code>1</code></td><td><code>10<b>1</b>0</code></td><td>첫 비트 <code>1</code>이 <code>Q2</code>로 이동</td></tr>
+                    <tr data-row="compare"><td>④</td><td><code>1</code> (마지막)</td><td><code>110<b>1</b></code></td><td>4비트 완성! <b>병렬 출력 <code>1101</code> 동시 읽기</b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p><b>② PISO (병렬 입력 → 직렬 출력):</b> <code>Q0Q1Q2Q3 = 1011</code>을 한 번에 실으면, <b>이동하기 전에 마지막 칸 <code>Q3</code>의 첫 비트(<code>1</code>)를 먼저 읽고</b> 그다음 이동 엣지 3번으로 나머지를 꺼냅니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>단계</th>
+                      <th><code>Q0Q1Q2Q3</code> (<code>S=0</code> 이동)</th>
+                      <th>출구 <code>Q3</code> 읽기</th>
+                      <th>포인트</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="compare"><td><b>병렬 적재 직후</b></td><td><code>101<b>1</b></code></td><td><b><code>1</code></b> (1번째)</td><td><b>이동 전에 먼저 읽기!</b></td></tr>
+                    <tr><td>이동 1 뒤</td><td><code>010<b>1</b></code></td><td><code>1</code> (2번째)</td><td>원래 <code>Q2</code>의 <code>1</code> 출력</td></tr>
+                    <tr><td>이동 2 뒤</td><td><code>001<b>0</b></code></td><td><code>0</code> (3번째)</td><td>원래 <code>Q1</code>의 <code>0</code> 출력</td></tr>
+                    <tr><td>이동 3 뒤</td><td><code>000<b>1</b></code></td><td><code>1</code> (4번째)</td><td>원래 <code>Q0</code>의 <code>1</code> 출력 → 총 <code>1, 1, 0, 1</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">시험 함정 2가지</span>
+              <ul>
+                <li><b>PISO 클록 횟수 함정:</b> 4비트 PISO에서 병렬 적재 후 직렬로 4비트를 모두 꺼내는 데 필요한 이동 엣지는 4번이 아니라 <b>3번</b>입니다(적재 직후 이미 첫 비트가 <code>Q3</code>에 나와 있기 때문).</li>
+                <li><b>SIPO 시간 순서 vs 칸 순서:</b> <code>1, 0, 1, 1</code> 순서로 넣었다고 최종 <code>Q0Q1Q2Q3</code>가 <code>1011</code>이 되는 게 아닙니다! 먼저 들어온 비트가 끝 칸(<code>Q3</code>)으로 밀리므로 <code>Q0Q1Q2Q3 = 1101</code>이 됩니다.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>SIPO</b> → 한 비트씩 넣고 <code>Q0~Qn</code>을 한 번에 읽음</li>
+                <li><b>PISO</b> → 병렬 적재 직후 1비트 읽고, 이동마다 끝 칸에서 1비트씩 읽음</li>
+                <li><b>SIPO 순서</b> → 먼저 들어온 비트가 <b>맨 끝 칸</b>으로 감</li>
+                <li><b>PISO 이동 수</b> → n비트 꺼낼 때 적재 직후 1회 + 이동 <code>n-1</code>회</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">한 엣지에 한 칸씩 이동하므로 SIPO는 가장 먼저 넣은 비트가 끝 칸까지 밀리고, PISO는 병렬 적재 순간 마지막 칸에 이미 첫 출력 비트가 나타나기 때문입니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>SIPO에 <code>1,0,1,1</code>을 넣으면 <code>Q0Q1Q2Q3 = 1101</code>(역순 배치).</li>
+                <li>PISO는 <b>적재 직후 이동 전</b>에 마지막 칸을 먼저 읽어야 첫 비트를 안 잃어버립니다.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 5: 기말퀴즈 3초 판별 루틴 ==================== -->
+          <article class="topic" id="t-solve">
+            <h3>5. 기말퀴즈 3초 판별 루틴</h3>
+            <div class="tags">
+              <span class="tag">기출 5대 유형</span>
+              <span class="tag">서술형 키워드</span>
+              <span class="tag">실수 방지 공식</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">실험 7 기출·퀴즈 문항을 보자마자 적용하는 5가지 풀이 공식</span>
+              <p class="gist"><strong>실험 7 기출은 아래 5가지 패턴에서 벗어나지 않습니다.</strong> 시험장에서 키워드와 숫자 함정만 기계적으로 체크하면 전 문항 만점이 가능합니다.</p>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">유형별 바로 쓰는 풀이 공식</span>
+
+              <div class="answer-card">
+                <h4>유형 ① 서술형 — 시프트 레지스터(Shift Register) 설명</h4>
+                <p>세 키워드를 반드시 포함하세요: <b>① 여러 플립플롭을 직렬로 연결해 데이터를 저장</b> · <b>② 공통 클록(<code>CLK</code>)의 유효 엣지마다 저장된 비트를 한 칸씩 옆으로 이동</b> · <b>③ 직렬↔병렬 데이터 변환(SIPO/PISO)에 활용</b>.</p>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ② 서술형 — 직렬-병렬(SIPO) vs 병렬-직렬(PISO) 변환기 비교</h4>
+                <ul>
+                  <li><b>SIPO (직렬-병렬):</b> 한 선으로 클록마다 1비트씩 직렬 입력해 모든 칸에 채운 뒤, 각 플립플롭 출력(<code>Q0~Qn</code>)에서 <b>병렬로 동시에</b> 읽는 회로.</li>
+                  <li><b>PISO (병렬-직렬):</b> 여러 비트를 각 칸에 <b>동시에 병렬 적재</b>한 뒤, 적재 직후와 클록 이동마다 마지막 칸 출력에서 <b>1비트씩 직렬로</b> 꺼내는 회로.</li>
+                </ul>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ③ 개수 계산 — F/F 수 vs 7476 칩 수</h4>
+                <p><b>공식:</b> <code>n</code>비트 시프트 레지스터 = <b>JK F/F <code>n</code>개</b>, 7476 칩 1개에 JK가 <b>2개</b>이므로 <b>7476 칩 $\lceil n/2 \rceil$개</b>.<br>
+                → 4비트: JK <b>4개</b>, 칩 <b>2개</b> · 6비트: JK <b>6개</b>, 칩 <b>3개</b>.</p>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ④ 회로 설계 &amp; JK 입력 조건</h4>
+                <ol class="steps">
+                  <li><b>D F/F 4비트 SIPO 설계:</b> D F/F 4개를 나란히 두고 <code>S → D0</code>, <code>Q0 → D1</code>, <code>Q1 → D2</code>, <code>Q2 → D3</code> 직렬 연결 + <b>모든 <code>CLK</code>를 한 선으로 공통 연결</b> + 각 <code>Q0~Q3</code>을 위로 뽑아 병렬 출력 표시.</li>
+                  <li><b>JK F/F 시프트 조건:</b> <code>J = D, K = D′</code>로 반대로 묶어야 <code>Q<sub>다음</sub> = D</code> 복사 동작! (1단만 외부 NOT, 2단부터는 앞 칸 <code>Q→J, Q′→K</code> 직결).</li>
+                  <li><b>T/F 함정:</b> “<code>J = K = D</code>로 묶으면 모든 이전 Q에서 <code>Q<sub>다음</sub> = D</code>다” → <b>False!</b> (반례: <code>D=1, Q이전=1</code>이면 <code>JK=11</code> Toggle로 <code>0</code>이 됨).</li>
+                </ol>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ⑤ 한 엣지 이동 계산 &amp; 74HC00 NOT 작도</h4>
+                <ol class="steps">
+                  <li><b>한 엣지 이동 계산:</b> <code>Q0…Q5</code>의 왼쪽 끝에 새 입력 <code>S</code>를 붙이고, 맨 오른쪽 끝 1비트를 버리면 끝! (예: <code>101100</code>에 <code>S=0</code> → <b><code>010110</code></b>).</li>
+                  <li><b>74HC00 NAND NOT 작도:</b> 1·2번 핀을 묶어 입력 <code>D</code>, 3번 핀을 출력 <code>K</code>, 14번 VCC(+5V), 7번 GND(0V), 나머지 미사용 핀은 수업 명세 기준 NC(개방, 미사용 출력 접지 금지).</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>개수 공식</b> → 4비트(JK 4 · 칩 2) / 6비트(JK 6 · 칩 3)</li>
+                <li><b>한 엣지 이동</b> → 앞에 <code>S</code> 붙이고 맨 끝 1비트 버리기</li>
+                <li><b>JK 복사</b> → <code>J=D, K=D′</code> (<code>J=K=D</code>는 Toggle이라 오답!)</li>
+                <li><b>SIPO / PISO</b> → SIPO는 끝 칸이 첫 비트 · PISO는 이동 전 첫 비트 먼저 읽기</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">실험 7 감점의 대부분은 ① F/F 수와 7476 칩 수 혼동, ② <code>J=K=D</code> 오인, ③ SIPO 역순 배치 및 PISO 첫 비트 누락에서 발생합니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>4비트 SIPO 회로 그릴 때 <b>공통 <code>CLK</code> 선</b>과 <b>병렬 출력(<code>Q0~Q3</code>)</b> 화살표를 빠뜨리지 마세요.</li>
+                <li>74HC76 정상 동작 전제: <code>PR = CLR = 1</code>(비동기 강제 해제) + 하강 엣지(<code>↓</code>).</li>
+              </ul>
+            </div>
+          </article>
+        </section>
+      </main>
+      <footer>실험 7 기말퀴즈 파이널 정리노트 · 기존 복습노트 UI 기반</footer>
+    </div>
+
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 외울 규칙·이유·함정이 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) {} }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      };
+      const PREF = 'od-panels:' + kind;
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          let id;
+          try { id = decodeURIComponent(a.getAttribute('href').slice(1)); } catch (e) { return; }
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      const links = Array.from(toc.querySelectorAll('.toc-list a'));
+      const tocLinks = screens.map((s) => links.find((a) => a.getAttribute('href') === '#' + s.id));
+
+      function indexFor(hash) {
+        let id;
+        try { id = decodeURIComponent((hash || '').replace(/^#/, '')); } catch (e) { return { i: 0 }; }
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) {
+          for (let d = target.closest('details'); d && main.contains(d); d = d.parentElement.closest('details')) d.open = true;
+          target.scrollIntoView({ block: 'start' });
+        }
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.equation-card, .table-card, .katex-display, .table-wrap, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>
