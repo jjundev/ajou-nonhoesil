@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>실험 10 · D/A &amp; A/D Converter — 기말퀴즈 파이널 정리노트</title>
+  <meta name="description" content="문제풀이를 위한 실험 10 핵심 압축 정리 및 인터랙티브 시뮬레이터 4종">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../../../복습노트/.vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../../복습노트/.vendor/katex/katex.min.css">
+  <script defer src="../../../복습노트/.vendor/katex/katex.min.js"></script>
+  <script defer src="../../../복습노트/.vendor/katex/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .topic h3 + .layer.eli5 { margin-top: var(--s5); }
+    .layer + .layer.eli5 { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 수식 · 표 */
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .equation-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card > p { margin: 0; width: max-content; min-width: 100%; }
+    .equation-card .katex-display { margin: 0; text-align: left; }
+    .equation-card .katex-display > .katex { text-align: left; }
+    .table-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card::-webkit-scrollbar, .table-card::-webkit-scrollbar { height: 8px; }
+    .equation-card::-webkit-scrollbar-track, .table-card::-webkit-scrollbar-track { background: transparent; }
+    .equation-card::-webkit-scrollbar-thumb, .table-card::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--surface); }
+    .equation-card::-webkit-scrollbar-thumb:hover, .table-card::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .equation-card, .table-card { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .table-card > table { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 5em; }
+
+    /* note-reading */
+    .gist { font-size: 1.08em; line-height: 1.7; }
+    tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+    tr[data-row="avoid"] > td { color: var(--warn); font-weight: 600; }
+    .answer-card { margin-top: var(--s4); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+    .answer-card > :first-child { margin-top: 0; }
+    .answer-card > :last-child { margin-bottom: 0; }
+    .answer-card > h4 { margin: 0 0 var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .note-warn { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border-left: 3px solid var(--warn); border-radius: var(--radius); font-size: var(--fs-sub); }
+    .note-warn > :first-child { margin-top: 0; }
+    .note-warn > :last-child { margin-bottom: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: var(--surface); }
+
+    /* ---------- 인터랙티브 시뮬레이터 공통 (.sim-card) ---------- */
+    .sim-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .sim-head { font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .sim-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+    .sim-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .sim-btn { min-height: 36px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 var(--fs-label)/1 var(--font); cursor: pointer; transition: opacity 150ms ease, transform 100ms ease, border-color 150ms ease, background-color 150ms ease; }
+    .sim-btn.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sim-btn.is-active { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--on-btn); }
+    .sim-btn:disabled { opacity: 0.4; cursor: default; }
+    .sim-btn:hover:not(:disabled) { opacity: 0.88; }
+    .sim-btn:active:not(:disabled) { transform: scale(0.97); }
+    .sim-seg { display: inline-flex; border-radius: 6px; border: 1px solid var(--line); overflow: hidden; }
+    .sim-seg button { min-height: 36px; padding: 0 11px; border: 0; background: var(--bg); color: var(--ink-2); font: 600 var(--fs-label)/1 var(--font); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+    .sim-seg button + button { border-left: 1px solid var(--line); }
+    .sim-seg button.is-active { background: var(--btn-bg); color: var(--on-btn); }
+    .sim-pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+    .sim-range-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: var(--fs-label); color: var(--ink-2); }
+    .sim-range-label { display: inline-flex; align-items: center; gap: 6px; }
+    .sim-range { width: 88px; accent-color: var(--accent); cursor: pointer; }
+    .sim-range-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; min-width: 3.2em; color: var(--ink); }
+    .sim-svg-wrap { width: 100%; overflow-x: auto; padding: var(--s3) 0 var(--s2); }
+    .sim-svg { width: 100%; min-width: 520px; height: auto; display: block; user-select: none; }
+    .sim-wire { transition: stroke 160ms ease; }
+    .sim-status-bar { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: var(--fs-label); line-height: 1.55; }
+    .sim-badge { flex: none; display: inline-block; padding: 2px 7px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 12px; line-height: 1.4; }
+    .sim-status-text { color: var(--ink); flex: 1 1 auto; }
+    .sim-compare-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    @media (min-width: 560px) { .sim-compare-grid { grid-template-columns: 1fr 1fr; } }
+    .sim-box { padding: 10px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: var(--fs-label); }
+    .sim-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-weight: 700; }
+    .sim-meter-row { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 12px; }
+    .sim-meter-track { flex: 1 1 auto; height: 9px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+    .sim-meter-fill { height: 100%; transition: width 180ms ease; }
+    .sim-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 ---------- */
+    .toc { display: flex; flex-direction: column; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+    .panel .toc-list { padding-left: 0; }
+    .toc a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+    @media screen and (max-width: 1023.98px) {
+      html:not(.js) body { display: block; height: auto; overflow: visible; }
+      html:not(.js) .layout { display: block; }
+      html:not(.js) .layout .panel-left { display: flex; position: static; visibility: visible; transform: none; width: 100%; }
+      html:not(.js) .content { overflow: visible; }
+      html:not(.js) .panel-close { display: none; }
+    }
+
+    /* ---------- 한 화면에 하나씩 ---------- */
+    html:not(.js) .pager { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 10vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-label { margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .sum > .sum-label:first-child { margin-top: 0; }
+    .sum-label-warn { color: var(--warn); }
+    .sum-rules { list-style: none; margin: 0; padding: 0; font-size: var(--fs-panel); line-height: 1.6; }
+    .sum-rules li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .sum-rules li:first-child { padding-top: 0; }
+    .sum-rules b { font-weight: 700; color: var(--ink); }
+    .sum-why { margin: 0; font-size: var(--fs-sub); line-height: 1.7; color: var(--ink-2); }
+    .sum-traps { margin: 0; padding: 0 0 0 var(--s3); list-style: none; border-left: 3px solid var(--warn); font-size: var(--fs-sub); line-height: 1.6; }
+    .sum-traps li + li { margin-top: var(--s2); }
+
+    /* 넓은 화면 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면 */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="final-quiz-10">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">기말퀴즈 정리노트 · 실험 10</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <nav class="toc" aria-label="이 페이지 목차">
+          <ol class="toc-list">
+            <li><a href="#t-dac-opamp"><span class="toc-title">1. DAC·ADC &amp; 반전 가산증폭기 리캡</span></a></li>
+            <li><a href="#t-network"><span class="toc-title">2. Resistor Network: 가중 vs R-2R 시뮬 2종</span></a></li>
+            <li><a href="#t-pipeline"><span class="toc-title">3. 7490→7404+7405(풀업) DAC 파이프라인</span></a></li>
+            <li><a href="#t-lm741"><span class="toc-title">4. LM741 단전원 &amp; 3번 핀(V+) 분배기 시뮬</span></a></li>
+            <li><a href="#t-solve"><span class="toc-title">5. 기말퀴즈 3초 판별 루틴 &amp; O/X 함정</span></a></li>
+          </ol>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="content">
+      <main>
+        <div class="hero">
+          <h1>실험 10 · D/A &amp; A/D Converter<br>기말퀴즈 파이널 정리노트</h1>
+          <p>Resistor Network(가중·R-2R 테브난) · 7490→7404+7405(풀업) · LM741 단전원(3·4·7번 핀) · 인터랙티브 시뮬레이터 4종 · 기출 14문항 판별 루틴</p>
+          <div class="table-card" style="margin-top: var(--s5);">
+            <table>
+              <thead>
+                <tr>
+                  <th>화면</th>
+                  <th>핵심 한 줄</th>
+                  <th>대응 기출 유형</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>1. DAC·Op-Amp 리캡</b></td><td>DAC(디지털→아날로그) · ADC(아날로그→디지털) · <code>V+=0V</code> 반전 가산증폭기 공식</td><td>DAC/ADC 역할 · 반전 증폭기 이득 · 반전 가산기 Vo</td></tr>
+                <tr><td><b>2. Resistor Network</b></td><td>가중합(=10진수) ÷ <b>(2ⁿ−1) 가중</b> vs <b>2ⁿ 래더(R-2R)</b> · 테브난 3단계 접기 시뮬 2종</td><td>가중 vs 래더 장단점 · R-2R 분모 · D1=MSB</td></tr>
+                <tr><td><b>3. DAC 파이프라인</b></td><td><code>7490</code>(0~9 자동 입력) → <code>7404</code>(반전 상쇄) → <code>7405+1.5kΩ</code>(Open 스위치) → 가중저항</td><td>7490 기능·작도 · 7404+7405 논리값 · 경로 저항비</td></tr>
+                <tr><td><b>4. LM741 단전원·V+</b></td><td><code>7번(+15V)</code> 천장 · <code>4번(GND)</code> 바닥 → <b><code>3번(V+)</code>을 <code>R9</code>로 띄워야</b> 내림차순 계단 출현</td><td>V+ 분배기 이유 · 절차 2~5 · Rf 변경(0.6배)</td></tr>
+                <tr><td><b>5. 판별 루틴</b></td><td>시험장에서 바로 꺼내는 실험 10 5대 공식 + O/X 함정 6문항</td><td>전 문항(14문항) 최종 점검</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section id="final-notes">
+          <h2>실험 10 핵심 정리</h2>
+
+          <!-- ==================== TOPIC 1: DAC·ADC & 반전 가산증폭기 리캡 ==================== -->
+          <article class="topic" id="t-dac-opamp">
+            <h3>1. DAC·ADC &amp; 반전 가산증폭기 리캡</h3>
+            <div class="tags">
+              <span class="tag">초압축 리캡</span>
+              <span class="tag">DAC = 디지털→아날로그</span>
+              <span class="tag">ADC = 아날로그→디지털</span>
+              <span class="tag">V+ = 0V 기준 공식</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">DAC vs ADC: 숫자를 전압으로, 전압을 숫자로</span>
+              <p class="gist"><strong>이번 학기 실험 범위는 실험 1(DAC)입니다.</strong> 7490 카운터가 <code>0 → 9</code>로 올라갈수록 반전 가산증폭기 출력이 한 단씩 내려가는 <b>내림차순 계단 파형</b>을 만듭니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>변환기</th>
+                      <th>방향</th>
+                      <th>대표 쓰임</th>
+                      <th>핵심 특징</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="compare"><td><b>DAC</b> (D/A)</td><td>디지털 코드 → 아날로그 전압</td><td>저장한 음원 → 스피커 출력</td><td>4비트 가중합(8·4·2·1)에 비례하는 계단 전압 생성</td></tr>
+                    <tr><td><b>ADC</b> (A/D)</td><td>아날로그 전압 → 디지털 코드</td><td>마이크 소리 → 디지털 저장</td><td>연속 전압을 구간으로 잘라 코드화 (비트 ↑ → 촘촘함 ↑)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">Op-Amp 반전 증폭기 &amp; 반전 가산증폭기 (<code>V+ = 0V</code>일 때의 특수식)</span>
+              <p>음의 피드백이 정상 동작하면 $V_- \approx V_+$가 유지됩니다. <code>V+ = GND(0V)</code>인 양전원(<code>±15V</code>) 모델에서는 <b>가상 접지($V_- \approx 0\text{V}$)</b>가 성립하므로 각 가지 전류 $V_i/R_i$가 그대로 합쳐져 $R_f$로 빠져나갑니다.</p>
+              <div class="equation-card">
+                <p>$$V_{\mathrm{out}} = -\frac{R_f}{R_1}V_{\mathrm{in}} \qquad\Longrightarrow\qquad V_{\mathrm{out}} = -R_f\left(\frac{V_1}{R_1}+\frac{V_2}{R_2}+\frac{V_3}{R_3}+\frac{V_4}{R_4}\right)$$</p>
+              </div>
+              <ul>
+                <li><b>가지 저항이 작을수록 무게가 큼:</b> 저항을 <code>8 : 4 : 2 : 1</code>(예: <code>24k · 12k · 6k · 3k</code>)로 고르면 전류가 <code>1 : 2 : 4 : 8</code>이 되어 이진수 값에 비례합니다.</li>
+                <li><b>$R_f$의 역할:</b> 선형 구간에서 출력 계단 크기는 $R_f$에 정비례합니다 ($R_f$ 2배 → 출력 크기 2배, <code>4.5k → 2.7k</code>면 <b>0.6배</b>).</li>
+                <li><b>포화 한계:</b> 식이 주는 값이 공급 전원($V_{s+}, V_{s-}$)을 넘으면 한계 근처에서 잘립니다.</li>
+              </ul>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">교안 기호 충돌 &amp; 전제 조건 주의</span>
+              <ul>
+                <li><b>교안 p11 <code>R1~R4</code> 이름 겹침:</b> 공식의 <code>R1~R4</code>는 <b>가중 가지 저항</b>이지만, 같은 쪽 회로도의 <code>R1~R4</code>는 <b><code>1.5kΩ</code> 풀업 저항</b>입니다 (가중 저항은 <code>R5~R8</code>).</li>
+                <li><b><code>V+ = 0V</code> 전제:</b> 위 마이너스 식은 <code>V+ = 0V</code>일 때만 성립합니다. 실제 실험 10 회로는 아래 전원이 <code>GND</code>인 단전원이라 <b>화면 4에서 <code>V+ ≠ 0</code>으로 띄워</b> 해결합니다!</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>DAC / ADC</b> → 디지털→아날로그(스피커) / 아날로그→디지털(마이크)</li>
+                <li><b>반전 증폭기</b> → $V_{\mathrm{out}} = -\frac{R_f}{R_1}V_{\mathrm{in}}$</li>
+                <li><b>반전 가산기</b> → $V_{\mathrm{out}} = -R_f\sum \frac{V_i}{R_i}$ (가지 저항 작을수록 무게 ↑)</li>
+                <li><b><code>Rf</code> 변경</b> → 선형 동작 중 출력 계단 높이 ∝ $R_f$</li>
+              </ul>
+              <p class="sum-label sum-label-warn">함정 주의</p>
+              <ul class="sum-traps">
+                <li>교안 p11 식의 <code>R1~R4</code>(가지 저항)와 회로도의 <code>R1~R4</code>(1.5kΩ 풀업)는 다른 저항!</li>
+                <li><code>V+ = 0V</code> 공식은 양전원 기준이며, 단전원 실험에서는 <code>V+</code>를 올려 출발 높이를 띄움.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 2: Resistor Network (가중 vs R-2R & 테브난) ==================== -->
+          <article class="topic" id="t-network">
+            <h3>2. Resistor Network: 가중 저항 vs R-2R 래더 &amp; 테브난 유도</h3>
+            <div class="tags">
+              <span class="tag">Register = Resistor 오타</span>
+              <span class="tag">가중합 = 10진수</span>
+              <span class="tag">분모 2ⁿ−1 vs 2ⁿ</span>
+              <span class="tag">시뮬레이터 2종</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: Op-Amp를 떼고 저항만으로 자리값(4·2·1) 만들기</span>
+              <p class="gist"><strong>교안의 “Register Network”는 실험 7의 레지스터가 아니라 <b>Resistor(저항) Network</b>의 오타입니다.</strong> 여기서는 Op-Amp를 떼고 저항망 단독으로 보므로 마이너스(<code>−</code>) 부호와 $R_f$가 사라집니다.</p>
+              <blockquote><b>가중합 = 그냥 이진수를 10진수로 바꾼 값!</b> 3비트 <code>101</code>이면 $4(1)+2(0)+1(1)=5$. 교안 저항망 그림에서는 왼쪽 <b><code>D1</code>이 가장 무거운 MSB</b>입니다 (번호가 작을수록 큰 무게!).</blockquote>
+              <div class="equation-card">
+                <p>$$\text{가중 저항: } V_o = V_R \times \frac{2^{n-1}D_1 + \cdots + 2^0 D_n}{2^n - 1}, \qquad \text{래더(R-2R): } V_o = V_R \times \frac{2^{n-1}D_1 + \cdots + 2^0 D_n}{2^n}$$</p>
+              </div>
+
+              <!-- 인터랙티브 시뮬레이터 ①: 가중 저항 vs R-2R 래더 -->
+              <div class="sim-card" id="sim-resistor-net">
+                <p class="sim-head">인터랙티브 시뮬레이터 ① · 가중 저항(분모 7) vs R-2R 래더(분모 8) 비교</p>
+                <div class="sim-bar">
+                  <div class="sim-seg" role="group" aria-label="저항망 방식 선택">
+                    <button id="rn-btn-weighted" type="button" class="is-active">가중 저항 (R·2R·4R)</button>
+                    <button id="rn-btn-ladder" type="button">래더 저항 (R-2R)</button>
+                  </div>
+                  <div class="sim-btns">
+                    <button id="rn-bit-0" type="button" class="sim-btn mono is-active">D1=1</button>
+                    <button id="rn-bit-1" type="button" class="sim-btn mono">D2=0</button>
+                    <button id="rn-bit-2" type="button" class="sim-btn mono is-active">D3=1</button>
+                  </div>
+                </div>
+                <div class="sim-svg-wrap">
+                  <svg id="rn-svg" class="sim-svg" viewBox="0 0 640 225" role="img" aria-label="가중 저항과 R-2R 래더 출력 비교 시뮬레이터"></svg>
+                </div>
+                <div class="sim-compare-grid">
+                  <div class="sim-box">
+                    <div class="sim-box-head">
+                      <span id="rn-mode-label">가중 저항 출력 (분모 2³−1 = 7)</span>
+                      <span id="rn-vo-badge" class="sim-mono" style="color: var(--accent-ink);">5.71 V</span>
+                    </div>
+                    <div id="rn-formula" class="sim-mono" style="color: var(--ink-2);"></div>
+                    <div id="rn-insight" style="color: var(--ink-2); margin-top: 3px;"></div>
+                  </div>
+                  <div class="sim-box">
+                    <div class="sim-box-head">
+                      <span>같은 입력(<span id="rn-code" class="sim-mono">101</span>) 두 방식 비교</span>
+                      <span id="rn-sum" class="sim-mono" style="color: var(--ink-2);">가중합 = 5</span>
+                    </div>
+                    <div class="sim-meter-row">
+                      <span style="width: 56px; color: var(--ink-2);">가중 (/7)</span>
+                      <div class="sim-meter-track"><div id="rn-bar-w" class="sim-meter-fill" style="background: var(--accent);"></div></div>
+                      <span id="rn-val-w" class="sim-mono" style="width: 48px; text-align: right;">5.71 V</span>
+                    </div>
+                    <div class="sim-meter-row">
+                      <span style="width: 56px; color: var(--ink-2);">래더 (/8)</span>
+                      <div class="sim-meter-track"><div id="rn-bar-l" class="sim-meter-fill" style="background: var(--supp);"></div></div>
+                      <span id="rn-val-l" class="sim-mono" style="width: 48px; text-align: right;">5.00 V</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">R-2R 래더는 왜 분모가 $2^n$일까? — 중첩의 원리 + 테브난 접기</span>
+              <p>맨 왼쪽 끝의 <b><code>2R</code> 접지</b>가 열쇠입니다. 어느 마디에서 왼쪽을 봐도 <code>2R ∥ 2R = R</code>에 직렬 <code>R</code>을 더해 <b>항상 등가저항이 <code>2R</code></b>로 유지됩니다. 그래서 출력 쪽으로 한 마디 건널 때마다 <code>2R : 2R</code> 1:1 분압으로 전압이 정확히 <b>1/2씩</b> 깎입니다.</p>
+
+              <!-- 인터랙티브 시뮬레이터 ②: R-2R 래더 테브난 접기 -->
+              <div class="sim-card" id="sim-r2r-thevenin">
+                <p class="sim-head">인터랙티브 시뮬레이터 ② · R-2R 래더 테브난 3단계 접기 (중첩의 원리)</p>
+                <div class="sim-bar">
+                  <div class="sim-seg" role="group" aria-label="중첩 케이스 선택">
+                    <button id="th-case-001" type="button" class="is-active">001 (D3만 ON)</button>
+                    <button id="th-case-010" type="button">010 (D2만 ON)</button>
+                    <button id="th-case-100" type="button">100 (D1만 ON)</button>
+                  </div>
+                  <div class="sim-btns">
+                    <button id="th-btn-prev" type="button" class="sim-btn">◀ 이전</button>
+                    <span id="th-step-pill" class="sim-pill">단계 0 / 3</span>
+                    <button id="th-btn-next" type="button" class="sim-btn is-active">접기 ▶</button>
+                  </div>
+                </div>
+                <div class="sim-svg-wrap">
+                  <svg id="th-svg" class="sim-svg" viewBox="0 0 640 220" role="img" aria-label="R-2R 래더 테브난 등가회로 단계별 접기 시뮬레이터"></svg>
+                </div>
+                <div class="sim-status-bar">
+                  <span id="th-badge" class="sim-badge" style="background: var(--surface); color: var(--accent-ink);">단계 0</span>
+                  <div class="sim-status-text">
+                    <div id="th-title" style="font-weight: 700;"></div>
+                    <div id="th-math" class="sim-mono" style="color: var(--accent-ink); margin-top: 2px;"></div>
+                    <div id="th-desc" style="color: var(--ink-2); margin-top: 2px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>방식</th>
+                      <th>저항값</th>
+                      <th>분모 / 최대(111)</th>
+                      <th>장점</th>
+                      <th>단점 (기출 서술 핵심)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="compare"><td><b>가중 저항</b></td><td>$R, 2R, \dots, 2^{n-1}R$</td><td>$2^n - 1$ / $V_R$</td><td>구조 간단, 저항 수 적음</td><td>비트 늘면 저항값 범위 폭발(8비트 128배) → <b>정밀도·온도·속도 불리</b></td></tr>
+                    <tr><td><b>래더 (R-2R)</b></td><td><b>$R$, $2R$ 두 값뿐</b></td><td>$2^n$ / $\frac{2^n-1}{2^n}V_R$</td><td>두 값만 맞추면 돼 <b>정밀·고속</b> (현대 주류)</td><td>저항 수가 많고 연결이 복잡</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">시험 함정 체크</span>
+              <ul>
+                <li><b>이번 실험 DAC 회로 방식:</b> 실제 실험 10 회로는 구조가 간단한 <b>가중 저항 방식</b>(<code>22.6k · 10.5k · 4.5k · 1.5k</code>)이며, 래더(R-2R)는 이론 비교용으로 출제됩니다.</li>
+                <li><b>표기 방향 대조:</b> 저항망 그림은 왼쪽 <code>D1</code>이 MSB, 실제 회로의 7490은 <code>QD</code>가 MSB로 방향이 반대입니다.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>가중합</b> → 1이 켜진 자리의 무게 합 (= 2진수→10진수)</li>
+                <li><b>가중 저항</b> → $R, 2R, 4R\dots$ · $V_o = V_R\frac{\text{가중합}}{2^n-1}$ · 간단하지만 저항 범위 폭발</li>
+                <li><b>래더 (R-2R)</b> → $R, 2R$ 두 값 · $V_o = V_R\frac{\text{가중합}}{2^n}$ · 정밀·고속이지만 저항 많고 복잡</li>
+                <li><b>테브난 핵심</b> → 끝 <code>2R</code> 접지 덕에 매 마디 <code>2R∥2R+R = 2R</code> → 절반씩 분압</li>
+              </ul>
+              <p class="sum-label sum-label-warn">함정 주의</p>
+              <ul class="sum-traps">
+                <li>교안 <code>Register Network</code>는 <code>Resistor Network</code>의 오타.</li>
+                <li>가중 저항 식은 $R_L \gg R$ 조건, 실제 실험 10 회로는 가중 저항 방식!</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 3: 7490 -> 7404 + 7405(풀업) DAC 파이프라인 ==================== -->
+          <article class="topic" id="t-pipeline">
+            <h3>3. 7490 → 7404 + 7405(풀업) → 4비트 DAC 파이프라인</h3>
+            <div class="tags">
+              <span class="tag">7490 = 0~9 자동 입력기</span>
+              <span class="tag">7405 = 오픈 드레인 스위치</span>
+              <span class="tag">7404 = 반전 상쇄</span>
+              <span class="tag">경로저항 8:4:2:1</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">왜 7490에 풀업 저항만 바로 달면 안 되고 인버터를 두 번 거칠까?</span>
+              <p class="gist"><strong>7490은 DAC에 <code>0000~1001</code>을 자동으로 공급하는 입력기입니다.</strong> 하지만 7490은 일반 푸시풀(토템폴) 출력이라 <code>1(High)</code>일 때도 내부 트랜지스터가 손을 놓지 않고 전압을 흔들어 버립니다. 그래서 <b>손을 완전히 놓아주는(Open) <code>7405</code> + <code>1.5kΩ</code> 풀업</b>이 필요하고, <code>7405</code>가 인버터(NOT)라 앞에 <b><code>7404</code></b>를 붙여 반전을 상쇄합니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>단계</th>
+                      <th>칩 / 부품</th>
+                      <th>역할</th>
+                      <th><code>7490 = 0</code>일 때</th>
+                      <th><code>7490 = 1</code>일 때</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>① 입력기</b></td><td><b>7490</b> (1개)</td><td>하강 엣지마다 <code>0~9</code> 순환 (<code>QA→CLKB</code>, 전원 5·10번)</td><td><code>0</code> 출력</td><td><code>1</code> 출력 (전압 흔들림)</td></tr>
+                    <tr><td><b>② 도우미</b></td><td><b>7404</b> (1개 중 4게이트)</td><td><code>7405</code>의 반전을 미리 상쇄 (NOT 1회)</td><td><code>1</code></td><td><code>0</code></td></tr>
+                    <tr data-row="compare"><td><b>③ 주인공</b></td><td><b>7405 + 1.5kΩ</b> (4줄 각각)</td><td>오픈 드레인 스위치 (NOT 2회 → <b>원래 논리 유지</b>)</td><td>스위치 <b>닫힘 → <code>GND</code></b></td><td>스위치 <b>열림 → <code>+5V</code> 풀업</b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">4비트 각각 <code>1.5kΩ 풀업 + 가중저항</code>을 합치면 딱 <code>8 : 4 : 2 : 1</code></span>
+              <p><code>QA, QB, QC, QD</code> 4줄이 각자 <code>7404 → 7405(+1.5kΩ) → 가중저항</code>을 통과한 뒤 LM741 2번 핀(<code>V−</code>) 한 점에서 합쳐집니다. 스위치가 열리면 전류가 <code>+5V → 1.5kΩ 풀업 → 가중저항</code>을 직렬로 지나므로, 풀업 <code>1.5kΩ</code>을 더한 전체 경로 저항이 <code>8:4:2:1</code>이 되도록 일부러 <code>1.5kΩ</code>씩 빼서 골라 두었습니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>비트 (7490 핀)</th>
+                      <th>자리 무게</th>
+                      <th>풀업 + 가중 저항</th>
+                      <th>전체 경로 저항</th>
+                      <th>저항비 (전류비)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>QA</code> (12번, LSB)</td><td>1 ($2^0$)</td><td><code>1.5k + 22.6k</code></td><td><b>24.1kΩ</b></td><td>≈ 8 (전류 1배)</td></tr>
+                    <tr><td><code>QB</code> (9번)</td><td>2 ($2^1$)</td><td><code>1.5k + 10.5k</code></td><td><b>12.0kΩ</b></td><td>4 (전류 2배)</td></tr>
+                    <tr><td><code>QC</code> (8번)</td><td>4 ($2^2$)</td><td><code>1.5k + 4.5k</code></td><td><b>6.0kΩ</b></td><td>2 (전류 4배)</td></tr>
+                    <tr data-row="compare"><td><code>QD</code> (11번, MSB)</td><td>8 ($2^3$)</td><td><code>1.5k + 1.5k</code></td><td><b>3.0kΩ</b></td><td>1 (전류 8배)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- 인터랙티브 시뮬레이터 ③: 4비트 DAC 전체 파이프라인 -->
+              <div class="sim-card" id="sim-dac-pipeline">
+                <p class="sim-head">인터랙티브 시뮬레이터 ③ · 4비트 DAC 전체 파이프라인 (7490 → 7404 → 7405+1.5kΩ → LM741 → 계단 파형)</p>
+                <div class="sim-bar">
+                  <div class="sim-btns">
+                    <button id="dp-btn-prev" type="button" class="sim-btn">◀</button>
+                    <button id="dp-btn-clk" type="button" class="sim-btn is-active">CLK +1</button>
+                    <button id="dp-btn-auto" type="button" class="sim-btn">▶ 자동</button>
+                    <span id="dp-cnt-pill" class="sim-pill">카운트 5 (0101)</span>
+                  </div>
+                  <div class="sim-seg" role="group" aria-label="귀환 저항 Rf 선택">
+                    <button id="dp-rf-45" type="button" class="is-active">Rf 4.5k</button>
+                    <button id="dp-rf-27" type="button">Rf 2.7k (0.6×)</button>
+                  </div>
+                </div>
+                <div class="sim-svg-wrap">
+                  <svg id="dp-svg" class="sim-svg" viewBox="0 0 660 248" role="img" aria-label="4비트 DAC 전체 신호 흐름과 내림차순 계단 파형 시뮬레이터"></svg>
+                </div>
+                <div class="sim-status-bar">
+                  <span id="dp-badge" class="sim-badge" style="background: var(--surface); color: var(--accent-ink);">D = 5</span>
+                  <div class="sim-status-text">
+                    <div id="dp-status"></div>
+                    <div id="dp-paths" class="sim-mono" style="color: var(--ink-2); margin-top: 2px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">7490 &amp; 7405 결선·기출 함정</span>
+              <ul>
+                <li><b>7490 비표준 전원:</b> <b>5번 VCC, 10번 GND</b> (14·7번 아님!). <code>R0(2·3)</code>과 <code>R9(6·7)</code>은 모두 GND, <b><code>12번(QA) → 1번(CLKB)</code> 점퍼</b> 필수!</li>
+                <li><b><code>7404 + 7405</code> 논리값:</b> 인버터를 두 번 통과하므로 7490 출력의 논리값은 <b>반전되지 않고 유지</b>됩니다 (기출 O/X 단골).</li>
+                <li><b>칩 개수:</b> 7404·7405는 칩 1개에 인버터가 6개(Hex) 들어 있으므로 칩은 <b>각 1개씩</b>만 쓰되, <code>1.5kΩ</code> 풀업과 가중저항은 4줄마다 1개씩 총 4개씩 씁니다.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>7490</b> → <code>0~9</code> BCD 자동 입력기 (<code>QA→CLKB</code>, 전원 5·10번, <code>R0·R9=GND</code>)</li>
+                <li><b>7405 + 1.5kΩ</b> → 오픈 드레인 스위치 (입력 0 → Open → <code>+5V</code>, 입력 1 → 닫힘 → <code>GND</code>)</li>
+                <li><b>7404 + 7405</b> → NOT 2회 = 논리 유지, 전기적으로만 깔끔한 <code>GND/+5V</code> 정제</li>
+                <li><b>경로 저항</b> → <code>1.5k + (22.6k, 10.5k, 4.5k, 1.5k)</code> = <code>24.1k : 12k : 6k : 3k ≈ 8:4:2:1</code></li>
+              </ul>
+              <p class="sum-label sum-label-warn">함정 주의</p>
+              <ul class="sum-traps">
+                <li>7490은 푸시풀이라 풀업만 달아서는 내부 간섭 때문에 정확한 <code>+5V</code>와 저항비가 안 나옴.</li>
+                <li><code>1001(9)</code> 다음은 <code>1010</code>이 아니라 <code>0000(0)</code> → 계단이 맨 위로 복귀!</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 4: LM741 단전원 & 3번 핀(V+) 분배기 ==================== -->
+          <article class="topic" id="t-lm741">
+            <h3>4. LM741 단전원 &amp; 3번 핀(<code>V+</code>) 분배기(<code>R9</code>)</h3>
+            <div class="tags">
+              <span class="tag">LM741 = Op-Amp 칩</span>
+              <span class="tag">7번(+15V) 천장 · 4번(GND) 바닥</span>
+              <span class="tag">3번(V+) = 출발 높이</span>
+              <span class="tag">V+ 표기 함정</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">LM741 핵심 5핀: 입력·출력 3개와 천장·바닥(전원) 2개</span>
+              <p class="gist"><strong><code>LM741</code>이 바로 처음에 배운 Op-Amp의 실제 칩 이름입니다.</strong> 출력(<code>6번</code>)은 위쪽 전원(<code>7번 = +15V</code>)과 아래쪽 전원(<code>4번 = GND 0V</code>) 사이에서만 움직일 수 있어 <b>절대 음전압(<code>−</code>)을 못 만듭니다.</b></p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>LM741 핀</th>
+                      <th>역할</th>
+                      <th>이번 실험 연결</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>신호 입력</b></td><td><b>2번 (<code>V−</code>)</b></td><td>반전 입력 (가산 노드)</td><td>4개 가중 저항이 모이는 곳</td></tr>
+                    <tr data-row="compare"><td><b>신호 입력</b></td><td><b>3번 (<code>V+</code>)</b></td><td>비반전 입력 (<b>기준 · 출발 높이</b>)</td><td>절차 2: <code>GND</code> / 절차 3: <b>분배기 <code>R9</code></b></td></tr>
+                    <tr><td><b>신호 출력</b></td><td><b>6번 (<code>Vout</code>)</b></td><td>최종 계단 파형 출력</td><td>오실로스코프</td></tr>
+                    <tr><td><b>칩 전원 (천장)</b></td><td><b>7번 (<code>Vs+</code>)</b></td><td>양의 전원 (출력 최댓값 한계)</td><td><b><code>+15V</code></b> (교안 회로도 라벨 누락 주의)</td></tr>
+                    <tr data-row="avoid"><td><b>칩 전원 (바닥)</b></td><td><b>4번 (<code>Vs−</code>)</b></td><td>음의 전원 (출력 최솟값 한계)</td><td><b><code>GND (0V)</code></b> → 음전압 출력 불가!</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">왜 3번 핀(<code>V+</code>)을 올리면 출력이 통째로 올라갈까? (KCL 1줄)</span>
+              <p>음의 피드백이 <b>2번 핀(<code>V−</code>) = 3번 핀(<code>V+</code>)</b>을 강제합니다. <code>V+</code>를 올리면 2번 핀도 같이 올라가야 하므로, 왼쪽 입력 저항으로 빠져나가는 전류를 보충해 주려고 <b>6번 출력(<code>Vout</code>)이 그만큼 더 높게 밀어 올려줍니다.</b></p>
+              <div class="equation-card">
+                <p>$$V_{\mathrm{out}} = \underbrace{V_+\!\left(1 + R_f\sum_i \frac{1}{R_i}\right)}_{\text{3번 핀이 띄우는 출발 높이 }(V_+=0\text{이면 }0)} - \underbrace{\sum_i \frac{R_f}{R_i}V_i}_{\text{카운트가 내리는 계단}}$$</p>
+              </div>
+              <p>전압 분배기(<code>+15V — 1kΩ — R9(330Ω 가변저항) — 1kΩ — GND</code>)의 중간 지점(약 <code>7.5V</code>)을 3번 핀에 연결하면 출발 높이가 <code>0V</code> 위로 확 떠서 계단이 내려올 공간이 생기며, <code>R9</code>를 돌려 화면 높이를 미세 조절합니다.</p>
+
+              <!-- 인터랙티브 시뮬레이터 ④: LM741 단전원 & 3번 핀(V+) 시뮬 -->
+              <div class="sim-card" id="sim-opamp-vplus">
+                <p class="sim-head">인터랙티브 시뮬레이터 ④ · LM741 단전원(0V 바닥)과 3번 핀(V+) 출발 높이 체험</p>
+                <div class="sim-bar">
+                  <div class="sim-btns">
+                    <button id="op-btn-p2" type="button" class="sim-btn">절차 2 (V+=0V)</button>
+                    <button id="op-btn-p3" type="button" class="sim-btn is-active">절차 3 (V+=3V)</button>
+                  </div>
+                  <div class="sim-range-group">
+                    <label class="sim-range-label">
+                      <span>3번 V+</span>
+                      <input id="op-sl-vp" class="sim-range" type="range" min="0" max="5" step="0.5" value="3">
+                      <span id="op-val-vp" class="sim-range-val" style="color: var(--accent-ink);">3.0V</span>
+                    </label>
+                    <label class="sim-range-label">
+                      <span>입력 Vin</span>
+                      <input id="op-sl-vin" class="sim-range" type="range" min="0" max="5" step="1" value="2">
+                      <span id="op-val-vin" class="sim-range-val" style="color: var(--supp);">2.0V</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="sim-svg-wrap">
+                  <svg id="op-svg" class="sim-svg" viewBox="0 0 640 232" role="img" aria-label="LM741 단전원 3번 핀 기준 전압에 따른 출력 계단 부상 시뮬레이터"></svg>
+                </div>
+                <div class="sim-status-bar">
+                  <span id="op-badge" class="sim-badge" style="background: var(--surface); color: var(--accent-ink);">선형 동작</span>
+                  <div class="sim-status-text">
+                    <div id="op-formula" class="sim-mono" style="font-weight: 700;"></div>
+                    <div id="op-explain" style="color: var(--ink-2); margin-top: 2px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>절차</th>
+                      <th>바꾸는 것</th>
+                      <th>예상 출력</th>
+                      <th>이유</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="avoid"><td><b>절차 2</b></td><td>3번 핀(<code>V+</code>) → <code>GND</code></td><td><b>바닥에 붙은 평평한 선</b></td><td>4번 핀이 <code>GND</code>라 음전압 출력 불가</td></tr>
+                    <tr data-row="compare"><td><b>절차 3</b></td><td>3번 핀(<code>V+</code>) → 분배기(<code>R9</code>)</td><td><b>내림차순 계단 파형</b></td><td>기준 <code>V+</code>로 출발 높이를 <code>0V</code> 위로 띄움</td></tr>
+                    <tr><td><b>절차 4</b></td><td>7404–7405 사이 1선 개방</td><td><b>개형 미정</b></td><td>7405 입력이 떠(Floating) 비트값 미정</td></tr>
+                    <tr><td><b>절차 5</b></td><td><code>Rf</code> <code>4.5kΩ → 2.7kΩ</code></td><td><b>단 높이 0.6배</b></td><td>한 단 높이 ∝ <code>Rf</code> ($2.7/4.5 = 0.6$)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">교안 <code>V+</code> 표기 함정 (반드시 구분!)</span>
+              <ul>
+                <li><b>절차 문장의 “Op-Amp V+”:</b> 비반전 입력 <b>3번 핀</b> (기준 전압 입력).</li>
+                <li><b>핀 그림의 “V+”:</b> 양의 전원 <b>7번 핀</b> (<code>+15V</code>). 이름만 같고 완전히 다른 핀입니다!</li>
+                <li><b>1.0kHz 클럭 주기:</b> 1단 = <code>1ms</code>, 0~9 한 주기(10단) = <code>10ms</code>.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>7번(+15V) · 4번(GND)</b> → 출력의 천장과 바닥 (음전압 불가)</li>
+                <li><b>3번(<code>V+</code>) = GND (절차 2)</b> → 바닥에 막힌 평평한 선</li>
+                <li><b>3번(<code>V+</code>) = 분배기 <code>R9</code> (절차 3)</b> → 출발 높이 띄워 내림차순 계단 출현</li>
+                <li><b>KCL 원리</b> → <code>V−=V+</code> 유지 위해 <code>Vout</code> 전체가 위로 올라감</li>
+              </ul>
+              <p class="sum-label sum-label-warn">함정 주의</p>
+              <ul class="sum-traps">
+                <li>절차의 <code>V+</code>(3번 입력)와 핀 그림의 <code>V+</code>(7번 +15V 전원)를 절대 혼동 금지!</li>
+                <li>절차 4(선 개방)는 Floating이라 개형 미정, 절차 5(<code>Rf</code> 4.5k→2.7k)는 단 높이 0.6배.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 5: 기말퀴즈 3초 판별 루틴 & O/X 함정 ==================== -->
+          <article class="topic" id="t-solve">
+            <h3>5. 기말퀴즈 3초 판별 루틴 &amp; O/X 함정</h3>
+            <div class="tags">
+              <span class="tag">기출 14문항 대응</span>
+              <span class="tag">5대 공식</span>
+              <span class="tag">O/X 함정 총정리</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">시험장에서 문제 보자마자 바로 뽑는 5대 체크공식</span>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>문제 키워드</th>
+                      <th>3초 판별 공식</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>DAC · ADC · 반전 가산기</b></td><td>DAC(숫자→전압, 스피커) / ADC(전압→숫자, 마이크) · $V_{\mathrm{out}}=-R_f\sum\frac{V_i}{R_i}$ · $R_f$ 2배 → 출력 크기 2배</td></tr>
+                    <tr><td><b>가중 저항 vs R-2R 래더</b></td><td>가중합(=10진수) ÷ <b>$(2^n-1)$ 가중</b>(간단/저항 범위 폭발) vs <b>$2^n$ 래더</b>($R,2R$만/정밀·고속/저항 많음)</td></tr>
+                    <tr><td><b>7490 (BCD 카운터)</b></td><td>하강 엣지 <code>0~9</code>(<code>1001→0000</code>) · <code>QD(8)·QC(4)·QB(2)·QA(1)</code> · <b><code>12→1</code> 점퍼 · 5번 VCC · 10번 GND · R0/R9=GND</b></td></tr>
+                    <tr><td><b>7404 + 7405 + 1.5kΩ</b></td><td>7405 오픈 드레인(Open=<code>+5V</code>, 닫힘=<code>GND</code>) + 7404 반전 상쇄 → <b>논리 유지</b> · 경로저항 <code>24.1k:12k:6k:3k ≈ 8:4:2:1</code></td></tr>
+                    <tr><td><b>LM741 · <code>V+</code> 분배기 · <code>Rf</code></b></td><td>단전원(<code>+15V/GND</code>)이라 <b>3번 <code>V+</code>를 <code>R9</code>로 띄워야</b> 0V 위 내림차순 계단 · <code>Rf</code> 4.5k→2.7k면 단 높이 <b>0.6배</b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">기말퀴즈 O/X 함정 최종 점검</span>
+              <div class="answer-card">
+                <h4>직접 1초 만에 O / X 체크해 보기</h4>
+                <ul>
+                  <li><b>Q1.</b> 반전 증폭기에서 $R_f$를 두 배로 키우면 선형 구간에서 출력 전압의 크기도 두 배가 된다? → <b>O</b> ($V_{\mathrm{out}} = -\frac{R_f}{R_1}V_{\mathrm{in}}$, 포화 전까지 비례)</li>
+                  <li><b>Q2.</b> 7490 출력이 <code>7404</code>와 <code>7405</code>를 차례로 지나면 논리값이 반전된다? → <b>X</b> (인버터를 두 번 거쳐 <b>원래 논리 유지</b>, 전기적으로만 <code>GND/+5V</code> 정제)</li>
+                  <li><b>Q3.</b> 3비트 R-2R 래더 저항망에 <code>111</code>을 넣으면 출력은 정확히 $V_R$이 된다? → <b>X</b> (왼쪽 끝 <code>2R</code> 접지 때문에 $\frac{7}{8}V_R$! 정확히 $V_R$은 분모 $2^n-1$인 <b>가중 저항</b>)</li>
+                  <li><b>Q4.</b> 이번 실험 10의 실제 DAC 회로는 R-2R 래더 방식을 사용한다? → <b>X</b> (실제 회로는 <code>22.6k·10.5k·4.5k·1.5k</code> <b>가중 저항 방식</b>, 래더는 이론 비교용)</li>
+                  <li><b>Q5.</b> LM741 3번 핀(<code>V+</code>)을 <code>GND</code>에 연결해도 오실로스코프에 내림차순 계단이 보인다? → <b>X</b> (4번 핀이 <code>GND</code>인 단전원이라 음전압 불가 → <b>바닥에 붙은 평평한 선</b>)</li>
+                  <li><b>Q6.</b> 7490은 14번 핀이 VCC, 7번 핀이 GND다? → <b>X</b> (비표준 전원: <b>5번 VCC, 10번 GND</b>!)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">최종 암기 5줄</p>
+              <ul class="sum-rules">
+                <li><b>가중 vs 래더</b> → 분모 $(2^n-1)$ vs $2^n$, 저항 폭발 vs $R·2R$ 정밀·고속</li>
+                <li><b>7490</b> → <code>0~9</code> 자동 입력, <code>QA(12)→CLKB(1)</code>, 전원 5·10번</li>
+                <li><b>7404+7405</b> → NOT 2회 논리 유지, 오픈 드레인 + <code>1.5kΩ</code> 풀업으로 <code>+5V/GND</code> 정제</li>
+                <li><b>LM741 3번 <code>V+</code></b> → 단전원이라 <code>R9</code> 분배기로 출발 높이를 띄워야 계단 출현</li>
+                <li><b><code>Rf</code> 변경</b> → <code>4.5k → 2.7k</code> 시 계단 단 높이 <b>0.6배</b></li>
+              </ul>
+              <p class="sum-label sum-label-warn">마지막 체크</p>
+              <ul class="sum-traps">
+                <li><code>V+</code>(3번 입력 vs 7번 전원), <code>D1=MSB</code> vs <code>QD=MSB</code>, 7490 전원(5·10번) 3대 함정만 피하면 실험 10 만점!</li>
+              </ul>
+            </div>
+          </article>
+        </section>
+      </main>
+      <footer>실험 10 기말퀴즈 파이널 정리노트 · 기존 복습노트 UI 기반 (오프라인 단일 파일)</footer>
+    </div>
+
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 외울 규칙·함정이 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <!-- 시뮬레이터 ①: 가중 저항 vs R-2R 래더 -->
+  <script id="sim-resistor-net-js">
+    (function () {
+      const state = { mode: 'weighted', bits: [1, 0, 1], VR: 8 };
+      const btnW = document.getElementById('rn-btn-weighted');
+      const btnL = document.getElementById('rn-btn-ladder');
+      const bitBtns = [0, 1, 2].map((i) => document.getElementById('rn-bit-' + i));
+      const svg = document.getElementById('rn-svg');
+
+      const fmtV = (v) => (Number.isInteger(v) ? v.toFixed(1) + ' V' : v.toFixed(2) + ' V');
+
+      function drawResH(x, y, w, label, on) {
+        const stroke = on ? 'var(--accent)' : 'var(--ink-2)';
+        return `<line x1="${x}" y1="${y}" x2="${x + 12}" y2="${y}" stroke="${stroke}" stroke-width="2" />
+          <rect x="${x + 12}" y="${y - 11}" width="${w - 24}" height="22" rx="4" fill="var(--bg)" stroke="${stroke}" stroke-width="2" />
+          <text x="${x + w / 2}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${on ? 'var(--ink)' : 'var(--ink-2)'}">${label}</text>
+          <line x1="${x + w - 12}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${stroke}" stroke-width="2" />`;
+      }
+
+      function drawResV(x, y, h, label, color) {
+        return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 12}" stroke="${color}" stroke-width="2" />
+          <rect x="${x - 12}" y="${y + 12}" width="24" height="${h - 24}" rx="4" fill="var(--bg)" stroke="${color}" stroke-width="2" />
+          <text x="${x + 18}" y="${y + h / 2 + 4}" text-anchor="start" font-size="12" font-weight="600" fill="${color}">${label}</text>
+          <line x1="${x}" y1="${y + h - 12}" x2="${x}" y2="${y + h}" stroke="${color}" stroke-width="2" />`;
+      }
+
+      function drawGnd(x, y, color) {
+        return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 10}" stroke="${color}" stroke-width="2" />
+          <line x1="${x - 11}" y1="${y + 10}" x2="${x + 11}" y2="${y + 10}" stroke="${color}" stroke-width="2" />
+          <line x1="${x - 7}" y1="${y + 15}" x2="${x + 7}" y2="${y + 15}" stroke="${color}" stroke-width="2" />
+          <line x1="${x - 3}" y1="${y + 20}" x2="${x + 3}" y2="${y + 20}" stroke="${color}" stroke-width="2" />`;
+      }
+
+      function renderWeighted() {
+        const [d1, d2, d3] = state.bits;
+        const sum = 4 * d1 + 2 * d2 + d3;
+        const vo = (state.VR * sum) / 7;
+        const rows = [
+          { name: 'D1 (MSB)', bit: d1, r: 'R', weight: 4, y: 44 },
+          { name: 'D2', bit: d2, r: '2R', weight: 2, y: 112 },
+          { name: 'D3 (LSB)', bit: d3, r: '4R', weight: 1, y: 180 }
+        ];
+        let out = `<line x1="355" y1="44" x2="355" y2="180" stroke="var(--ink)" stroke-width="2.5" />
+          <line x1="355" y1="112" x2="430" y2="112" stroke="var(--ink)" stroke-width="2.5" />
+          <circle cx="355" cy="112" r="5" fill="var(--accent)" />
+          <rect x="430" y="88" width="190" height="48" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+          <text x="525" y="108" text-anchor="middle" font-size="12" fill="var(--ink-2)">출력 노드 Vo (RL ≫ R)</text>
+          <text x="525" y="127" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">${fmtV(vo)} (${sum}/7 × 8V)</text>
+          <text x="525" y="160" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">줄다리기 힘 비율</text>
+          <text x="525" y="179" text-anchor="middle" font-size="12" fill="var(--accent-ink)">+8V 쪽 당김: ${sum}</text>
+          <text x="525" y="197" text-anchor="middle" font-size="12" fill="var(--ink-2)">GND 쪽 당김: ${7 - sum} (합 7)</text>`;
+
+        rows.forEach((row) => {
+          const on = row.bit === 1;
+          const stroke = on ? 'var(--accent)' : 'var(--ink-2)';
+          out += `<rect x="14" y="${row.y - 16}" width="128" height="32" rx="6" fill="${on ? 'var(--btn-bg)' : 'var(--bg)'}" stroke="${stroke}" stroke-width="1.5" />
+            <text x="78" y="${row.y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${on ? 'var(--on-btn)' : 'var(--ink-2)'}">${row.name}: ${on ? '+8V' : '0V (GND)'}</text>
+            <line x1="142" y1="${row.y}" x2="178" y2="${row.y}" stroke="${stroke}" stroke-width="${on ? 2.5 : 1.5}" />
+            ${drawResH(178, row.y, 108, row.r, on)}
+            <line x1="286" y1="${row.y}" x2="355" y2="${row.y}" stroke="${stroke}" stroke-width="${on ? 2.5 : 1.5}" />
+            <text x="320" y="${row.y - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="${stroke}">힘 ${row.weight}</text>`;
+        });
+        svg.innerHTML = out;
+      }
+
+      function renderLadder() {
+        const [d1, d2, d3] = state.bits;
+        const sum = 4 * d1 + 2 * d2 + d3;
+        const vo = (state.VR * sum) / 8;
+        const vn2 = 1.5 * vo - 0.5 * d1 * state.VR;
+        const vn3 = 0.5 * vn2 + 0.25 * d3 * state.VR;
+        const xGnd = 54, xN3 = 160, xN2 = 305, xVo = 450, yTop = 64, yBot = 166;
+
+        let out = `<text x="255" y="22" text-anchor="middle" font-size="12" fill="var(--ink-2)">왼쪽 끝 2R 접지 덕분에 어느 마디에서 왼쪽을 봐도 합성저항 = 2R</text>
+          <line x1="${xGnd}" y1="${yTop}" x2="${xN3}" y2="${yTop}" stroke="var(--warn)" stroke-width="2" />
+          ${drawResV(xGnd, yTop, yBot - yTop - 16, '2R', 'var(--warn)')}
+          ${drawGnd(xGnd, yBot - 16, 'var(--warn)')}
+          <text x="${xGnd}" y="${yBot + 24}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warn)">끝 접지</text>
+          ${drawResH(xN3, yTop, xN2 - xN3, 'R', false)}
+          ${drawResH(xN2, yTop, xVo - xN2, 'R', false)}
+          <line x1="${xVo}" y1="${yTop}" x2="505" y2="${yTop}" stroke="var(--ink)" stroke-width="2.5" />
+          <rect x="505" y="${yTop - 26}" width="122" height="54" rx="8" fill="var(--bg)" stroke="var(--supp)" stroke-width="2" />
+          <text x="566" y="${yTop - 6}" text-anchor="middle" font-size="12" fill="var(--ink-2)">출력 Vo</text>
+          <text x="566" y="${yTop + 15}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--supp)">${fmtV(vo)}</text>
+          <text x="566" y="122" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">비트별 기여</text>
+          <text x="566" y="142" text-anchor="middle" font-size="12" fill="${d1 ? 'var(--accent-ink)' : 'var(--ink-2)'}">D1(1/2): ${d1 ? '+4V' : '0V'}</text>
+          <text x="566" y="160" text-anchor="middle" font-size="12" fill="${d2 ? 'var(--accent-ink)' : 'var(--ink-2)'}">D2(1/4): ${d2 ? '+2V' : '0V'}</text>
+          <text x="566" y="178" text-anchor="middle" font-size="12" fill="${d3 ? 'var(--accent-ink)' : 'var(--ink-2)'}">D3(1/8): ${d3 ? '+1V' : '0V'}</text>`;
+
+        [
+          { x: xN3, label: 'D3 (LSB)', bit: d3, nodeV: vn3, nodeName: 'N3' },
+          { x: xN2, label: 'D2', bit: d2, nodeV: vn2, nodeName: 'N2' },
+          { x: xVo, label: 'D1 (MSB)', bit: d1, nodeV: vo, nodeName: 'Vo' }
+        ].forEach((b) => {
+          const on = b.bit === 1;
+          const stroke = on ? 'var(--accent)' : 'var(--ink-2)';
+          out += `${drawResV(b.x, yTop, yBot - yTop, '2R', stroke)}
+            <circle cx="${b.x}" cy="${yTop}" r="4.5" fill="${b.nodeName === 'Vo' ? 'var(--supp)' : 'var(--ink)'}" />
+            <text x="${b.x}" y="${yTop - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${b.nodeName}: ${fmtV(b.nodeV)}</text>
+            <rect x="${b.x - 44}" y="${yBot}" width="88" height="36" rx="6" fill="${on ? 'var(--btn-bg)' : 'var(--bg)'}" stroke="${stroke}" stroke-width="1.5" />
+            <text x="${b.x}" y="${yBot + 15}" text-anchor="middle" font-size="12" font-weight="600" fill="${on ? 'var(--on-btn)' : 'var(--ink-2)'}">${b.label}</text>
+            <text x="${b.x}" y="${yBot + 30}" text-anchor="middle" font-size="12" font-family="monospace" fill="${on ? 'var(--on-btn)' : 'var(--ink-2)'}">${on ? '+8V (1)' : '0V (0)'}</text>`;
+        });
+        svg.innerHTML = out;
+      }
+
+      function update() {
+        btnW.classList.toggle('is-active', state.mode === 'weighted');
+        btnL.classList.toggle('is-active', state.mode === 'ladder');
+        ['D1', 'D2', 'D3'].forEach((lbl, i) => {
+          bitBtns[i].textContent = lbl + '=' + state.bits[i];
+          bitBtns[i].classList.toggle('is-active', state.bits[i] === 1);
+        });
+
+        const [d1, d2, d3] = state.bits;
+        const sum = 4 * d1 + 2 * d2 + d3;
+        const vW = (state.VR * sum) / 7;
+        const vL = (state.VR * sum) / 8;
+
+        if (state.mode === 'weighted') {
+          renderWeighted();
+          document.getElementById('rn-mode-label').textContent = '가중 저항 출력 (분모 2³−1 = 7)';
+          const b = document.getElementById('rn-vo-badge');
+          b.textContent = fmtV(vW);
+          b.style.color = 'var(--accent-ink)';
+          document.getElementById('rn-formula').textContent = `Vo = 8V × (4·${d1} + 2·${d2} + 1·${d3}) / 7 = ${sum}/7 × 8V`;
+          document.getElementById('rn-insight').textContent = sum === 7
+            ? '111이면 모든 저항이 +8V로 당겨 정확히 Vo = VR(8V)!'
+            : '1인 비트는 +8V, 0인 비트는 GND로 자기 힘만큼 줄다리기해요.';
+        } else {
+          renderLadder();
+          document.getElementById('rn-mode-label').textContent = 'R-2R 래더 출력 (분모 2³ = 8)';
+          const b = document.getElementById('rn-vo-badge');
+          b.textContent = fmtV(vL);
+          b.style.color = 'var(--supp)';
+          document.getElementById('rn-formula').textContent = `Vo = 8V × (4·${d1} + 2·${d2} + 1·${d3}) / 8 = ${sum}/8 × 8V`;
+          document.getElementById('rn-insight').textContent = sum === 7
+            ? '111이어도 왼쪽 끝 2R 접지 때문에 VR보다 1칸 낮은 7V까지만 나와요!'
+            : 'R과 2R 두 값만 써서 각 비트가 4V, 2V, 1V를 정확히 보태요.';
+        }
+
+        document.getElementById('rn-code').textContent = `${d1}${d2}${d3}`;
+        document.getElementById('rn-sum').textContent = `가중합 = ${sum}`;
+        document.getElementById('rn-bar-w').style.width = `${(vW / state.VR) * 100}%`;
+        document.getElementById('rn-bar-l').style.width = `${(vL / state.VR) * 100}%`;
+        document.getElementById('rn-val-w').textContent = fmtV(vW);
+        document.getElementById('rn-val-l').textContent = fmtV(vL);
+      }
+
+      btnW.addEventListener('click', () => { state.mode = 'weighted'; update(); });
+      btnL.addEventListener('click', () => { state.mode = 'ladder'; update(); });
+      bitBtns.forEach((btn, i) => btn.addEventListener('click', () => { state.bits[i] ^= 1; update(); }));
+      update();
+    })();
+  </script>
+
+  <!-- 시뮬레이터 ②: R-2R 래더 테브난 접기 -->
+  <script id="sim-r2r-thevenin-js">
+    (function () {
+      const state = { activeCase: '001', step: 0 };
+      const CASES = {
+        '001': { bits: [0, 0, 1], finalFrac: '1/8', finalV: 1 },
+        '010': { bits: [0, 1, 0], finalFrac: '1/4', finalV: 2 },
+        '100': { bits: [1, 0, 0], finalFrac: '1/2', finalV: 4 }
+      };
+      const svg = document.getElementById('th-svg');
+      const btnPrev = document.getElementById('th-btn-prev');
+      const btnNext = document.getElementById('th-btn-next');
+      const stepPill = document.getElementById('th-step-pill');
+
+      function drawResH(x, y, w, label, color) {
+        return `<line x1="${x}" y1="${y}" x2="${x + 14}" y2="${y}" stroke="${color}" stroke-width="2" />
+          <rect x="${x + 14}" y="${y - 11}" width="${w - 28}" height="22" rx="4" fill="var(--bg)" stroke="${color}" stroke-width="2" />
+          <text x="${x + w / 2}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${color}">${label}</text>
+          <line x1="${x + w - 14}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${color}" stroke-width="2" />`;
+      }
+      function drawResV(x, y, h, label, color) {
+        return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 12}" stroke="${color}" stroke-width="2" />
+          <rect x="${x - 12}" y="${y + 12}" width="24" height="${h - 24}" rx="4" fill="var(--bg)" stroke="${color}" stroke-width="2" />
+          <text x="${x + 18}" y="${y + h / 2 + 4}" text-anchor="start" font-size="12" font-weight="600" fill="${color}">${label}</text>
+          <line x1="${x}" y1="${y + h - 12}" x2="${x}" y2="${y + h}" stroke="${color}" stroke-width="2" />`;
+      }
+      function drawGnd(x, y, color) {
+        return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 8}" stroke="${color}" stroke-width="2" />
+          <line x1="${x - 10}" y1="${y + 8}" x2="${x + 10}" y2="${y + 8}" stroke="${color}" stroke-width="2" />
+          <line x1="${x - 6}" y1="${y + 13}" x2="${x + 6}" y2="${y + 13}" stroke="${color}" stroke-width="2" />
+          <line x1="${x - 3}" y1="${y + 18}" x2="${x + 3}" y2="${y + 18}" stroke="${color}" stroke-width="2" />`;
+      }
+      function drawPill(x, y, title, hi) {
+        const stroke = hi ? 'var(--accent)' : 'var(--ink-2)';
+        const fill = hi ? 'var(--btn-bg)' : 'var(--bg)';
+        const txt = hi ? 'var(--on-btn)' : 'var(--ink-2)';
+        return `<rect x="${x - 42}" y="${y}" width="84" height="34" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+          <text x="${x}" y="${y + 14}" text-anchor="middle" font-size="12" font-weight="600" fill="${txt}">${title}</text>
+          <text x="${x}" y="${y + 28}" text-anchor="middle" font-size="12" font-family="monospace" fill="${txt}">${hi ? '+8V (VR)' : '0V (GND)'}</text>`;
+      }
+      function drawThBlock(xRight, yTop, vText, fracText, nz) {
+        const color = nz ? 'var(--accent)' : 'var(--supp)';
+        const xBox = xRight - 148;
+        return `<rect x="${xBox}" y="${yTop - 32}" width="84" height="64" rx="8" fill="var(--bg)" stroke="${color}" stroke-width="2" />
+          <text x="${xBox + 42}" y="${yTop - 12}" text-anchor="middle" font-size="12" fill="var(--ink-2)">테브난 등가</text>
+          <text x="${xBox + 42}" y="${yTop + 6}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${vText}</text>
+          <text x="${xBox + 42}" y="${yTop + 23}" text-anchor="middle" font-size="12" font-family="monospace" fill="${color}">${fracText}</text>
+          ${drawResH(xBox + 84, yTop, 64, '2R', color)}`;
+      }
+
+      function stepInfo() {
+        const c = state.activeCase, s = state.step;
+        if (c === '001') {
+          if (s === 0) return { t: '원본 회로: D3만 +8V, 나머지(D2·D1)는 GND', m: '다음 작업: N3 마디 접기', d: '점선 안 왼쪽 2R(GND)과 아래 D3의 2R(+8V)을 테브난으로 접어 들어갑니다.' };
+          if (s === 1) return { t: '1단계 완료: N3 접기 → Vth = 4V, Rth = 2R', m: 'Vth = 8V × 1/2 = 4V | Rth = (2R∥2R) + R = 2R', d: '1:1 분압으로 전압이 절반(4V)이 되고, 병렬(R)+직렬(R)로 저항은 다시 정확히 2R!' };
+          if (s === 2) return { t: '2단계 완료: N2 접기 → Vth = 2V, Rth = 2R', m: 'Vth = 4V × 1/2 = 2V | Rth = (2R∥2R) + R = 2R', d: '왼쪽 2R(4V)과 D2의 2R(GND)이 또 1:1 분압 → 절반(2V), 등가저항은 또 2R.' };
+          return { t: '3단계 완료: Vo 최종 1:1 분압 → Vo = 1V (1/8 VR)', m: 'Vo = 2V × 2R/(2R+2R) = 1V = (1/8) VR', d: '마지막 Vo 마디에서도 1:1 분압 → 1/2 × 1/2 × 1/2 = 1/8 VR!' };
+        }
+        if (c === '010') {
+          if (s === 0) return { t: '원본 회로: D2만 +8V, 나머지(D3·D1)는 GND', m: '다음 작업: N3 마디 접기 (전부 GND)', d: 'N3 쪽은 전압원이 없어 저항만 2R로 접힙니다.' };
+          if (s === 1) return { t: '1단계 완료: N3 접기 → 0V(GND), Rth = 2R', m: 'Vth = 0V | Rth = (2R∥2R) + R = 2R', d: '전압은 0V이고 합성저항만 2R로 접혀 N2에서 D2(+8V)와 만납니다.' };
+          if (s === 2) return { t: '2단계 완료: N2 접기 → Vth = 4V, Rth = 2R', m: 'Vth = 8V × 1/2 = 4V | Rth = (2R∥2R) + R = 2R', d: '왼쪽 2R(0V)과 D2(+8V)의 2R이 1:1 분압 → 4V, 등가저항은 다시 2R.' };
+          return { t: '3단계 완료: Vo 최종 1:1 분압 → Vo = 2V (1/4 VR)', m: 'Vo = 4V × 2R/(2R+2R) = 2V = (1/4) VR', d: 'D2는 한 칸 덜 건너므로 1/2 × 1/2 = 1/4 VR!' };
+        }
+        if (s === 0) return { t: '원본 회로: D1만 +8V, 나머지(D3·D2)는 GND', m: '다음 작업: N3 마디 접기 (전부 GND)', d: 'D1(MSB)은 Vo 바로 아래에 있습니다. 왼쪽 GND 마디들을 순서대로 접습니다.' };
+        if (s === 1) return { t: '1단계 완료: N3 접기 → 0V(GND), Rth = 2R', m: 'Vth = 0V | Rth = (2R∥2R) + R = 2R', d: '왼쪽 끝이 0V + 2R로 깔끔하게 접혔습니다.' };
+        if (s === 2) return { t: '2단계 완료: N2 접기 → 0V(GND), Rth = 2R', m: 'Vth = 0V | Rth = (2R∥2R) + R = 2R', d: 'N2까지 통째로 접어도 0V + 2R! 이제 Vo에서 D1(+8V)과 1:1로 만납니다.' };
+        return { t: '3단계 완료: Vo 최종 1:1 분압 → Vo = 4V (1/2 VR)', m: 'Vo = 8V × 2R/(2R+2R) = 4V = (1/2) VR', d: '단 한 번만 1:1 분압되어 정확히 1/2 VR(4V)!' };
+      }
+
+      function render() {
+        const c = state.activeCase, s = state.step;
+        const [d1, d2, d3] = CASES[c].bits;
+        ['001', '010', '100'].forEach((k) => document.getElementById('th-case-' + k).classList.toggle('is-active', k === c));
+        stepPill.textContent = `단계 ${s} / 3`;
+        btnPrev.disabled = s === 0;
+        btnNext.disabled = s === 3;
+        btnNext.textContent = s === 3 ? '완료 ✓' : '접기 ▶';
+
+        const xGnd = 52, xN3 = 158, xN2 = 308, xVo = 458, yTop = 66, yBot = 162;
+        let out = '';
+
+        if (s === 0) {
+          out += `<rect x="26" y="34" width="245" height="174" rx="10" fill="none" stroke="var(--warn)" stroke-width="1.8" stroke-dasharray="6 4" />
+            <text x="148" y="25" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warn)">① 이 구간을 테브난으로 접기</text>`;
+        } else if (s === 1) {
+          out += `<rect x="150" y="26" width="272" height="182" rx="10" fill="none" stroke="var(--warn)" stroke-width="1.8" stroke-dasharray="6 4" />
+            <text x="286" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warn)">② 이제 N2 구간을 테브난으로 접기</text>`;
+        } else if (s === 2) {
+          out += `<rect x="300" y="26" width="212" height="182" rx="10" fill="none" stroke="var(--warn)" stroke-width="1.8" stroke-dasharray="6 4" />
+            <text x="406" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warn)">③ 마지막 Vo 1:1 전압 분배!</text>`;
+        }
+
+        if (s === 0) {
+          out += `<line x1="${xGnd}" y1="${yTop}" x2="${xN3}" y2="${yTop}" stroke="var(--ink-2)" stroke-width="2" />
+            ${drawResV(xGnd, yTop, yBot - yTop - 16, '2R', 'var(--ink-2)')}
+            ${drawGnd(xGnd, yBot - 16, 'var(--ink-2)')}
+            <text x="${xGnd}" y="${yBot + 22}" text-anchor="middle" font-size="12" fill="var(--ink-2)">끝 접지</text>
+            ${drawResV(xN3, yTop, yBot - yTop, '2R', d3 ? 'var(--accent)' : 'var(--ink-2)')}
+            ${drawPill(xN3, yBot, 'D3 (LSB)', d3 === 1)}
+            <circle cx="${xN3}" cy="${yTop}" r="4.5" fill="var(--ink)" />
+            <text x="${xN3}" y="${yTop - 11}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">N3</text>
+            ${drawResH(xN3, yTop, xN2 - xN3, 'R', 'var(--ink-2)')}`;
+        }
+        if (s === 1) {
+          out += drawThBlock(xN2, yTop, d3 ? '4 V' : '0 V', d3 ? '(1/2 VR)' : '(GND)', d3 === 1);
+        }
+        if (s <= 1) {
+          out += `${drawResV(xN2, yTop, yBot - yTop, '2R', d2 ? 'var(--accent)' : 'var(--ink-2)')}
+            ${drawPill(xN2, yBot, 'D2', d2 === 1)}
+            <circle cx="${xN2}" cy="${yTop}" r="4.5" fill="var(--ink)" />
+            <text x="${xN2}" y="${yTop - 11}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">N2</text>
+            ${drawResH(xN2, yTop, xVo - xN2, 'R', 'var(--ink-2)')}`;
+        }
+        if (s >= 2) {
+          let v2 = '0 V', f2 = '(GND)', nz = false;
+          if (c === '001') { v2 = '2 V'; f2 = '(1/4 VR)'; nz = true; }
+          if (c === '010') { v2 = '4 V'; f2 = '(1/2 VR)'; nz = true; }
+          out += drawThBlock(xVo, yTop, v2, f2, nz);
+        }
+
+        out += `${drawResV(xVo, yTop, yBot - yTop, '2R', d1 ? 'var(--accent)' : 'var(--ink-2)')}
+          ${drawPill(xVo, yBot, 'D1 (MSB)', d1 === 1)}
+          <circle cx="${xVo}" cy="${yTop}" r="5" fill="${s === 3 ? 'var(--supp)' : 'var(--ink)'}" />
+          <text x="${xVo}" y="${yTop - 11}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Vo</text>
+          <line x1="${xVo}" y1="${yTop}" x2="514" y2="${yTop}" stroke="${s === 3 ? 'var(--supp)' : 'var(--ink)'}" stroke-width="2.5" />
+          <rect x="514" y="${yTop - 28}" width="114" height="56" rx="8" fill="var(--bg)" stroke="${s === 3 ? 'var(--supp)' : 'var(--line)'}" stroke-width="2" />
+          <text x="571" y="${yTop - 8}" text-anchor="middle" font-size="12" fill="var(--ink-2)">최종 출력 Vo</text>
+          <text x="571" y="${yTop + 14}" text-anchor="middle" font-size="14" font-weight="700" fill="${s === 3 ? 'var(--supp)' : 'var(--ink-2)'}">${s === 3 ? CASES[c].finalV + 'V (' + CASES[c].finalFrac + ' VR)' : '? (접는 중)'}</text>`;
+
+        if (s === 3) {
+          out += `<rect x="28" y="42" width="248" height="128" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+            <text x="152" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">중첩의 원리 요약 (VR = 8V)</text>
+            <text x="152" y="92" text-anchor="middle" font-size="12" font-family="monospace" fill="${c === '100' ? 'var(--supp)' : 'var(--ink-2)'}">D1만 1 (100) → 1/2 VR = 4V</text>
+            <text x="152" y="114" text-anchor="middle" font-size="12" font-family="monospace" fill="${c === '010' ? 'var(--supp)' : 'var(--ink-2)'}">D2만 1 (010) → 1/4 VR = 2V</text>
+            <text x="152" y="136" text-anchor="middle" font-size="12" font-family="monospace" fill="${c === '001' ? 'var(--supp)' : 'var(--ink-2)'}">D3만 1 (001) → 1/8 VR = 1V</text>
+            <text x="152" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent-ink)">전부 더하면 분모가 2³ = 8!</text>`;
+        }
+
+        svg.innerHTML = out;
+        const info = stepInfo();
+        document.getElementById('th-badge').textContent = s === 3 ? '완료' : '단계 ' + s;
+        document.getElementById('th-title').textContent = info.t;
+        document.getElementById('th-math').textContent = info.m;
+        document.getElementById('th-desc').textContent = info.d;
+      }
+
+      ['001', '010', '100'].forEach((k) => {
+        document.getElementById('th-case-' + k).addEventListener('click', () => { state.activeCase = k; state.step = 0; render(); });
+      });
+      btnPrev.addEventListener('click', () => { if (state.step > 0) { state.step--; render(); } });
+      btnNext.addEventListener('click', () => { if (state.step < 3) { state.step++; render(); } });
+      render();
+    })();
+  </script>
+
+  <!-- 시뮬레이터 ③: 4비트 DAC 전체 파이프라인 -->
+  <script id="sim-dac-pipeline-js">
+    (function () {
+      const state = { count: 5, rf: 4.5, timer: null };
+      const LANES = [
+        { name: 'QD', weight: 8, rw: '1.5k', rtot: '3k', y: 52 },
+        { name: 'QC', weight: 4, rw: '4.5k', rtot: '6k', y: 102 },
+        { name: 'QB', weight: 2, rw: '10.5k', rtot: '12k', y: 152 },
+        { name: 'QA', weight: 1, rw: '22.6k', rtot: '24.1k', y: 202 }
+      ];
+      const svg = document.getElementById('dp-svg');
+      const btnPrev = document.getElementById('dp-btn-prev');
+      const btnClk = document.getElementById('dp-btn-clk');
+      const btnAuto = document.getElementById('dp-btn-auto');
+      const btnRf45 = document.getElementById('dp-rf-45');
+      const btnRf27 = document.getElementById('dp-rf-27');
+      const cntPill = document.getElementById('dp-cnt-pill');
+
+      const getBits = (n) => [(n >> 3) & 1, (n >> 2) & 1, (n >> 1) & 1, n & 1];
+
+      function render() {
+        const n = state.count;
+        const bits = getBits(n);
+        const binStr = bits.join('');
+        const scale = state.rf / 4.5;
+
+        cntPill.textContent = `카운트 ${n} (${binStr})`;
+        btnRf45.classList.toggle('is-active', state.rf === 4.5);
+        btnRf27.classList.toggle('is-active', state.rf === 2.7);
+        btnAuto.textContent = state.timer ? '⏸ 정지' : '▶ 자동';
+        btnAuto.classList.toggle('is-active', Boolean(state.timer));
+
+        let out = `<text x="40" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">7490</text>
+          <text x="116" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">7404</text>
+          <text x="206" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">7405 + 1.5k</text>
+          <text x="310" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">가중저항</text>
+          <text x="404" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">LM741</text>
+          <text x="555" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">출력 파형 (0→9)</text>
+          <line x1="364" y1="52" x2="364" y2="202" stroke="var(--ink)" stroke-width="2.5" />
+          <line x1="364" y1="127" x2="386" y2="127" stroke="var(--ink)" stroke-width="2.5" />
+          <circle cx="364" cy="127" r="4.5" fill="var(--accent)" />
+          <polygon points="386,94 386,160 440,127" fill="var(--bg)" stroke="var(--ink)" stroke-width="2" />
+          <text x="394" y="119" font-size="12" font-weight="700" fill="var(--ink)">−</text>
+          <text x="394" y="144" font-size="12" font-weight="700" fill="var(--ink-2)">+</text>
+          <text x="412" y="176" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--accent-ink)">Rf=${state.rf}k</text>
+          <path d="M 374,127 L 374,80 L 444,80 L 444,127" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="409" y="74" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent-ink)">−반전</text>`;
+
+        LANES.forEach((lane, idx) => {
+          const b = bits[idx];
+          const inv = b ? 0 : 1;
+          const on = b === 1;
+          const c = on ? 'var(--accent)' : 'var(--ink-2)';
+          const y = lane.y;
+
+          out += `<rect x="8" y="${y - 16}" width="64" height="32" rx="6" fill="${on ? 'var(--btn-bg)' : 'var(--bg)'}" stroke="${c}" stroke-width="1.5" />
+            <text x="40" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on ? 'var(--on-btn)' : 'var(--ink-2)'}">${lane.name}=${b}</text>
+            <line x1="72" y1="${y}" x2="92" y2="${y}" stroke="${c}" stroke-width="${on ? 2.2 : 1.5}" />
+            <rect x="92" y="${y - 14}" width="48" height="28" rx="5" fill="var(--bg)" stroke="${c}" stroke-width="1.5" />
+            <text x="116" y="${y + 4}" text-anchor="middle" font-size="12" font-family="monospace" font-weight="600" fill="${c}">→${inv}</text>
+            <line x1="140" y1="${y}" x2="158" y2="${y}" stroke="${c}" stroke-width="${on ? 2.2 : 1.5}" />
+            <rect x="158" y="${y - 16}" width="96" height="32" rx="6" fill="var(--bg)" stroke="${c}" stroke-width="${on ? 2 : 1.5}" />
+            <text x="206" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${on ? '열림 (+5V)' : '닫힘 (GND)'}</text>
+            <line x1="254" y1="${y}" x2="274" y2="${y}" stroke="${c}" stroke-width="${on ? 2.5 : 1.5}" />
+            <rect x="274" y="${y - 14}" width="72" height="28" rx="5" fill="var(--bg)" stroke="${c}" stroke-width="${on ? 2 : 1.5}" />
+            <text x="310" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${c}">${lane.rw}</text>
+            <line x1="346" y1="${y}" x2="364" y2="${y}" stroke="${c}" stroke-width="${on ? 2.5 : 1.5}" />`;
+        });
+
+        const px0 = 464, pw = 182, pyTop = 44, pyBot = 208;
+        const stepW = pw / 11;
+        const stepH = ((pyBot - pyTop - 16) * scale) / 9;
+
+        out += `<rect x="${px0}" y="${pyTop - 10}" width="${pw}" height="${pyBot - pyTop + 20}" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+          <line x1="${px0 + 6}" y1="${pyBot}" x2="${px0 + pw - 6}" y2="${pyBot}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3" />`;
+
+        const pts = [];
+        for (let k = 0; k <= 9; k++) {
+          const x1 = px0 + 6 + k * stepW, x2 = x1 + stepW, yk = pyTop + 6 + k * stepH;
+          pts.push(`${x1.toFixed(1)},${yk.toFixed(1)}`, `${x2.toFixed(1)},${yk.toFixed(1)}`);
+        }
+        const xWrap = px0 + 6 + 10 * stepW, y0 = pyTop + 6;
+        pts.push(`${xWrap.toFixed(1)},${y0.toFixed(1)}`, `${(xWrap + stepW - 8).toFixed(1)},${y0.toFixed(1)}`);
+
+        const cx = px0 + 6 + (n + 0.5) * stepW, cy = pyTop + 6 + n * stepH;
+        out += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+          <line x1="${cx}" y1="${pyTop - 6}" x2="${cx}" y2="${pyBot}" stroke="var(--supp)" stroke-width="1.5" stroke-dasharray="3 3" />
+          <circle cx="${cx}" cy="${cy}" r="5.5" fill="var(--supp)" stroke="var(--bg)" stroke-width="1.5" />
+          <text x="${px0 + 14}" y="${pyTop + 2}" font-size="12" fill="var(--ink-2)">0</text>
+          <text x="${px0 + pw - 22}" y="${pyTop + 6 + 9 * stepH + 14}" font-size="12" fill="var(--ink-2)">9</text>
+          <text x="${px0 + pw / 2}" y="236" text-anchor="middle" font-size="12" font-weight="600" fill="var(--supp)">현재: ${n}단 아래 (${state.rf === 2.7 ? '0.6배 폭' : '기본 폭'})</text>`;
+
+        svg.innerHTML = out;
+
+        const onLanes = LANES.filter((_, i) => bits[i] === 1);
+        document.getElementById('dp-badge').textContent = `D = ${n}`;
+        if (n === 0) {
+          document.getElementById('dp-status').textContent = '카운트 0 (0000): 모든 7405 스위치 닫힘(GND) → 가중합 0 → 계단 맨 위 출발 높이!';
+          document.getElementById('dp-paths').textContent = '활성 경로: 없음';
+        } else if (n === 9) {
+          document.getElementById('dp-status').textContent = '카운트 9 (1001): QD(8)+QA(1)=9단 아래(최저점). 다음 클럭에서 0000으로 한 번에 복귀!';
+          document.getElementById('dp-paths').textContent = '활성 경로저항: QD(3k), QA(24.1k)';
+        } else {
+          document.getElementById('dp-status').textContent = `카운트 ${n} (${binStr}): ${onLanes.map((l) => l.name + '(' + l.weight + ')').join(' + ')} → 7405 열림(+5V 풀업) → 반전 출력 ${n}단 ↓`;
+          document.getElementById('dp-paths').textContent = '활성 경로저항: ' + onLanes.map((l) => `${l.name}(${l.rtot})`).join(', ');
+        }
+      }
+
+      btnPrev.addEventListener('click', () => { state.count = (state.count + 9) % 10; render(); });
+      btnClk.addEventListener('click', () => { state.count = (state.count + 1) % 10; render(); });
+      btnAuto.addEventListener('click', () => {
+        if (state.timer) { clearInterval(state.timer); state.timer = null; }
+        else { state.timer = setInterval(() => { state.count = (state.count + 1) % 10; render(); }, 700); }
+        render();
+      });
+      btnRf45.addEventListener('click', () => { state.rf = 4.5; render(); });
+      btnRf27.addEventListener('click', () => { state.rf = 2.7; render(); });
+      render();
+    })();
+  </script>
+
+  <!-- 시뮬레이터 ④: LM741 단전원 & 3번 핀(V+) -->
+  <script id="sim-opamp-vplus-js">
+    (function () {
+      const state = { vp: 3.0, vin: 2.0 };
+      const slVp = document.getElementById('op-sl-vp');
+      const slVin = document.getElementById('op-sl-vin');
+      const valVp = document.getElementById('op-val-vp');
+      const valVin = document.getElementById('op-val-vin');
+      const btnP2 = document.getElementById('op-btn-p2');
+      const btnP3 = document.getElementById('op-btn-p3');
+      const svg = document.getElementById('op-svg');
+
+      function drawResH(x, y, w, label, color) {
+        return `<line x1="${x}" y1="${y}" x2="${x + 12}" y2="${y}" stroke="${color}" stroke-width="2" />
+          <rect x="${x + 12}" y="${y - 10}" width="${w - 24}" height="20" rx="4" fill="var(--bg)" stroke="${color}" stroke-width="2" />
+          <text x="${x + w / 2}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${color}">${label}</text>
+          <line x1="${x + w - 12}" y1="${y}" x2="${x + w}" y2="${y}" stroke="${color}" stroke-width="2" />`;
+      }
+
+      function render() {
+        const vp = state.vp, vin = state.vin;
+        const vIdeal = 2 * vp - vin;
+        const clamped = vIdeal < 0;
+        const vOut = Math.max(0, Math.min(15, vIdeal));
+        const vMinus = clamped ? vin / 2 : vp;
+
+        slVp.value = vp; slVin.value = vin;
+        valVp.textContent = vp.toFixed(1) + 'V';
+        valVin.textContent = vin.toFixed(1) + 'V';
+        btnP2.classList.toggle('is-active', vp === 0);
+        btnP3.classList.toggle('is-active', vp === 3);
+
+        const rfColor = clamped ? 'var(--danger)' : 'var(--accent)';
+        let out = `<text x="195" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">LM741 내부 KCL (R1 = Rf = 10kΩ 단순 모델)</text>
+          <line x1="158" y1="112" x2="158" y2="52" stroke="${rfColor}" stroke-width="2" />
+          ${drawResH(158, 52, 146, 'Rf', rfColor)}
+          <line x1="304" y1="52" x2="304" y2="130" stroke="${rfColor}" stroke-width="2" />`;
+
+        if (!clamped && Math.abs(vOut - vMinus) > 0.05) {
+          out += `<text x="231" y="36" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent-ink)">전류 ${vOut > vMinus ? '← 밀어줌' : '→ 빠짐'}</text>`;
+        } else if (clamped) {
+          out += `<text x="231" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">0V 바닥에 막힘!</text>`;
+        }
+
+        out += `<rect x="10" y="96" width="58" height="32" rx="6" fill="var(--bg)" stroke="var(--supp)" stroke-width="1.8" />
+          <text x="39" y="110" text-anchor="middle" font-size="12" fill="var(--ink-2)">Vin</text>
+          <text x="39" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="var(--supp)">${vin.toFixed(0)}V</text>
+          ${drawResH(68, 112, 90, 'R1', 'var(--ink)')}
+          <line x1="158" y1="112" x2="196" y2="112" stroke="var(--ink)" stroke-width="2" />
+          <circle cx="158" cy="112" r="4.5" fill="${rfColor}" />
+          <text x="152" y="134" text-anchor="end" font-size="12" font-weight="700" fill="${rfColor}">2번(V−) = ${vMinus.toFixed(1)}V</text>
+          <polygon points="196,86 196,174 282,130" fill="var(--bg)" stroke="var(--ink)" stroke-width="2" />
+          <text x="206" y="117" font-size="14" font-weight="700" fill="var(--ink)">−</text>
+          <text x="206" y="153" font-size="14" font-weight="700" fill="var(--accent-ink)">+</text>
+          <line x1="234" y1="88" x2="234" y2="105" stroke="var(--ink-2)" stroke-width="1.5" />
+          <text x="234" y="84" text-anchor="middle" font-size="12" fill="var(--ink-2)">7번:+15V</text>
+          <line x1="234" y1="155" x2="234" y2="180" stroke="var(--warn)" stroke-width="1.8" />
+          <text x="234" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warn)">4번: GND (0V 바닥)</text>
+          <line x1="116" y1="148" x2="196" y2="148" stroke="var(--accent)" stroke-width="2.2" />
+          <rect x="10" y="138" width="106" height="32" rx="6" fill="var(--btn-bg)" stroke="var(--btn-bg)" stroke-width="1.5" />
+          <text x="63" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-btn)">3번(V+)=${vp.toFixed(1)}V</text>
+          <line x1="282" y1="130" x2="316" y2="130" stroke="${rfColor}" stroke-width="2.5" />
+          <circle cx="304" cy="130" r="4" fill="${rfColor}" />
+          <rect x="316" y="106" width="84" height="48" rx="8" fill="var(--bg)" stroke="${rfColor}" stroke-width="2" />
+          <text x="358" y="124" text-anchor="middle" font-size="12" fill="var(--ink-2)">6번 Vout</text>
+          <text x="358" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="${rfColor}">${vOut.toFixed(1)} V</text>`;
+
+        const rx0 = 420, rw = 210, ryTop = 34, ryBot = 204, vMinP = -5, vMaxP = 10;
+        const yOf = (v) => ryBot - ((v - vMinP) / (vMaxP - vMinP)) * (ryBot - ryTop);
+        const yZero = yOf(0);
+        const stepW = (rw - 24) / 6;
+        const idealPts = [], realPts = [];
+        for (let k = 0; k <= 5; k++) {
+          const x1 = rx0 + 12 + k * stepW, x2 = x1 + stepW;
+          const vi = Math.max(vMinP, Math.min(vMaxP, 2 * vp - k));
+          const vr = Math.max(0, Math.min(vMaxP, 2 * vp - k));
+          idealPts.push(`${x1.toFixed(1)},${yOf(vi).toFixed(1)}`, `${x2.toFixed(1)},${yOf(vi).toFixed(1)}`);
+          realPts.push(`${x1.toFixed(1)},${yOf(vr).toFixed(1)}`, `${x2.toFixed(1)},${yOf(vr).toFixed(1)}`);
+        }
+
+        const curX = rx0 + 12 + (vin + 0.5) * stepW, curY = yOf(Math.min(vMaxP, vOut));
+        out += `<text x="${rx0 + rw / 2}" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">Vin = 0→5V일 때 계단 파형</text>
+          <rect x="${rx0}" y="${ryTop}" width="${rw}" height="${ryBot - ryTop}" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+          <rect x="${rx0 + 1}" y="${yZero}" width="${rw - 2}" height="${ryBot - yZero - 1}" fill="var(--danger)" opacity="0.12" />
+          <line x1="${rx0}" y1="${yZero}" x2="${rx0 + rw}" y2="${yZero}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 3" />
+          <text x="${rx0 + rw - 6}" y="${yZero + 15}" text-anchor="end" font-size="12" font-weight="600" fill="var(--danger)">0V 미만 불가 (4번 GND)</text>
+          <polyline points="${idealPts.join(' ')}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3 3" />
+          <polyline points="${realPts.join(' ')}" fill="none" stroke="${vp === 0 ? 'var(--danger)' : 'var(--accent)'}" stroke-width="2.6" />
+          <circle cx="${curX}" cy="${curY}" r="5.5" fill="${clamped ? 'var(--danger)' : 'var(--supp)'}" stroke="var(--bg)" stroke-width="1.5" />
+          <text x="${rx0 + rw / 2}" y="222" text-anchor="middle" font-size="12" fill="var(--ink-2)">${vp === 0 ? 'V+=0V → 전부 바닥에 깔린 평평한 선!' : '출발 높이 ' + (2 * vp).toFixed(1) + 'V에서 1V씩 하강'}</text>`;
+
+        svg.innerHTML = out;
+        const badge = document.getElementById('op-badge');
+        badge.textContent = clamped ? '바닥 포화' : '선형 동작';
+        badge.style.color = clamped ? 'var(--danger)' : 'var(--supp)';
+        document.getElementById('op-formula').textContent = `이상식: Vout = 2(${vp.toFixed(1)}) − ${vin.toFixed(0)} = ${vIdeal.toFixed(1)}V → 실제: ${vOut.toFixed(1)}V`;
+        document.getElementById('op-explain').textContent = clamped
+          ? '식이 음수지만 4번 핀(GND)이 바닥이라 0V에서 잘려요!'
+          : `2번 핀을 ${vp.toFixed(1)}V로 떠받치기 위해 6번 출력이 ${vOut.toFixed(1)}V까지 올라가요.`;
+      }
+
+      slVp.addEventListener('input', (e) => { state.vp = parseFloat(e.target.value); render(); });
+      slVin.addEventListener('input', (e) => { state.vin = parseFloat(e.target.value); render(); });
+      btnP2.addEventListener('click', () => { state.vp = 0; render(); });
+      btnP3.addEventListener('click', () => { state.vp = 3; render(); });
+      render();
+    })();
+  </script>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) {} }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      };
+      const PREF = 'od-panels:' + kind;
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          let id;
+          try { id = decodeURIComponent(a.getAttribute('href').slice(1)); } catch (e) { return; }
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      const links = Array.from(toc.querySelectorAll('.toc-list a'));
+      const tocLinks = screens.map((s) => links.find((a) => a.getAttribute('href') === '#' + s.id));
+
+      function indexFor(hash) {
+        let id;
+        try { id = decodeURIComponent((hash || '').replace(/^#/, '')); } catch (e) { return { i: 0 }; }
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) {
+          for (let d = target.closest('details'); d && main.contains(d); d = d.parentElement.closest('details')) d.open = true;
+          target.scrollIntoView({ block: 'start' });
+        }
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.equation-card, .table-card, .katex-display, .table-wrap, .sim-card, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>
