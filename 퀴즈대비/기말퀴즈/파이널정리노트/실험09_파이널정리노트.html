@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>실험 9 · RAM — 기말퀴즈 파이널 정리노트</title>
+  <meta name="description" content="문제풀이를 위한 실험 9 핵심 압축 정리">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../../../복습노트/.vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../../복습노트/.vendor/katex/katex.min.css">
+  <script defer src="../../../복습노트/.vendor/katex/katex.min.js"></script>
+  <script defer src="../../../복습노트/.vendor/katex/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .topic h3 + .layer.eli5 { margin-top: var(--s5); }
+    .layer + .layer.eli5 { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 수식 · 표 */
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .equation-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card > p { margin: 0; width: max-content; min-width: 100%; }
+    .equation-card .katex-display { margin: 0; text-align: left; }
+    .equation-card .katex-display > .katex { text-align: left; }
+    .table-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card::-webkit-scrollbar, .table-card::-webkit-scrollbar { height: 8px; }
+    .equation-card::-webkit-scrollbar-track, .table-card::-webkit-scrollbar-track { background: transparent; }
+    .equation-card::-webkit-scrollbar-thumb, .table-card::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--surface); }
+    .equation-card::-webkit-scrollbar-thumb:hover, .table-card::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .equation-card, .table-card { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .table-card > table { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 5em; }
+
+    /* note-reading */
+    .gist { font-size: 1.08em; line-height: 1.7; }
+    tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+    tr[data-row="avoid"] > td { color: var(--warn); font-weight: 600; }
+    .answer-card { margin-top: var(--s4); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+    .answer-card > :first-child { margin-top: 0; }
+    .answer-card > :last-child { margin-bottom: 0; }
+    .answer-card > h4 { margin: 0 0 var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .note-warn { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border-left: 3px solid var(--warn); border-radius: var(--radius); font-size: var(--fs-sub); }
+    .note-warn > :first-child { margin-top: 0; }
+    .note-warn > :last-child { margin-bottom: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: var(--surface); }
+
+    /* ---------- 인터랙티브 시뮬레이터 공통 (.sim-card) ---------- */
+    .sim-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .sim-head { font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .sim-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+    .sim-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .sim-btn { min-height: 36px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 var(--fs-label)/1 var(--font); cursor: pointer; transition: opacity 150ms ease, transform 100ms ease, border-color 150ms ease; }
+    .sim-btn.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sim-btn:hover { opacity: 0.88; }
+    .sim-btn:active { transform: scale(0.97); }
+    .sim-seg { display: inline-flex; border-radius: 6px; border: 1px solid var(--line); overflow: hidden; }
+    .sim-seg button { min-height: 36px; padding: 0 11px; border: 0; background: var(--bg); color: var(--ink-2); font: 600 var(--fs-label)/1 var(--font); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+    .sim-seg button + button { border-left: 1px solid var(--line); }
+    .sim-svg-wrap { width: 100%; overflow-x: auto; padding: var(--s3) 0 var(--s2); }
+    .sim-svg { width: 100%; min-width: 520px; height: auto; display: block; user-select: none; }
+    .sim-wire { transition: stroke 160ms ease; }
+    .sim-status-bar { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: var(--fs-label); line-height: 1.55; }
+    .sim-badge { flex: none; display: inline-block; padding: 2px 7px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 12px; line-height: 1.4; }
+    .sim-status-text { color: var(--ink); }
+    @keyframes simShortPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .sim-short-pulse { animation: simShortPulse 0.9s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .sim-short-pulse { animation: none; } }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 ---------- */
+    .toc { display: flex; flex-direction: column; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+    .panel .toc-list { padding-left: 0; }
+    .toc a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+    @media screen and (max-width: 1023.98px) {
+      html:not(.js) body { display: block; height: auto; overflow: visible; }
+      html:not(.js) .layout { display: block; }
+      html:not(.js) .layout .panel-left { display: flex; position: static; visibility: visible; transform: none; width: 100%; }
+      html:not(.js) .content { overflow: visible; }
+      html:not(.js) .panel-close { display: none; }
+    }
+
+    /* ---------- 한 화면에 하나씩 ---------- */
+    html:not(.js) .pager { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 10vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-label { margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .sum > .sum-label:first-child { margin-top: 0; }
+    .sum-label-warn { color: var(--warn); }
+    .sum-rules { list-style: none; margin: 0; padding: 0; font-size: var(--fs-panel); line-height: 1.6; }
+    .sum-rules li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .sum-rules li:first-child { padding-top: 0; }
+    .sum-rules b { font-weight: 700; color: var(--ink); }
+    .sum-why { margin: 0; font-size: var(--fs-sub); line-height: 1.7; color: var(--ink-2); }
+    .sum-traps { margin: 0; padding: 0 0 0 var(--s3); list-style: none; border-left: 3px solid var(--warn); font-size: var(--fs-sub); line-height: 1.6; }
+    .sum-traps li + li { margin-top: var(--s2); }
+
+    /* 넓은 화면 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면 */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="final-quiz-09">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">기말퀴즈 정리노트 · 실험 09</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <nav class="toc" aria-label="이 페이지 목차">
+          <ol class="toc-list">
+            <li><a href="#t-ram-1bit"><span class="toc-title">1. RAM 본질 · 휘발성 &amp; 1bit RAM</span></a></li>
+            <li><a href="#t-2bit"><span class="toc-title">2. 2bit RAM (IN·WR·OE) &amp; 3대 약속</span></a></li>
+            <li><a href="#t-74hc03"><span class="toc-title">3. 74HC03 오픈드레인·풀업 &amp; 합선 시뮬</span></a></li>
+            <li><a href="#t-74670"><span class="toc-title">4. 74670 16bit RAM (4×4 · Active Low · Hi-Z)</span></a></li>
+            <li><a href="#t-solve"><span class="toc-title">5. 기말퀴즈 3초 판별 루틴</span></a></li>
+          </ol>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="content">
+      <main>
+        <div class="hero">
+          <h1>실험 9 · RAM<br>기말퀴즈 파이널 정리노트</h1>
+          <p>주소 지정·휘발성 · 1bit/2bit RAM · 74HC03 오픈드레인·합선 시뮬 2종 · 74670(16bit) · 3초 판별 루틴 압축본</p>
+          <div class="table-card" style="margin-top: var(--s5);">
+            <table>
+              <thead>
+                <tr>
+                  <th>화면</th>
+                  <th>핵심 한 줄</th>
+                  <th>대응 기출 유형</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>1. RAM &amp; 1bit</b></td><td>어느 주소에 쓸지·읽을지 선택 · 휘발성(재투입 시 <code>?</code>) · <code>Sel</code>=Enable, <code>R/W</code>(1=Read, 0=Write)</td><td>RAM 역할 · SRAM · 휘발성 · 1bit 쓰기/읽기</td></tr>
+                <tr><td><b>2. 2bit RAM</b></td><td><code>IN0/1</code>=칸 열기 · <code>WR0/1</code>=공용 0/1 쓰기 버튼 · <code>OE0/1</code>=출력 커튼(동시 1 OK)</td><td>A/B에 0·1 쓰기 · IN 접지 이유 · 금지 입력</td></tr>
+                <tr><td><b>3. 74HC03 시뮬</b></td><td>출력단 전용 오픈드레인(1=Open) + <code>10kΩ</code> 풀업 · <code>74HC00</code> 버스 묶음 시 <code>+5V↔GND</code> 합선</td><td>74HC03 출력과 저항 · 오픈드레인/풀업 이유</td></tr>
+                <tr><td><b>4. 74670 16bit</b></td><td><b>4주소 × 4비트 = 16bit</b> · <code>WE/RE</code> Active Low(0=On) · <code>RE=1</code>은 0이 아닌 <code>Hi-Z</code></td><td>WE=1 동작 · 4주소×4비트 · 주소 입력 역할</td></tr>
+                <tr><td><b>5. 판별 루틴</b></td><td>시험장에서 헷갈리지 않는 실험 9 기출 5대 공식 + O/X 함정</td><td>전 문항 최종 점검</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section id="final-notes">
+          <h2>실험 9 핵심 정리</h2>
+
+          <!-- ==================== TOPIC 1: RAM 본질 · 휘발성 & 1bit RAM ==================== -->
+          <article class="topic" id="t-ram-1bit">
+            <h3>1. RAM 본질 · 휘발성 &amp; 1bit RAM</h3>
+            <div class="tags">
+              <span class="tag">Random Access</span>
+              <span class="tag">SRAM = 래치(휘발성)</span>
+              <span class="tag">Sel = Enable</span>
+              <span class="tag">R/W: 1=Read · 0=Write</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: RAM은 “어느 주소”에 “쓸지·읽을지”를 정하는 휘발성 메모리</span>
+              <p class="gist"><strong>RAM은 시프트 레지스터처럼 차례대로 밀지 않고, 주소만 지정하면 어느 칸이든 바로 접근해 쓰고 읽는 회로입니다.</strong> 이번 실험은 실험 6의 <b>NAND SR 래치</b>로 한 칸을 만드는 <b>SRAM(Static RAM)</b> 방식이며, 전원이 꺼지면 되먹임이 끊겨 값이 사라집니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>성질</th>
+                      <th>정확한 뜻</th>
+                      <th>시험 함정</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>Random Access</b></td><td>어느 주소(칸)든 거의 같은 시간에 바로 접근</td><td>“무작위(랜덤) 값 저장”이 아님!</td></tr>
+                    <tr><td><b>비파괴 읽기</b></td><td>읽어도 칸 안의 저장값은 그대로 유지</td><td>읽는다고 값이 0으로 지워지지 않음</td></tr>
+                    <tr data-row="compare"><td><b>휘발성 (Volatile)</b></td><td>전원을 끄면 값 소실 · 다시 켠 직후는 <b>미정(<code>?</code>)</b></td><td>Static(리프레시 불필요)도 <b>휘발성!</b> 우연히 같은 값이 떠도 유지된 게 아님</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">1bit RAM: 래치 앞에 Enable(<code>Sel</code>)과 읽기/쓰기(<code>R/W</code>) 문을 달아요</span>
+              <p>Active High RS 래치 앞에 AND 문을 달아 <b>고른 칸에만 쓰고 읽도록</b> 만든 최소 단위입니다. <code>Input</code>은 S 쪽에 그대로, 인버터를 거쳐 R 쪽에 들어가므로 $S=R=1$ 금지 입력이 구조적으로 생기지 않습니다.</p>
+              <div class="equation-card">
+                <p>$$S = \mathrm{Sel}\cdot\overline{\mathrm{R/W}}\cdot\mathrm{Input}, \qquad R = \mathrm{Sel}\cdot\overline{\mathrm{R/W}}\cdot\overline{\mathrm{Input}}, \qquad \mathrm{Output} = \mathrm{Sel}\cdot\mathrm{R/W}\cdot Q$$</p>
+              </div>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th><code>Sel</code> (Enable)</th>
+                      <th><code>R/W</code></th>
+                      <th><code>Input</code></th>
+                      <th>저장값 <code>Q</code></th>
+                      <th><code>Output</code></th>
+                      <th>동작</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="compare"><td><b><code>0</code></b></td><td><code>X</code></td><td><code>X</code></td><td><b>유지</b></td><td><code>0</code></td><td>선택 안 함 (쓰기·읽기 문 모두 닫힘)</td></tr>
+                    <tr><td><code>1</code></td><td><b><code>0</code> (분모 W)</b></td><td><code>1</code></td><td><b><code>1</code> (Set)</b></td><td><code>0</code></td><td>1 쓰기 (쓰는 동안 출력 문은 닫힘)</td></tr>
+                    <tr><td><code>1</code></td><td><b><code>0</code> (분모 W)</b></td><td><code>0</code></td><td><b><code>0</code> (Reset)</b></td><td><code>0</code></td><td>0 쓰기</td></tr>
+                    <tr data-row="compare"><td><code>1</code></td><td><b><code>1</code> (분자 R)</b></td><td><code>X</code></td><td>유지</td><td><b><code>Q</code></b></td><td>읽기 (<code>Input</code> 무시, 저장된 <code>Q</code> 출력)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <blockquote><b>암기 공식:</b> <code>R/W</code>를 분수로 보고 — <b><code>1</code>이면 분자 R 활성화(Read)</b>, <b><code>0</code>이면 분모 W 활성화(Write)</b>! 실제 표기도 $R/\overline{W}$입니다.</blockquote>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">교안 p4 오기 &amp; 기출 함정</span>
+              <ul>
+                <li><b>교안 p4 표 첫 줄 오기:</b> 교안은 <code>Selection=0 → Q=0</code>으로 잘못 적었지만, 실제 회로도 기준으로는 <b><code>Q</code>는 기존 값 유지, <code>Output</code>만 <code>0</code></b>이 맞습니다. (p4 부울식의 S·R도 뒤바뀌어 있으며 회로도대로 <code>Input=1 → Q=1</code>)</li>
+                <li><b>NAND SR 래치 금지 입력:</b> 실험 1의 저장 칸은 <b>Active Low NAND SR 래치</b>이므로 <code>S'=R'=1</code>이 유지, <b><code>S'=R'=0</code>이 금지(<code>Q=Q'=1</code>)</b>입니다. (p4 Active High 표의 금지 <code>11</code>과 헷갈리지 마세요!)</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>RAM 3성질</b> → Random Access · 비파괴 읽기 · <b>휘발성</b>(전원 재투입 시 <code>?</code>)</li>
+                <li><b>SRAM</b> → 래치(플립플롭) 기반, 리프레시 불필요하지만 <b>휘발성</b></li>
+                <li><b><code>Sel = 0</code></b> → 쓰기·읽기 차단 (<code>Q</code> 유지, <code>Output = 0</code>)</li>
+                <li><b><code>R/W = 0</code></b> → Write (<code>Q = Input</code>, <code>Output = 0</code>)</li>
+                <li><b><code>R/W = 1</code></b> → Read (<code>Output = Q</code>, <code>Input</code> 무시)</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why"><code>Sel</code>이 모든 AND 문의 Enable로 들어가고, <code>R/W</code>는 읽기 AND엔 그대로, 쓰기 AND엔 인버터를 거쳐 들어가 쓰기와 읽기가 동시에 열리지 않습니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>교안 p4 표의 <code>Sel=0 → Q=0</code>은 오기! 실제는 <b><code>Q</code> 유지</b>.</li>
+                <li>NAND SR 래치 금지는 <code>00</code>, Active High RS 래치 금지는 <code>11</code>.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 2: 2bit RAM (IN·WR·OE) & 3대 약속 ==================== -->
+          <article class="topic" id="t-2bit">
+            <h3>2. 2bit RAM (<code>IN · WR · OE</code>) &amp; 3대 약속</h3>
+            <div class="tags">
+              <span class="tag">74HC00 ×2 (칸 A, B)</span>
+              <span class="tag">74HC03 ×1 (출력단)</span>
+              <span class="tag">WR1=1쓰기 · WR0=0쓰기</span>
+              <span class="tag">OE0=OE1=1 동시 읽기 OK</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 사물함 A·B 두 칸을 다루는 3종 스위치</span>
+              <p class="gist"><strong>1bit RAM은 칸이 하나라 위치 선택이 필요 없었지만, 2bit RAM은 칸 A·B 중 어디에 쓸지(<code>IN</code>), 무슨 값을 쓸지(<code>WR</code>), 어느 칸을 읽을지(<code>OE</code>)를 구분해야 합니다.</strong> 0번(<code>IN0·OE0·OUT0</code>)은 A칸, 1번(<code>IN1·OE1·OUT1</code>)은 B칸이지만 <b><code>WR0·WR1</code>만 예외로 두 칸이 같이 쓰는 공용 버튼</b>입니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>신호</th>
+                      <th>역할 (사물함 비유)</th>
+                      <th>동작 규칙</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b><code>IN0</code>, <code>IN1</code></b></td><td>어느 칸에 쓸지 (A·B 쓰기 문 열기)</td><td><code>1</code>이면 해당 칸 쓰기 허용 · <code>0</code>이면 잠금(유지)</td></tr>
+                    <tr data-row="compare"><td><b><code>WR1</code>, <code>WR0</code></b></td><td>무슨 값을 쓸지 (<b>공용</b> 1/0 쓰기 버튼)</td><td><b>1 쓰기</b>: <code>WR1=1, WR0=0</code> · <b>0 쓰기</b>: <code>WR0=1, WR1=0</code></td></tr>
+                    <tr><td><b><code>OE0</code>, <code>OE1</code></b></td><td>어느 칸을 읽을지 (Output Enable 커튼)</td><td><code>1</code>이면 <code>OUT = Q</code> 출력 · <code>0</code>이면 <code>OUT = 0</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">내부 식 &amp; 3대 운영 약속 (위반 시 결과)</span>
+              <div class="equation-card">
+                <p>$$S'_A = \overline{\mathrm{IN}_0\cdot\mathrm{WR}_1}, \qquad R'_A = \overline{\mathrm{IN}_0\cdot\mathrm{WR}_0}, \qquad \mathrm{OUT}_0 = \mathrm{OE}_0\cdot Q_A$$</p>
+              </div>
+              <p>구조는 실험 6의 Enable SR 래치(<code>74HC00</code> 1개)와 완전히 똑같습니다. <code>E→IN</code>, <code>S→WR1</code>, <code>R→WR0</code>으로 이름만 바뀌었고 뒤에 출력 커튼(<code>74HC03</code>)이 붙은 것입니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>약속 / 상황</th>
+                      <th>입력 조작</th>
+                      <th>래치 입력 (<code>S', R'</code>)</th>
+                      <th>결과 · 이유</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="avoid"><td>약속 1 위반 (동시 쓰기)</td><td><code>IN0=IN1=1</code>, <code>WR1=1, WR0=0</code></td><td>A·B 모두 <code>0, 1</code></td><td><b>A와 B에 둘 다 1이 써짐</b> → 한 번에 한 칸만!</td></tr>
+                    <tr data-row="avoid"><td>약속 2 위반 (금지 입력)</td><td><code>IN0=1</code>, <b><code>WR1=1, WR0=1</code></b></td><td>A: <b><code>0, 0</code> (금지!)</b></td><td><code>Q=Q'=1</code> 부정 상태 → <b><code>WR0 = WR1'</code></b> 필수</td></tr>
+                    <tr><td>참고: WR 둘 다 0</td><td><code>IN0=1</code>, <code>WR1=0, WR0=0</code></td><td>A: <code>1, 1</code></td><td>금지는 아니지만 <b>무동작(유지)</b> — 아무것도 안 써짐</td></tr>
+                    <tr data-row="compare"><td><b>약속 3 (정상 읽기)</b></td><td><b><code>IN0=0</code>(접지)</b> 후 <code>OE0=1</code></td><td>A: <code>1, 1</code> (유지)</td><td><b>저장되어 유지 중인 <code>Q_A</code></b>가 <code>OUT0</code>에 출력</td></tr>
+                    <tr data-row="avoid"><td>약속 3 위반</td><td><code>IN0=1</code>인 채 <code>OE0=1</code></td><td><code>0, 1</code> 또는 <code>1, 0</code></td><td>저장 확인이 아니라 지금 입력 중인 <code>WR1</code>이 통과해 보임</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="note-warn">
+                <p><b><code>OE0 = 1, OE1 = 1</code> 동시 켜기는 가능!</b> 실험 1 회로는 출력이 <code>OUT0</code>(A용 LED)과 <code>OUT1</code>(B용 LED)로 <b>따로 빠져 있어서</b>, 둘 다 1로 켜고 A·B 값을 한꺼번에 읽어도 전혀 문제없습니다. (실제 시퀀스 R2·R3·R4에서도 동시 읽기)</p>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">교안 표기 함정 2가지</span>
+              <ul>
+                <li><b>교안 p6 범례 함정:</b> 범례에는 <code>WR0</code>을 A, <code>WR1</code>을 B처럼 적어놓아 헷갈리지만, 실제 회로도에서 <b><code>WR1</code>은 두 칸의 Set(2번), <code>WR0</code>은 Reset(5번) 공용 선</b>입니다.</li>
+                <li><b>교안 p7 “<code>IN0 = IN1'</code>” 해석:</b> 글자 그대로 지키면 둘 중 하나가 늘 1이어야 해서 “쓴 뒤 IN 접지”와 모순됩니다. <b>“<code>IN0</code>과 <code>IN1</code>을 동시에 1로 두지 않는다”</b>로 해석하고, <code>WR</code>을 바꿀 때와 읽기 전에는 <b>반드시 <code>IN0 = IN1 = 0</code></b>으로 문을 닫아둡니다.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>A에 1 쓰기</b> → <code>IN0=1, IN1=0, WR1=1, WR0=0</code></li>
+                <li><b>B에 0 쓰기</b> → <code>IN1=1, IN0=0, WR0=1, WR1=0</code></li>
+                <li><b><code>IN = 0</code></b> → 쓰기 문 닫힘(유지), <code>WR</code> 바꿀 때 필수</li>
+                <li><b>금지 입력</b> → <code>IN=1</code>일 때 <code>WR1=WR0=1</code> (<code>0,0</code>은 무동작)</li>
+                <li><b>정상 읽기</b> → <b><code>IN=0</code> 접지 후</b> <code>OE=1</code> (<code>OE0=OE1=1</code> 동시 OK)</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why"><code>WR1·WR0</code> 선을 A·B가 공유하므로 어느 칸에 쓸지는 <code>IN</code>만 결정합니다. 쓴 뒤 <code>IN=0</code>으로 내려야 래치가 유지 상태(<code>S'=R'=1</code>)가 되어 저장값을 검증할 수 있습니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li><code>WR0·WR1</code>은 칸 번호가 아니라 <b>0 쓰기 / 1 쓰기 공용 버튼</b>!</li>
+                <li><code>WR0=WR1=0</code>은 금지가 아니라 무동작, 금지는 <code>1,1</code>.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 3: 74HC03 오픈드레인·풀업 & 합선 시뮬 ==================== -->
+          <article class="topic" id="t-74hc03">
+            <h3>3. 74HC03 오픈드레인·풀업 &amp; 합선 시뮬</h3>
+            <div class="tags">
+              <span class="tag">출력단 전용 NAND</span>
+              <span class="tag">1 = Open (손 놓음)</span>
+              <span class="tag">10kΩ 풀업 필수</span>
+              <span class="tag">I = V / R 단락 원리</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 74HC03은 RAM 자체가 아니라 “출력단 전용” 오픈 드레인 NAND!</span>
+              <p class="gist"><strong>논리 기능은 <code>74HC00</code>과 똑같은 2입력 NAND 4개짜리 칩이지만, 출력 방식이 다릅니다.</strong> 일반 칩(<code>74HC00</code>)은 <code>0</code>일 때 GND로 당기고 <code>1</code>일 때 <code>+5V</code>로 미는 <b>두 손</b>을 다 쓰지만, <b><code>74HC03</code>(오픈 드레인)은 <code>0</code>일 때 GND로 당기는 한 손뿐</b>이고 <code>1</code>일 때는 그냥 <b>손을 놓아버립니다(Open)</b>.</p>
+
+              <!-- 시뮬레이터 1: 74HC03 오픈드레인 & 10kΩ 풀업 -->
+              <div class="sim-card" id="sim-74hc03">
+                <p class="sim-head">인터랙티브 시뮬레이터 ① · 74HC03 오픈 드레인 &amp; 10kΩ 풀업 체험</p>
+                <div class="sim-bar">
+                  <div class="sim-btns">
+                    <button id="od-btn-oe" class="sim-btn mono" type="button">OE0 = 1</button>
+                    <button id="od-btn-q" class="sim-btn mono" type="button">저장값 Q = 1</button>
+                    <button id="od-btn-pu" class="sim-btn" type="button">10kΩ 풀업: ON</button>
+                  </div>
+                  <div class="sim-seg" role="group" aria-label="출력 칩 선택">
+                    <button id="od-mode-03" type="button">74HC03 (오픈드레인)</button>
+                    <button id="od-mode-00" type="button">74HC00 (일반)</button>
+                  </div>
+                </div>
+                <div class="sim-svg-wrap">
+                  <svg class="sim-svg" viewBox="0 0 640 250" role="img" aria-label="74HC03 오픈 드레인과 10kΩ 풀업 저항 동작 시뮬레이터">
+                    <!-- Left: Latch A -->
+                    <rect x="10" y="34" width="118" height="172" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+                    <text x="69" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">저장 칸 A</text>
+                    <text x="69" y="73" text-anchor="middle" font-size="12" fill="var(--ink-2)">(74HC00 래치)</text>
+                    <rect x="22" y="90" width="94" height="36" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2" />
+                    <text id="od-txt-oe" x="69" y="113" text-anchor="middle" font-size="12" font-weight="700" font-family="monospace" fill="var(--ink)">OE0 = 1</text>
+                    <rect x="22" y="142" width="94" height="36" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2" />
+                    <text id="od-txt-q" x="69" y="165" text-anchor="middle" font-size="12" font-weight="700" font-family="monospace" fill="var(--ink)">Q = 1</text>
+
+                    <line id="od-wire-oe" class="sim-wire" x1="128" y1="108" x2="176" y2="108" stroke="var(--ink-2)" stroke-width="2.5" />
+                    <line id="od-wire-q" class="sim-wire" x1="128" y1="160" x2="176" y2="160" stroke="var(--ink-2)" stroke-width="2.5" />
+
+                    <!-- Middle: Output Chip -->
+                    <rect x="176" y="20" width="232" height="210" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" />
+                    <text id="od-chip-title" x="292" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">74HC03 출력단 (오픈 드레인)</text>
+
+                    <rect x="190" y="92" width="84" height="84" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5" />
+                    <text x="232" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">AND</text>
+                    <text x="232" y="134" text-anchor="middle" font-size="12" fill="var(--ink-2)">(NAND×2)</text>
+                    <text id="od-txt-logic" x="232" y="158" text-anchor="middle" font-size="12" font-weight="700" font-family="monospace" fill="var(--supp)">결과 = 1</text>
+                    <line x1="274" y1="134" x2="312" y2="134" stroke="var(--ink-2)" stroke-width="2" />
+
+                    <!-- Top Switch (74HC00 only) -->
+                    <g id="od-top-grp">
+                      <text x="348" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">+5V (내부)</text>
+                      <line x1="348" y1="70" x2="348" y2="88" stroke="var(--danger)" stroke-width="2.5" />
+                      <circle cx="348" cy="88" r="3.5" fill="var(--ink)" />
+                      <circle cx="348" cy="122" r="3.5" fill="var(--ink)" />
+                      <line id="od-arm-top" x1="348" y1="122" x2="348" y2="88" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+                      <text id="od-lbl-top" x="364" y="108" text-anchor="start" font-size="12" fill="var(--ink-2)">밀기</text>
+                    </g>
+
+                    <!-- Open Drain Badge (74HC03 only) -->
+                    <g id="od-badge-grp">
+                      <rect x="304" y="64" width="92" height="44" rx="6" fill="var(--surface)" stroke="var(--warn)" stroke-width="1.2" stroke-dasharray="3 2" />
+                      <text x="350" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warn)">위쪽 손 없음</text>
+                      <text x="350" y="100" text-anchor="middle" font-size="12" fill="var(--ink-2)">(오픈 드레인)</text>
+                    </g>
+
+                    <line id="od-wire-out" class="sim-wire" x1="348" y1="134" x2="472" y2="134" stroke="var(--ink-2)" stroke-width="3" />
+                    <circle cx="348" cy="134" r="4.5" fill="var(--ink)" />
+
+                    <!-- Bottom Switch -->
+                    <line x1="348" y1="134" x2="348" y2="152" stroke="var(--ink)" stroke-width="2.5" />
+                    <circle cx="348" cy="152" r="3.5" fill="var(--ink)" />
+                    <circle cx="348" cy="186" r="3.5" fill="var(--ink)" />
+                    <line id="od-arm-bot" x1="348" y1="152" x2="330" y2="180" stroke="var(--ink-2)" stroke-width="3" stroke-linecap="round" />
+                    <text id="od-lbl-bot" x="364" y="174" text-anchor="start" font-size="12" fill="var(--ink-2)">열림</text>
+                    <line x1="348" y1="186" x2="348" y2="204" stroke="var(--accent)" stroke-width="2.5" />
+                    <line x1="334" y1="204" x2="362" y2="204" stroke="var(--accent)" stroke-width="2.5" />
+                    <line x1="339" y1="210" x2="357" y2="210" stroke="var(--accent)" stroke-width="2" />
+                    <text x="348" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">GND (0V)</text>
+
+                    <!-- External 10k Pull-up -->
+                    <g id="od-pu-grp">
+                      <text x="468" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">+5V</text>
+                      <line x1="468" y1="30" x2="468" y2="48" stroke="var(--danger)" stroke-width="2.5" />
+                      <path id="od-res-path" d="M468 48 L460 54 L476 62 L460 70 L476 78 L460 86 L476 94 L468 100" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linejoin="round" />
+                      <text x="484" y="72" font-size="12" font-weight="700" fill="var(--ink)">10kΩ</text>
+                      <text x="484" y="88" font-size="12" fill="var(--ink-2)">풀업</text>
+                      <line x1="468" y1="100" x2="468" y2="134" stroke="var(--danger)" stroke-width="2.5" />
+                      <circle cx="468" cy="134" r="4" fill="var(--ink)" />
+                    </g>
+
+                    <line id="od-wire-led" class="sim-wire" x1="468" y1="134" x2="540" y2="134" stroke="var(--ink-2)" stroke-width="3" />
+
+                    <!-- Right: OUT0 LED -->
+                    <rect x="540" y="72" width="90" height="124" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+                    <text x="585" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">OUT0 LED</text>
+                    <circle id="od-led-glow" cx="585" cy="130" r="24" fill="var(--supp)" opacity="0.22" />
+                    <circle id="od-led-bulb" cx="585" cy="130" r="15" fill="var(--supp)" stroke="var(--ink)" stroke-width="1.8" />
+                    <text id="od-led-sym" x="585" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-btn)">1</text>
+                    <text id="od-led-lbl" x="585" y="168" text-anchor="middle" font-size="12" font-weight="700" font-family="monospace" fill="var(--supp)">+5V (켜짐)</text>
+                    <text id="od-led-sub" x="585" y="185" text-anchor="middle" font-size="12" fill="var(--ink-2)">풀업이 올림</text>
+                  </svg>
+                </div>
+                <div class="sim-status-bar">
+                  <span id="od-badge" class="sim-badge">OUT0 = 1</span>
+                  <span id="od-status" class="sim-status-text"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">왜 굳이 74HC03을 쓸까? — 공용 버스의 합선(단락) 방지</span>
+              <p>실험 1처럼 LED를 따로 뺄 때는 <code>74HC00</code>을 써도 되지만, 실제 메모리처럼 <b>여러 칸의 출력을 전선 하나(공용 버스)에 묶을 때</b> 차이가 터집니다. 서로 다른 전압을 강하게 밀어내는 두 출력 핀을 저항 없이 직결하면 $I = \frac{V}{R}$에서 $R \approx 0\,\Omega$이 되어 전류가 폭주합니다!</p>
+              <div class="equation-card">
+                <p>$$\text{74HC00 충돌: } I = \frac{5\,\text{V}}{R \approx 50\,\Omega} \ge 100\,\text{mA}\text{ (합선·파손)} \qquad\text{vs}\qquad \text{74HC03 + 10k}\Omega\text{: } I = \frac{5\,\text{V}}{10{,}000\,\Omega} = 0.5\,\text{mA}\text{ (안전)}$$</p>
+              </div>
+
+              <!-- 시뮬레이터 2: 공용 버스 합선 충돌 비교 -->
+              <div class="sim-card" id="sim-bus">
+                <p class="sim-head">인터랙티브 시뮬레이터 ② · 두 출력을 한 선에 묶었을 때 (74HC00 합선 vs 74HC03 안전)</p>
+                <div class="sim-bar">
+                  <div class="sim-btns">
+                    <button id="bus-btn-a" class="sim-btn mono" type="button">칸 A 출력 = 1</button>
+                    <button id="bus-btn-b" class="sim-btn mono" type="button">칸 B 출력 = 0</button>
+                  </div>
+                  <div class="sim-seg" role="group" aria-label="버스 방식 선택">
+                    <button id="bus-mode-00" type="button">74HC00 묶음</button>
+                    <button id="bus-mode-03" type="button">74HC03 + 풀업</button>
+                  </div>
+                </div>
+                <div class="sim-svg-wrap">
+                  <svg class="sim-svg" viewBox="0 0 640 250" role="img" aria-label="공용 선에 두 출력을 묶었을 때 74HC00 합선과 74HC03 오픈 드레인 비교">
+                    <!-- TOP CHIP: Cell A -->
+                    <rect x="14" y="12" width="212" height="104" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+                    <text x="26" y="32" font-size="12" font-weight="700" fill="var(--ink)">칸 A 출력단</text>
+                    <text id="bus-a-val" x="26" y="52" font-size="12" font-family="monospace" font-weight="700" fill="var(--supp)">목표 = 1</text>
+                    <text id="bus-a-act" x="26" y="72" font-size="12" fill="var(--ink-2)">+5V로 밀기</text>
+                    <g id="bus-a-top-grp">
+                      <text x="164" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">+5V</text>
+                      <line x1="164" y1="31" x2="164" y2="41" stroke="var(--danger)" stroke-width="2.2" />
+                      <circle cx="164" cy="41" r="3" fill="var(--ink)" />
+                      <circle cx="164" cy="61" r="3" fill="var(--ink)" />
+                      <line id="bus-a-top-arm" x1="164" y1="61" x2="164" y2="41" stroke="var(--danger)" stroke-width="2.8" stroke-linecap="round" />
+                    </g>
+                    <g id="bus-a-od-lbl">
+                      <text x="164" y="47" text-anchor="middle" font-size="12" fill="var(--warn)">위쪽 손 없음</text>
+                    </g>
+                    <circle cx="164" cy="64" r="4" fill="var(--ink)" />
+                    <line x1="164" y1="64" x2="164" y2="74" stroke="var(--ink)" stroke-width="2" />
+                    <circle cx="164" cy="74" r="3" fill="var(--ink)" />
+                    <circle cx="164" cy="94" r="3" fill="var(--ink)" />
+                    <line id="bus-a-bot-arm" x1="164" y1="74" x2="150" y2="91" stroke="var(--ink-2)" stroke-width="2.8" stroke-linecap="round" />
+                    <line x1="164" y1="94" x2="164" y2="104" stroke="var(--accent)" stroke-width="2.2" />
+                    <text x="196" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">GND</text>
+
+                    <!-- BOTTOM CHIP: Cell B -->
+                    <rect x="14" y="134" width="212" height="104" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+                    <text x="26" y="154" font-size="12" font-weight="700" fill="var(--ink)">칸 B 출력단</text>
+                    <text id="bus-b-val" x="26" y="174" font-size="12" font-family="monospace" font-weight="700" fill="var(--accent-ink)">목표 = 0</text>
+                    <text id="bus-b-act" x="26" y="194" font-size="12" fill="var(--ink-2)">GND로 당김</text>
+                    <g id="bus-b-top-grp">
+                      <text x="164" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">+5V</text>
+                      <line x1="164" y1="153" x2="164" y2="163" stroke="var(--danger)" stroke-width="2.2" />
+                      <circle cx="164" cy="163" r="3" fill="var(--ink)" />
+                      <circle cx="164" cy="183" r="3" fill="var(--ink)" />
+                      <line id="bus-b-top-arm" x1="164" y1="183" x2="150" y2="166" stroke="var(--ink-2)" stroke-width="2.8" stroke-linecap="round" />
+                    </g>
+                    <g id="bus-b-od-lbl">
+                      <text x="164" y="169" text-anchor="middle" font-size="12" fill="var(--warn)">위쪽 손 없음</text>
+                    </g>
+                    <circle cx="164" cy="186" r="4" fill="var(--ink)" />
+                    <line x1="164" y1="186" x2="164" y2="196" stroke="var(--ink)" stroke-width="2" />
+                    <circle cx="164" cy="196" r="3" fill="var(--ink)" />
+                    <circle cx="164" cy="216" r="3" fill="var(--ink)" />
+                    <line id="bus-b-bot-arm" x1="164" y1="196" x2="164" y2="216" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" />
+                    <line x1="164" y1="216" x2="164" y2="226" stroke="var(--accent)" stroke-width="2.2" />
+                    <text x="196" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">GND</text>
+
+                    <!-- Shared Bus -->
+                    <line id="bus-w-a" class="sim-wire" x1="168" y1="64" x2="312" y2="64" stroke="var(--danger)" stroke-width="3.5" />
+                    <line id="bus-w-b" class="sim-wire" x1="168" y1="186" x2="312" y2="186" stroke="var(--danger)" stroke-width="3.5" />
+                    <line id="bus-w-v" class="sim-wire" x1="312" y1="64" x2="312" y2="186" stroke="var(--danger)" stroke-width="4" />
+                    <circle cx="312" cy="125" r="5" fill="var(--ink)" />
+                    <text x="312" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-2)">한 선에 묶음</text>
+
+                    <!-- Short Overlay -->
+                    <g id="bus-short" class="sim-short-pulse">
+                      <rect x="254" y="102" width="116" height="46" rx="8" fill="var(--danger)" />
+                      <text x="312" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-btn)">⚡ 합선 (단락!)</text>
+                      <text x="312" y="139" text-anchor="middle" font-size="12" fill="var(--on-btn)">+5V ↔ GND 충돌</text>
+                    </g>
+
+                    <line id="bus-w-out" class="sim-wire" x1="312" y1="125" x2="508" y2="125" stroke="var(--danger)" stroke-width="3.5" />
+
+                    <!-- 10k Pull-up (74HC03 mode) -->
+                    <g id="bus-pu">
+                      <text x="430" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">+5V</text>
+                      <line x1="430" y1="28" x2="430" y2="44" stroke="var(--danger)" stroke-width="2.2" />
+                      <path d="M430 44 L422 50 L438 58 L422 66 L438 74 L422 82 L438 90 L430 96" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linejoin="round" />
+                      <text x="446" y="67" font-size="12" font-weight="700" fill="var(--ink)">10kΩ</text>
+                      <text x="446" y="83" font-size="12" fill="var(--ink-2)">풀업</text>
+                      <line x1="430" y1="96" x2="430" y2="125" stroke="var(--danger)" stroke-width="2.2" />
+                      <circle cx="430" cy="125" r="4" fill="var(--ink)" />
+                    </g>
+
+                    <!-- Right: Bus Status -->
+                    <rect id="bus-res-box" x="508" y="64" width="118" height="122" rx="10" fill="var(--bg)" stroke="var(--danger)" stroke-width="2" />
+                    <text x="567" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">공용 버스 상태</text>
+                    <text id="bus-res-big" x="567" y="128" text-anchor="middle" font-size="22" font-weight="800" font-family="monospace" fill="var(--danger)">충돌!</text>
+                    <text id="bus-res-sub" x="567" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">과전류 합선</text>
+                    <text id="bus-res-det" x="567" y="174" text-anchor="middle" font-size="12" fill="var(--ink-2)">칩 손상 우려</text>
+                  </svg>
+                </div>
+                <div class="sim-status-bar">
+                  <span id="bus-badge" class="sim-badge">위험 · 합선</span>
+                  <span id="bus-status" class="sim-status-text"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">기억할 대원칙 2가지</span>
+              <ul>
+                <li><b>Open($R=\infty$) vs Short($R\approx 0$):</b> 저항이 무한대(선 끊김)여야 전류가 `0`이고, 저항이 `0`(전선 직결)이면 전류가 최대로 폭주해 합선이 납니다.</li>
+                <li><b>출력 핀끼리 직결 금지:</b> 서로 다른 전압을 직접 구동하는 출력 핀끼리는 한 선에 묶으면 안 됩니다. (반대로 <b>출력 1개 → 여러 입력 핀</b>은 입력 저항이 매우 커서 OK!)</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>74HC03 정체</b> → 2bit RAM <b>출력단 전용</b> 오픈 드레인 NAND</li>
+                <li><b>결과 0</b> → GND로 당김 (<code>0V</code>)</li>
+                <li><b>결과 1</b> → <b>Open(손 놓음)</b> → 바깥 <b>10kΩ 풀업</b>이 <code>+5V</code>로 올림</li>
+                <li><b>풀업 누락 시</b> → 결과 1일 때 출력이 <b>Floating(미정)</b></li>
+                <li><b>오픈 드레인 이유</b> → 여러 출력을 한 선에 묶어도 <code>+5V↔GND</code> 합선 방지</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why"><code>74HC00</code>은 1과 0이 한 선에서 만나면 $R\approx 0$으로 단락 전류가 폭주하지만, <code>74HC03</code>은 안 고른 쪽이 손을 떼고 <code>+5V</code>도 10kΩ 저항을 거쳐 0.5mA로 안전하게 제한됩니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>저항이 없을 때 전류가 안 흐르는 게 아니라 <b>최대로 폭주(합선)</b>!</li>
+                <li>실험 1에서는 74HC03 출력 핀 4개마다 <b>10kΩ 풀업</b> 필수.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 4: 74670 16bit RAM ==================== -->
+          <article class="topic" id="t-74670">
+            <h3>4. 74670 16bit RAM (<code>4×4 · Active Low · Hi-Z</code>)</h3>
+            <div class="tags">
+              <span class="tag">4주소 × 4비트 = 16bit</span>
+              <span class="tag">WE·RE Active Low (0=On)</span>
+              <span class="tag">RE=1 → Hi-Z</span>
+              <span class="tag">전원 16번 VCC · 8번 GND</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 사물함 4칸 × 한 칸당 4비트 = 16비트 RAM</span>
+              <p class="gist"><strong>2bit RAM은 칸이 2개라 칸마다 선(<code>IN0, IN1</code>)을 따로 뺐지만, 74670은 4개의 칸을 2비트 이진수 주소(<code>00, 01, 10, 11</code>)로 고르고 한 칸에 4비트 워드를 통째로 쓰고 읽습니다.</strong></p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>켜기 (Active Low)</th>
+                      <th>주소 2비트 (MSB→LSB)</th>
+                      <th>데이터 4비트 (MSB→LSB)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>쓰기 포트</b></td><td><b><code>WE = 0</code></b> (1이면 유지)</td><td><code>WB WA</code> (00~11)</td><td><code>D4 D3 D2 D1</code> (Data In)</td></tr>
+                    <tr><td><b>읽기 포트</b></td><td><b><code>RE = 0</code></b> (1이면 <code>Hi-Z</code>)</td><td><code>RB RA</code> (00~11)</td><td><code>Q4 Q3 Q2 Q1</code> (Data Out)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>2bit RAM (실험 1)</th>
+                      <th>74670 (실험 2)</th>
+                      <th>어떻게 확장됐나?</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>IN0, IN1</code></td><td><code>WE</code> + <code>WB WA</code></td><td>쓰기 허가(<code>WE=0</code>) + 2비트 주소로 4칸 중 선택</td></tr>
+                    <tr><td><code>OE0, OE1</code></td><td><code>RE</code> + <code>RB RA</code></td><td>읽기 허가(<code>RE=0</code>) + 2비트 주소로 4칸 중 선택</td></tr>
+                    <tr><td><code>WR1, WR0</code></td><td><code>D4~D1</code></td><td>1비트 대신 <b>4비트 워드</b>를 한 번에 저장</td></tr>
+                    <tr><td><code>OUT0, OUT1</code></td><td><code>Q4~Q1</code></td><td>고른 칸 하나의 4비트 출력</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">조작 순서 · 동시 쓰기/읽기 · <code>Hi-Z</code></span>
+              <ol class="steps">
+                <li><b>쓰기 전 잠금:</b> 주소(<code>WB WA</code>)나 데이터(<code>D4~D1</code>)를 바꿀 때는 반드시 <b><code>WE = 1</code>(꺼짐)</b> 상태에서 바꾼다. (<code>WE=0</code>인 채 바꾸면 전환 도중 엉뚱한 주소에 덮어써짐!)</li>
+                <li><b>쓰기 실행:</b> 주소와 데이터가 다 맞춰졌을 때만 <code>WE = 0</code>으로 내렸다가, 저장이 끝나면 다시 <b><code>WE = 1</code></b>로 올린다.</li>
+                <li><b>읽기 실행:</b> <code>RB RA</code>를 맞추고 <code>RE = 0</code>으로 내리면 해당 칸의 4비트가 <code>Q4~Q1</code>에 나온다.</li>
+                <li><b>휘발성 확인:</b> 전원을 껐다 켜면 4칸의 값이 모두 사라져 초기값 <b>미정(<code>?</code>)</b>이 된다.</li>
+              </ol>
+              <div class="note-warn">
+                <p><b>쓰기와 읽기 동시 가능?</b> 74670은 쓰기 포트와 읽기 포트가 물리적으로 분리돼 있어 <b>동시에 다른 주소를 쓰고 읽는 것이 가능</b>합니다. 단, 실험 2 실습에서는 저장 결과를 깔끔하게 확인하려고 쓰기 완료 후 <code>WE=1</code>로 잠그고 <code>RE=0</code>으로 읽습니다.</p>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">74670 기출 함정 3가지</span>
+              <ul>
+                <li><b><code>WE = 1</code>일 때 동작:</b> Active Low이므로 <code>WE = 1</code>은 쓰기 꺼짐 → <b>아무 칸에도 써지지 않고 기존 값 유지</b>!</li>
+                <li><b><code>RE = 1</code>일 때 LED 꺼짐 = 0이 아니다!</b> 출력 핀이 전기적으로 끊긴 <b>고임피던스(<code>Hi-Z</code>)</b> 상태입니다. (74HC03의 Open과 마찬가지로 버스 충돌 방지용!)</li>
+                <li><b>전원 핀 번호:</b> 16핀 칩이므로 <b>16번 VCC, 8번 GND</b>입니다. (14핀 <code>74HC00/03</code>의 14·7번과 다름!)</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>용량 구조</b> → <b>4주소(2비트) × 4비트 워드 = 16비트 RAM</b></li>
+                <li><b><code>WE = 0</code> / <code>1</code></b> → 쓰기 실행 / 쓰기 꺼짐(유지)</li>
+                <li><b><code>RE = 0</code> / <code>1</code></b> → 읽기 실행 / <b>고임피던스(<code>Hi-Z</code>)</b></li>
+                <li><b>포트 분리</b> → 쓰기(<code>WB WA, D4~D1</code>)·읽기(<code>RB RA, Q4~Q1</code>) 독립</li>
+                <li><b>전원 핀</b> → 16번 VCC · 8번 GND</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">2비트 이진수 주소가 4개의 4비트 레지스터 중 하나를 선택합니다. <code>WE=0</code> 동안 쓰기 문이 열려 있으므로 주소·데이터 변경 전 반드시 <code>WE=1</code>로 닫아야 덮어쓰기를 막습니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li><code>RE = 1</code>로 LED가 꺼진 건 0을 읽은 게 아니라 <b><code>Hi-Z</code>(선 끊김)</b>!</li>
+                <li><code>WE·RE</code>는 <b>Active Low(0=On, 1=Off)</b>!</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 5: 기말퀴즈 3초 판별 루틴 ==================== -->
+          <article class="topic" id="t-solve">
+            <h3>5. 기말퀴즈 3초 판별 루틴</h3>
+            <div class="tags">
+              <span class="tag">기출 19문항 대응</span>
+              <span class="tag">5대 공식</span>
+              <span class="tag">O/X 함정 총정리</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">시험장에서 문제 보자마자 바로 뽑는 5대 체크공식</span>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>문제 키워드</th>
+                      <th>3초 판별 공식</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><b>RAM 역할 · SRAM · 휘발성</b></td><td>주소로 바로 접근(Random Access) · 래치 기반 SRAM · <b>전원 껐다 켜면 값 소실(미정 <code>?</code>)</b></td></tr>
+                    <tr><td><b>1bit RAM (<code>Sel, R/W</code>)</b></td><td><code>Sel=0</code> → <code>Q</code> 유지, <code>Output=0</code> · <b><code>R/W=1</code>(분자 Read)</b> → <code>Output=Q</code> · <b><code>R/W=0</code>(분모 Write)</b> → <code>Q=Input, Output=0</code></td></tr>
+                    <tr><td><b>2bit RAM (<code>IN, WR, OE</code>)</b></td><td>칸 선택=<code>IN0(A)/IN1(B)</code> · 값=<code>WR1(1쓰기)/WR0(0쓰기)</code> · 금지=<code>WR1=WR0=1</code> · <b>쓴 뒤 <code>IN=0</code> 접지 후 <code>OE=1</code> 읽기</b></td></tr>
+                    <tr><td><b>74HC03 · 10kΩ 저항</b></td><td>출력단 전용 <b>오픈 드레인</b> NAND · 결과 1일 때 Open(손 놓음) → <b>10kΩ 풀업</b>으로 <code>+5V</code> 생성 (버스 합선 방지)</td></tr>
+                    <tr><td><b>74670 (16bit RAM)</b></td><td><b>4주소(2비트) × 4비트 = 16bit</b> · <code>WE=0</code> 쓰기, <code>WE=1</code> 유지 · <code>RE=0</code> 읽기, <code>RE=1</code>은 0이 아니라 <b><code>Hi-Z</code></b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">기말퀴즈 O/X 함정 최종 점검</span>
+              <div class="answer-card">
+                <h4>직접 1초 만에 O / X 체크해 보기</h4>
+                <ul>
+                  <li><b>Q1.</b> Static RAM(SRAM)은 Static이라 전원을 꺼도 데이터가 남는다? → <b>X</b> (리프레시만 불필요, 전원이 꺼지면 소실되는 <b>휘발성</b>!)</li>
+                  <li><b>Q2.</b> 1bit RAM에서 <code>Selection = 0</code>이면 저장값 <code>Q</code>가 <code>0</code>으로 초기화된다? → <b>X</b> (교안 p4 오기! 실제는 <b><code>Q</code> 유지</b>, <code>Output</code>만 0)</li>
+                  <li><b>Q3.</b> 2bit RAM에서 <code>WR0 = WR1 = 0</code>이면 래치에 금지 입력이 들어간다? → <b>X</b> (무동작/유지! 금지 입력은 <b><code>WR0 = WR1 = 1</code></b>일 때 <code>S'=R'=0</code>)</li>
+                  <li><b>Q4.</b> 2bit RAM에서 <code>OE0 = 1, OE1 = 1</code>을 동시에 켜면 안 된다? → <b>X</b> (실험 1 회로는 <code>OUT0·OUT1</code> LED가 따로라 동시 읽기 OK!)</li>
+                  <li><b>Q5.</b> 74670에서 <code>RE = 1</code>일 때 LED가 꺼지는 것은 <code>0000</code>을 읽었기 때문이다? → <b>X</b> (출력이 끊긴 <b>고임피던스 <code>Hi-Z</code></b> 상태!)</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">최종 암기 5줄</p>
+              <ul class="sum-rules">
+                <li><b>휘발성</b> → SRAM도 전원 끄면 소실, 재투입 시 <code>?</code></li>
+                <li><b><code>R/W</code></b> → 1=Read(분자), 0=Write(분모)</li>
+                <li><b>2bit RAM</b> → <code>IN</code>으로 칸, <code>WR1/WR0</code>으로 1/0, <b><code>IN=0</code> 후 <code>OE=1</code></b></li>
+                <li><b>74HC03</b> → 오픈 드레인(1=Open) + <b>10kΩ 풀업</b> 필수</li>
+                <li><b>74670</b> → 4주소×4비트=16bit, <code>WE/RE</code> Active Low, <code>RE=1</code>은 <code>Hi-Z</code></li>
+              </ul>
+              <p class="sum-label sum-label-warn">마지막 체크</p>
+              <ul class="sum-traps">
+                <li>교안 p4(<code>Sel=0</code>) · p6(<code>WR0/WR1</code> 범례) · p7(<code>IN0=IN1'</code>) 3대 오기 함정만 피하면 실험 9는 만점!</li>
+              </ul>
+            </div>
+          </article>
+        </section>
+      </main>
+      <footer>실험 9 기말퀴즈 파이널 정리노트 · 기존 복습노트 UI 기반</footer>
+    </div>
+
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 외울 규칙·이유·함정이 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <!-- 시뮬레이터 1: 74HC03 오픈 드레인 & 10kΩ 풀업 -->
+  <script id="sim-74hc03-ui">
+    (function () {
+      const btnOe = document.getElementById('od-btn-oe');
+      if (!btnOe) return;
+      const $ = (id) => document.getElementById(id);
+      const st = { oe: 1, q: 1, pullup: true, mode: '03' };
+
+      function render() {
+        const logicOut = st.oe & st.q;
+        const is03 = st.mode === '03';
+
+        $('od-btn-oe').textContent = 'OE0 = ' + st.oe;
+        $('od-btn-oe').style.borderColor = st.oe ? 'var(--accent)' : 'var(--line)';
+        $('od-btn-q').textContent = '저장값 Q = ' + st.q;
+        $('od-btn-q').style.borderColor = st.q ? 'var(--accent)' : 'var(--line)';
+        $('od-btn-pu').textContent = '10kΩ 풀업: ' + (st.pullup ? 'ON' : 'OFF');
+        $('od-btn-pu').style.borderColor = st.pullup ? 'var(--supp)' : 'var(--warn)';
+
+        $('od-mode-03').style.background = is03 ? 'var(--btn-bg)' : 'var(--bg)';
+        $('od-mode-03').style.color = is03 ? 'var(--on-btn)' : 'var(--ink-2)';
+        $('od-mode-00').style.background = !is03 ? 'var(--btn-bg)' : 'var(--bg)';
+        $('od-mode-00').style.color = !is03 ? 'var(--on-btn)' : 'var(--ink-2)';
+
+        $('od-txt-oe').textContent = 'OE0 = ' + st.oe;
+        $('od-txt-q').textContent = 'Q = ' + st.q;
+        $('od-wire-oe').setAttribute('stroke', st.oe ? 'var(--supp)' : 'var(--ink-2)');
+        $('od-wire-q').setAttribute('stroke', st.q ? 'var(--supp)' : 'var(--ink-2)');
+
+        $('od-chip-title').textContent = is03 ? '74HC03 출력단 (오픈 드레인)' : '74HC00 출력단 (일반 Push-Pull)';
+        $('od-txt-logic').textContent = '결과 = ' + logicOut;
+        $('od-txt-logic').setAttribute('fill', logicOut ? 'var(--supp)' : 'var(--accent-ink)');
+
+        $('od-top-grp').style.display = is03 ? 'none' : 'inline';
+        $('od-badge-grp').style.display = is03 ? 'inline' : 'none';
+        $('od-pu-grp').style.opacity = st.pullup ? '1' : '0.18';
+        $('od-res-path').setAttribute('stroke-dasharray', st.pullup ? 'none' : '3 3');
+
+        if (logicOut === 0) {
+          $('od-arm-bot').setAttribute('x2', '348');
+          $('od-arm-bot').setAttribute('y2', '186');
+          $('od-arm-bot').setAttribute('stroke', 'var(--accent)');
+          $('od-lbl-bot').textContent = '닫힘(당김)';
+          $('od-lbl-bot').setAttribute('fill', 'var(--accent-ink)');
+        } else {
+          $('od-arm-bot').setAttribute('x2', '330');
+          $('od-arm-bot').setAttribute('y2', '180');
+          $('od-arm-bot').setAttribute('stroke', 'var(--ink-2)');
+          $('od-lbl-bot').textContent = '열림(손놓음)';
+          $('od-lbl-bot').setAttribute('fill', 'var(--ink-2)');
+        }
+
+        if (!is03) {
+          if (logicOut === 1) {
+            $('od-arm-top').setAttribute('x2', '348');
+            $('od-arm-top').setAttribute('y2', '88');
+            $('od-arm-top').setAttribute('stroke', 'var(--danger)');
+            $('od-lbl-top').textContent = '닫힘(밀기)';
+            $('od-lbl-top').setAttribute('fill', 'var(--danger)');
+          } else {
+            $('od-arm-top').setAttribute('x2', '330');
+            $('od-arm-top').setAttribute('y2', '94');
+            $('od-arm-top').setAttribute('stroke', 'var(--ink-2)');
+            $('od-lbl-top').textContent = '열림';
+            $('od-lbl-top').setAttribute('fill', 'var(--ink-2)');
+          }
+        }
+
+        let outState = 'LOW';
+        if (logicOut === 0) outState = 'LOW';
+        else if (is03 && !st.pullup) outState = 'FLOAT';
+        else outState = 'HIGH';
+
+        const wireColor = outState === 'HIGH' ? 'var(--supp)' : outState === 'LOW' ? 'var(--accent)' : 'var(--warn)';
+        const dash = outState === 'FLOAT' ? '5 4' : 'none';
+        ['od-wire-out', 'od-wire-led'].forEach((id) => {
+          $(id).setAttribute('stroke', wireColor);
+          $(id).setAttribute('stroke-dasharray', dash);
+        });
+
+        if (outState === 'HIGH') {
+          $('od-led-glow').setAttribute('fill', 'var(--supp)');
+          $('od-led-glow').setAttribute('opacity', '0.24');
+          $('od-led-bulb').setAttribute('fill', 'var(--supp)');
+          $('od-led-sym').textContent = '1';
+          $('od-led-sym').setAttribute('fill', 'var(--on-btn)');
+          $('od-led-lbl').textContent = '+5V (켜짐)';
+          $('od-led-lbl').setAttribute('fill', 'var(--supp)');
+          $('od-led-sub').textContent = is03 ? '풀업이 올림' : '칩이 직접 밀기';
+        } else if (outState === 'LOW') {
+          $('od-led-glow').setAttribute('opacity', '0');
+          $('od-led-bulb').setAttribute('fill', 'var(--surface)');
+          $('od-led-sym').textContent = '0';
+          $('od-led-sym').setAttribute('fill', 'var(--ink-2)');
+          $('od-led-lbl').textContent = '0V (꺼짐)';
+          $('od-led-lbl').setAttribute('fill', 'var(--accent-ink)');
+          $('od-led-sub').textContent = 'GND로 당김';
+        } else {
+          $('od-led-glow').setAttribute('fill', 'var(--warn)');
+          $('od-led-glow').setAttribute('opacity', '0.22');
+          $('od-led-bulb').setAttribute('fill', 'var(--warn)');
+          $('od-led-sym').textContent = '?';
+          $('od-led-sym').setAttribute('fill', 'var(--on-btn)');
+          $('od-led-lbl').textContent = 'Floating (?)';
+          $('od-led-lbl').setAttribute('fill', 'var(--warn)');
+          $('od-led-sub').textContent = '풀업 없음!';
+        }
+
+        const badge = $('od-badge');
+        const txt = $('od-status');
+        if (outState === 'FLOAT') {
+          badge.textContent = '주의 · 미정(?)';
+          badge.style.background = 'var(--warn)';
+          badge.style.color = 'var(--on-btn)';
+          txt.textContent = '논리 결과는 1인데 74HC03은 손을 놓아버렸고, 10kΩ 풀업 저항도 없어서 출력선이 공중에 떠버렸습니다!';
+        } else if (outState === 'HIGH' && is03) {
+          badge.textContent = 'OUT0 = 1';
+          badge.style.background = 'var(--supp)';
+          badge.style.color = 'var(--on-btn)';
+          txt.textContent = 'OE0=1, Q=1 → 74HC03이 GND 스위치를 열고 손을 놓자, 바깥 10kΩ 풀업 저항이 선을 +5V로 끌어올려 LED가 켜집니다.';
+        } else if (outState === 'HIGH' && !is03) {
+          badge.textContent = 'OUT0 = 1';
+          badge.style.background = 'var(--supp)';
+          badge.style.color = 'var(--on-btn)';
+          txt.textContent = '74HC00은 위쪽(+5V) 스위치가 내장돼 있어 10kΩ 풀업 저항을 꺼도 스스로 +5V로 밀어 올립니다.';
+        } else {
+          badge.textContent = 'OUT0 = 0';
+          badge.style.background = 'var(--btn-bg)';
+          badge.style.color = 'var(--on-btn)';
+          const reason = st.oe === 0 ? 'OE0=0이라 읽기 커튼이 닫혀' : '저장값 Q=0이라';
+          txt.textContent = reason + ' 결과가 0 → 아래쪽 스위치가 닫혀 선을 GND(0V)로 강하게 당기므로 LED가 꺼집니다.';
+        }
+      }
+
+      $('od-btn-oe').addEventListener('click', () => { st.oe = st.oe ? 0 : 1; render(); });
+      $('od-btn-q').addEventListener('click', () => { st.q = st.q ? 0 : 1; render(); });
+      $('od-btn-pu').addEventListener('click', () => { st.pullup = !st.pullup; render(); });
+      $('od-mode-03').addEventListener('click', () => { st.mode = '03'; render(); });
+      $('od-mode-00').addEventListener('click', () => { st.mode = '00'; render(); });
+      render();
+    })();
+  </script>
+
+  <!-- 시뮬레이터 2: 공용 버스 합선 충돌 비교 -->
+  <script id="sim-bus-ui">
+    (function () {
+      const btnA = document.getElementById('bus-btn-a');
+      if (!btnA) return;
+      const $ = (id) => document.getElementById(id);
+      const st = { a: 1, b: 0, mode: '00' };
+
+      function setChip(p, val, is03) {
+        $('bus-' + p + '-val').textContent = '목표 = ' + val;
+        $('bus-' + p + '-val').setAttribute('fill', val ? 'var(--supp)' : 'var(--accent-ink)');
+        $('bus-' + p + '-top-grp').style.display = is03 ? 'none' : 'inline';
+        $('bus-' + p + '-od-lbl').style.display = is03 ? 'inline' : 'none';
+
+        const yTopClose = p === 'a' ? 41 : 163;
+        const yTopOpen = p === 'a' ? 44 : 166;
+        const yBotClose = p === 'a' ? 94 : 216;
+        const yBotOpen = p === 'a' ? 91 : 213;
+
+        if (!is03) {
+          if (val === 1) {
+            $('bus-' + p + '-top-arm').setAttribute('x2', '164');
+            $('bus-' + p + '-top-arm').setAttribute('y2', String(yTopClose));
+            $('bus-' + p + '-top-arm').setAttribute('stroke', 'var(--danger)');
+            $('bus-' + p + '-bot-arm').setAttribute('x2', '150');
+            $('bus-' + p + '-bot-arm').setAttribute('y2', String(yBotOpen));
+            $('bus-' + p + '-bot-arm').setAttribute('stroke', 'var(--ink-2)');
+            $('bus-' + p + '-act').textContent = '+5V로 강하게 밀기';
+          } else {
+            $('bus-' + p + '-top-arm').setAttribute('x2', '150');
+            $('bus-' + p + '-top-arm').setAttribute('y2', String(yTopOpen));
+            $('bus-' + p + '-top-arm').setAttribute('stroke', 'var(--ink-2)');
+            $('bus-' + p + '-bot-arm').setAttribute('x2', '164');
+            $('bus-' + p + '-bot-arm').setAttribute('y2', String(yBotClose));
+            $('bus-' + p + '-bot-arm').setAttribute('stroke', 'var(--accent)');
+            $('bus-' + p + '-act').textContent = 'GND로 강하게 당김';
+          }
+        } else {
+          if (val === 1) {
+            $('bus-' + p + '-bot-arm').setAttribute('x2', '150');
+            $('bus-' + p + '-bot-arm').setAttribute('y2', String(yBotOpen));
+            $('bus-' + p + '-bot-arm').setAttribute('stroke', 'var(--ink-2)');
+            $('bus-' + p + '-act').textContent = '손 놓음 (Open)';
+          } else {
+            $('bus-' + p + '-bot-arm').setAttribute('x2', '164');
+            $('bus-' + p + '-bot-arm').setAttribute('y2', String(yBotClose));
+            $('bus-' + p + '-bot-arm').setAttribute('stroke', 'var(--accent)');
+            $('bus-' + p + '-act').textContent = 'GND로 당김';
+          }
+        }
+      }
+
+      function render() {
+        const is03 = st.mode === '03';
+        const conflict = !is03 && st.a !== st.b;
+
+        $('bus-btn-a').textContent = '칸 A 출력 = ' + st.a;
+        $('bus-btn-b').textContent = '칸 B 출력 = ' + st.b;
+
+        $('bus-mode-00').style.background = !is03 ? 'var(--danger)' : 'var(--bg)';
+        $('bus-mode-00').style.color = !is03 ? 'var(--on-btn)' : 'var(--ink-2)';
+        $('bus-mode-03').style.background = is03 ? 'var(--supp)' : 'var(--bg)';
+        $('bus-mode-03').style.color = is03 ? 'var(--on-btn)' : 'var(--ink-2)';
+
+        setChip('a', st.a, is03);
+        setChip('b', st.b, is03);
+
+        $('bus-pu').style.display = is03 ? 'inline' : 'none';
+        $('bus-short').style.display = conflict ? 'inline' : 'none';
+
+        const busColor = conflict ? 'var(--danger)' : (st.a === 1 && st.b === 1) ? 'var(--supp)' : 'var(--accent)';
+        ['bus-w-a', 'bus-w-b', 'bus-w-v', 'bus-w-out'].forEach((id) => $(id).setAttribute('stroke', busColor));
+
+        const badge = $('bus-badge');
+        const txt = $('bus-status');
+
+        if (conflict) {
+          $('bus-res-box').setAttribute('stroke', 'var(--danger)');
+          $('bus-res-big').textContent = '충돌!';
+          $('bus-res-big').setAttribute('fill', 'var(--danger)');
+          $('bus-res-sub').textContent = '과전류 합선';
+          $('bus-res-sub').setAttribute('fill', 'var(--danger)');
+          $('bus-res-det').textContent = '칩 출력단 손상 위험';
+
+          badge.textContent = '위험 · 합선';
+          badge.style.background = 'var(--danger)';
+          badge.style.color = 'var(--on-btn)';
+          const hi = st.a === 1 ? '칸 A' : '칸 B';
+          const lo = st.a === 0 ? '칸 A' : '칸 B';
+          txt.textContent = hi + '가 +5V로 밀고 ' + lo + '가 GND로 당기면서 저항 없이 직결(R≈0)돼 수십~100mA 단락 전류가 폭주합니다!';
+        } else if (is03 && st.a !== st.b) {
+          $('bus-res-box').setAttribute('stroke', 'var(--accent)');
+          $('bus-res-big').textContent = '0V (0)';
+          $('bus-res-big').setAttribute('fill', 'var(--accent-ink)');
+          $('bus-res-sub').textContent = '안전 (충돌 없음)';
+          $('bus-res-sub').setAttribute('fill', 'var(--supp)');
+          $('bus-res-det').textContent = '10kΩ이 0.5mA 제한';
+
+          badge.textContent = '안전 · 0 출력';
+          badge.style.background = 'var(--supp)';
+          badge.style.color = 'var(--on-btn)';
+          const openC = st.a === 1 ? '칸 A' : '칸 B';
+          const pullC = st.a === 0 ? '칸 A' : '칸 B';
+          txt.textContent = openC + '가 손을 놓아주므로 ' + pullC + '만 GND로 당겨도 충돌이 없고, +5V 쪽은 10kΩ 저항이 0.5mA로 안전하게 막아줍니다.';
+        } else if (st.a === 1 && st.b === 1) {
+          $('bus-res-box').setAttribute('stroke', 'var(--supp)');
+          $('bus-res-big').textContent = '+5V (1)';
+          $('bus-res-big').setAttribute('fill', 'var(--supp)');
+          $('bus-res-sub').textContent = is03 ? '풀업이 끌어올림' : '둘 다 +5V 밀기';
+          $('bus-res-sub').setAttribute('fill', 'var(--supp)');
+          $('bus-res-det').textContent = is03 ? 'wired-AND 동작' : '같은 값이라 일시 OK';
+
+          badge.textContent = '정상 · 1 출력';
+          badge.style.background = 'var(--supp)';
+          badge.style.color = 'var(--on-btn)';
+          txt.textContent = is03
+            ? '칸 A·B 모두 손을 놓았으므로 바깥 10kΩ 풀업 저항이 공용 버스를 +5V(1)로 끌어올립니다.'
+            : '지금은 둘 다 1이라 충돌이 없지만, 둘 중 하나라도 0으로 바뀌는 순간 바로 합선(단락)이 발생합니다!';
+        } else {
+          $('bus-res-box').setAttribute('stroke', 'var(--accent)');
+          $('bus-res-big').textContent = '0V (0)';
+          $('bus-res-big').setAttribute('fill', 'var(--accent-ink)');
+          $('bus-res-sub').textContent = '둘 다 GND 당김';
+          $('bus-res-sub').setAttribute('fill', 'var(--accent-ink)');
+          $('bus-res-det').textContent = is03 ? '충돌 없이 안전' : '같은 값이라 일시 OK';
+
+          badge.textContent = '정상 · 0 출력';
+          badge.style.background = 'var(--btn-bg)';
+          badge.style.color = 'var(--on-btn)';
+          txt.textContent = is03
+            ? '둘 다 GND로 당기므로 충돌 없이 안전하게 0V가 출력됩니다.'
+            : '지금은 둘 다 0이라 충돌이 없지만, 둘 중 하나라도 1로 바뀌는 순간 바로 합선(단락)이 발생합니다!';
+        }
+      }
+
+      $('bus-btn-a').addEventListener('click', () => { st.a = st.a ? 0 : 1; render(); });
+      $('bus-btn-b').addEventListener('click', () => { st.b = st.b ? 0 : 1; render(); });
+      $('bus-mode-00').addEventListener('click', () => { st.mode = '00'; render(); });
+      $('bus-mode-03').addEventListener('click', () => { st.mode = '03'; render(); });
+      render();
+    })();
+  </script>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) {} }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      };
+      const PREF = 'od-panels:' + kind;
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          let id;
+          try { id = decodeURIComponent(a.getAttribute('href').slice(1)); } catch (e) { return; }
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      const links = Array.from(toc.querySelectorAll('.toc-list a'));
+      const tocLinks = screens.map((s) => links.find((a) => a.getAttribute('href') === '#' + s.id));
+
+      function indexFor(hash) {
+        let id;
+        try { id = decodeURIComponent((hash || '').replace(/^#/, '')); } catch (e) { return { i: 0 }; }
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) {
+          for (let d = target.closest('details'); d && main.contains(d); d = d.parentElement.closest('details')) d.open = true;
+          target.scrollIntoView({ block: 'start' });
+        }
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.equation-card, .table-card, .katex-display, .table-wrap, .sim-card, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>
