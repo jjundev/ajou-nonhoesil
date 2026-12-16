@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>실험 8 · Counter — 기말퀴즈 파이널 정리노트</title>
+  <meta name="description" content="문제풀이를 위한 실험 8 핵심 압축 정리">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="../../../복습노트/.vendor/pretendard/pretendard.css">
+  <link rel="stylesheet" href="../../../복습노트/.vendor/katex/katex.min.css">
+  <script defer src="../../../복습노트/.vendor/katex/katex.min.js"></script>
+  <script defer src="../../../복습노트/.vendor/katex/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .topic h3 + .layer.eli5 { margin-top: var(--s5); }
+    .layer + .layer.eli5 { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 600px; color: var(--ink); border-radius: var(--radius); }
+    .figure img { max-width: 100%; height: auto; border-radius: var(--radius); background: #ffffff; padding: 6px; }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .equation-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card > p { margin: 0; width: max-content; min-width: 100%; }
+    .equation-card .katex-display { margin: 0; text-align: left; }
+    .equation-card .katex-display > .katex { text-align: left; }
+    .table-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 100%; overflow-x: auto; }
+    .equation-card::-webkit-scrollbar, .table-card::-webkit-scrollbar { height: 8px; }
+    .equation-card::-webkit-scrollbar-track, .table-card::-webkit-scrollbar-track { background: transparent; }
+    .equation-card::-webkit-scrollbar-thumb, .table-card::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--surface); }
+    .equation-card::-webkit-scrollbar-thumb:hover, .table-card::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .equation-card, .table-card { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .table-card > table { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 5em; }
+
+    /* note-reading */
+    .gist { font-size: 1.08em; line-height: 1.7; }
+    tr[data-row="compare"] > td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+    tr[data-row="avoid"] > td { color: var(--warn); font-weight: 600; }
+    body:not([data-problem-explanation]) details.almanac { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-sub); line-height: 1.7; }
+    body:not([data-problem-explanation]) details.almanac > summary { display: flex; align-items: center; gap: var(--s2); cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::-webkit-details-marker { display: none; }
+    body:not([data-problem-explanation]) details.almanac > summary::after { content: "▾"; margin-left: auto; color: var(--ink-2); font-size: var(--fs-small); transition: transform 150ms ease-out; }
+    body:not([data-problem-explanation]) details.almanac[open] > summary { margin-bottom: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+    body:not([data-problem-explanation]) details.almanac[open] > summary::after { transform: rotate(180deg); }
+    .answer-card { margin-top: var(--s4); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+    .answer-card > :first-child { margin-top: 0; }
+    .answer-card > :last-child { margin-bottom: 0; }
+    .answer-card > h4 { margin: 0 0 var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .note-warn { margin: var(--s4) 0; padding: var(--s3) var(--s4); background: var(--surface); border-left: 3px solid var(--warn); border-radius: var(--radius); font-size: var(--fs-sub); }
+    .note-warn > :first-child { margin-top: 0; }
+    .note-warn > :last-child { margin-bottom: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 4px; background: var(--surface); }
+
+    /* ---------- 7490 인터랙티브 시뮬레이터 ---------- */
+    .sim-card { margin: var(--s4) 0; padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .sim-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+    .sim-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .sim-btn { min-height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 var(--fs-label)/1 var(--font); cursor: pointer; transition: opacity 150ms ease, transform 100ms ease; }
+    .sim-btn:hover { opacity: 0.88; }
+    .sim-btn:active { transform: scale(0.97); }
+    .sim-btn.primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--on-btn); }
+    .sim-btn.jumper { display: inline-flex; align-items: center; gap: 6px; }
+    .sim-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .sim-svg-wrap { width: 100%; overflow-x: auto; padding: var(--s3) 0 var(--s2); }
+    .sim-svg { width: 100%; min-width: 480px; height: auto; display: block; user-select: none; }
+    @keyframes simPulseDash { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    .sim-wire-active { stroke-dasharray: 6 6; animation: simPulseDash 0.45s linear infinite; }
+    .sim-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+    .sim-bits { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sim-bit-group { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+    .sim-bit-group.qa { border-color: var(--accent); }
+    .sim-bit-cell { text-align: center; min-width: 30px; }
+    .sim-bit-lbl { font-size: 11px; color: var(--ink-2); line-height: 1.2; font-weight: 600; }
+    .sim-bit-group.qa .sim-bit-lbl { color: var(--accent-ink); }
+    .sim-bit-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; font-weight: 800; line-height: 1.3; color: var(--ink); }
+    .sim-bit-group.qa .sim-bit-val { color: var(--accent-ink); }
+    .sim-op { font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); }
+    .sim-dec { padding: 4px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); text-align: center; min-width: 54px; }
+    .sim-dec-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; font-weight: 800; line-height: 1.25; color: var(--ink); }
+    .sim-info { flex: 1 1 220px; font-size: var(--fs-label); line-height: 1.5; }
+    .sim-formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-2); }
+    .sim-status { font-weight: 600; color: var(--ink); margin-top: 2px; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 ---------- */
+    .toc { display: flex; flex-direction: column; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+    .panel .toc-list { padding-left: 0; }
+    .toc a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+    @media screen and (max-width: 1023.98px) {
+      html:not(.js) body { display: block; height: auto; overflow: visible; }
+      html:not(.js) .layout { display: block; }
+      html:not(.js) .layout .panel-left { display: flex; position: static; visibility: visible; transform: none; width: 100%; }
+      html:not(.js) .content { overflow: visible; }
+      html:not(.js) .panel-close { display: none; }
+    }
+
+    /* ---------- 한 화면에 하나씩 ---------- */
+    html:not(.js) .pager { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 10vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-label { margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .sum > .sum-label:first-child { margin-top: 0; }
+    .sum-label-warn { color: var(--warn); }
+    .sum-rules { list-style: none; margin: 0; padding: 0; font-size: var(--fs-panel); line-height: 1.6; }
+    .sum-rules li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .sum-rules li:first-child { padding-top: 0; }
+    .sum-rules b { font-weight: 700; color: var(--ink); }
+    .sum-why { margin: 0; font-size: var(--fs-sub); line-height: 1.7; color: var(--ink-2); }
+    .sum-traps { margin: 0; padding: 0 0 0 var(--s3); list-style: none; border-left: 3px solid var(--warn); font-size: var(--fs-sub); line-height: 1.6; }
+    .sum-traps li + li { margin-top: var(--s2); }
+
+    /* 넓은 화면 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면 */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="final-quiz-08">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">기말퀴즈 정리노트 · 실험 08</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <nav class="toc" aria-label="이 페이지 목차">
+          <ol class="toc-list">
+            <li><a href="#t-counter-ripple"><span class="toc-title">1. 카운터 원리 · 비동기 리플 &amp; Toggle</span></a></li>
+            <li><a href="#t-decode"><span class="toc-title">2. AND 디코더 &amp; 출력핀 수 함정</span></a></li>
+            <li><a href="#t-7490"><span class="toc-title">3. 7490 BCD: 3비트+1비트 &amp; 점퍼 시뮬</span></a></li>
+            <li><a href="#t-7447-fnd"><span class="toc-title">4. 7447 통역사 + FND + 외장 330Ω</span></a></li>
+            <li><a href="#t-solve"><span class="toc-title">5. 기말퀴즈 3초 판별 루틴</span></a></li>
+          </ol>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="content">
+      <main>
+        <div class="hero">
+          <h1>실험 8 · Counter<br>기말퀴즈 파이널 정리노트</h1>
+          <p>클록 횟수를 세는 원리 · 비동기 리플 · 7490(3+1비트 점퍼 시뮬) · 7447·FND · 3초 판별 루틴 압축본</p>
+          <div class="table-card" style="margin-top: var(--s5);">
+            <table>
+              <thead>
+                <tr>
+                  <th>화면</th>
+                  <th>핵심 한 줄</th>
+                  <th>대응 기출 유형</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>1. 카운터 &amp; 리플</b></td><td>앞 단 <code>Q</code> → 다음 단 <code>CLK(↓)</code> 자리올림 · <code>J=K=PR=CLR=1</code> · <code>11→01→00</code> 글리치</td><td>Toggle 4핀 · 비동기 특징 · 파형 · 글리치</td></tr>
+                <tr><td><b>2. AND 디코더</b></td><td>이진 Q 출력선($2^k \ge N$) vs 상태별 디코딩 선($N$개) · 4단 = 4입력 AND 16개</td><td>5진 최소 출력핀 · AND 개수 · 출력 작도</td></tr>
+                <tr><td><b>3. 7490 BCD</b></td><td>내부 <b>3비트(5진) + 1비트(2진)</b> 분리 · 점퍼 <code>12(QA)→1(IN B)</code>로 0~9 · <code>R0 &lt; R9</code></td><td>7490 두 연결 · <code>R0/R9</code> 고정 · 시뮬레이션</td></tr>
+                <tr><td><b>4. 7447 + FND</b></td><td><code>7490→7447→330Ω×7→FND</code> · Active Low(켜짐=<code>0V</code>) · Common Anode(<code>+5V</code>)</td><td>7447 핀 출력(0101→5) · <code>L</code> 점등 이유 · <code>LT′</code></td></tr>
+                <tr><td><b>5. 판별 루틴</b></td><td>시험장에서 헷갈리지 않는 실험 8 기출 5대 공식</td><td>전 문항 최종 점검</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section id="final-notes">
+          <h2>실험 8 핵심 정리</h2>
+
+          <!-- ==================== TOPIC 1: 카운터 원리 · 비동기 리플 & Toggle ==================== -->
+          <article class="topic" id="t-counter-ripple">
+            <h3>1. 카운터 원리 · 비동기 리플 &amp; Toggle</h3>
+            <div class="tags">
+              <span class="tag">클록 횟수 → 2진수</span>
+              <span class="tag">앞 단 Q → 다음 단 CLK(↓)</span>
+              <span class="tag">J = K = PR = CLR = 1</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 레지스터는 ‘입력값’, 카운터는 ‘클록이 몇 번 들어왔는지’를 기억해요</span>
+              <p class="gist"><strong>실험 7의 레지스터가 외부 데이터(<code>S, D</code>)를 저장하는 회로(D F/F)였다면, 실험 8의 카운터는 클록이 몇 번 들어왔는지를 2진수로 세어 기억하는 회로(T F/F)입니다.</strong> 상태 <code>N</code>개(0~N−1)를 담으려면 $2^k \ge N$인 최소 <code>k</code>개의 플립플롭이 필요합니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>세고 싶은 범위 (상태 수)</th>
+                      <th>필요한 최소 비트(F/F 수)</th>
+                      <th>이유</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>0 ~ 3</code> (4진, 2단 2진)</td><td><b>2개</b></td><td>$2^2 = 4$</td></tr>
+                    <tr><td><code>0 ~ 4</code> (5진 카운터)</td><td><b>3개</b></td><td>$2^2 = 4$ 부족 → $2^3 = 8 \ge 5$</td></tr>
+                    <tr data-row="compare"><td><code>0 ~ 7</code> (8진, 3단 2진)</td><td><b>3개</b></td><td>$2^3 = 8$ (7까지 저장 → 최소 3비트!)</td></tr>
+                    <tr data-row="compare"><td><code>0 ~ 9</code> (10진, BCD)</td><td><b>4개</b></td><td>$2^3 = 8$ 부족 → $2^4 = 16 \ge 10$</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p><b>비동기(리플) 카운터의 천재적 아이디어:</b> 이진수 덧셈에서 <b>낮은 자리(<code>A</code>)가 <code>1 → 0</code>으로 떨어지는 순간(하강 엣지)</b>이 정확히 다음 자리로 자리올림(Carry)이 일어나는 순간입니다! 그래서 모든 JK를 Toggle(<code>J=K=1</code>)로 고정하고 <b>앞 단의 <code>Q</code>를 다음 단의 <code>CLK(↓)</code>에 꽂으면</b> 덧셈기 없이도 자동으로 2진수를 셉니다.</p>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">2단 2진 비동기 카운터(74HC76) 동작표 · 파형 · 글리치</span>
+              <p><b>Toggle 고정 핀:</b> 비동기 2진 카운터에서는 입력과 무관하게 매 하강 엣지마다 무조건 반전해야 하므로 <b><code>J = 1, K = 1</code></b>과 비동기 강제 해제 <b><code>PR = 1, CLR = 1</code></b> 네 핀을 모두 <code>+5V(HIGH)</code>에 고정합니다.</p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>CLK 하강</th>
+                      <th>A (1의 자리, LSB)</th>
+                      <th>B (2의 자리, MSB)</th>
+                      <th>AB (A부터)</th>
+                      <th>10진 값 (BA)</th>
+                      <th>무슨 일이 일어났나요</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>시작</td><td><code>0</code></td><td><code>0</code></td><td><code>00</code></td><td>0</td><td>초기 상태 가정(실제 회로는 미정)</td></tr>
+                    <tr><td>1번째</td><td><code>0 → 1</code></td><td>유지</td><td><code>10</code></td><td>1</td><td>CLK ↓에 A만 반전 (A 상승이라 B 대기)</td></tr>
+                    <tr data-row="compare"><td>2번째</td><td><code>1 → 0</code></td><td><code>0 → 1</code></td><td><code>01</code></td><td>2</td><td><b>A 하강(1→0)에 B도 반전! (자리올림)</b></td></tr>
+                    <tr><td>3번째</td><td><code>0 → 1</code></td><td>유지</td><td><code>11</code></td><td>3</td><td>CLK ↓에 A만 반전 (A 상승이라 B 대기)</td></tr>
+                    <tr data-row="compare"><td>4번째</td><td><code>1 → 0</code></td><td><code>1 → 0</code></td><td><code>00</code></td><td>0</td><td>A 하강에 B도 반전되어 <code>00</code> 복귀</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <figure class="figure">
+                <img src="../../../복습노트/실험08/.pack/figures/ripple-block.svg" alt="T=1인 두 하강 엣지 플립플롭으로 구성된 2단 2진 비동기 카운터 블록도">
+                <figcaption>외부 CLK는 FFA만 받고, FFA의 출력 <code>A</code>가 FFB의 클록(하강 엣지 <code>○▷</code>)으로 들어갑니다. 한 단마다 출력 주기가 2배(주파수 절반, 분주기)가 됩니다.</figcaption>
+              </figure>
+
+              <figure class="figure">
+                <img src="../../../복습노트/실험08/.pack/figures/ripple-wave.svg" alt="CLK, A, B 파형 비교도">
+                <figcaption><code>A</code>는 CLK 하강마다(주기 2배), <code>B</code>는 <code>A</code> 하강마다(주기 4배) 반전합니다. (AB=00 시작 가정)</figcaption>
+              </figure>
+
+              <figure class="figure">
+                <img src="../../../복습노트/실험08/.pack/figures/ripple-delay.svg" alt="AB가 11에서 00으로 갈 때 A가 먼저 떨어져 01 가짜 상태를 잠깐 지나는 확대 파형">
+                <figcaption><b>비동기 카운터의 유일한 단점(전파지연 누적):</b> <code>11 → 00</code>으로 갈 때 <code>A</code>가 먼저 <code>0</code>으로 떨어지고 <code>B</code>가 늦게 떨어져 <b><code>01</code>(가짜 상태)</b>을 잠깐 지나가며, 뒤쪽 디코더에 순간 <b>글리치(glitch)</b>가 생길 수 있습니다.</figcaption>
+              </figure>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">기출 함정 3가지</span>
+              <ul>
+                <li><b>“2단 2진”은 2진 카운터(상태 2개)가 아닙니다!</b> 2비트로 이진수를 세므로 전체 상태는 $2^2 = 4$개(<b>4진, mod-4</b>, <code>0~3</code>)입니다.</li>
+                <li><b><code>AB</code> 읽기 방향:</b> <code>A</code>가 낮은 자리(LSB), <code>B</code>가 높은 자리(MSB)이므로 <code>A</code>부터 적으면 <code>00 → 10(1) → 01(2) → 11(3)</code> 순서입니다.</li>
+                <li><b><code>J=K=1</code>만 적으면 반쪽짜리:</b> 74HC76에서 <code>PR</code>이나 <code>CLR</code>이 <code>0</code>이면 강제 입력이 이겨 Toggle이 안 됩니다. 반드시 <b><code>J=K=PR=CLR=1</code></b>!</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>레지스터 vs 카운터</b> → 데이터 저장(D F/F) vs 클록 횟수 세기(T F/F)</li>
+                <li><b>필요 F/F 수</b> → 상태 N개 구분에 $2^k \ge N$ 최소 $k$개</li>
+                <li><b>비동기 연결</b> → 앞 단 <code>Q</code> → 다음 단 <code>CLK(↓)</code> (자리올림)</li>
+                <li><b>Toggle 4핀</b> → <code>J = K = PR = CLR = 1</code> (+5V 고정)</li>
+                <li><b>주기·단점</b> → 한 단마다 주기 2배 · 전파지연 누적으로 <code>11→01→00</code> 글리치</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">낮은 자리 <code>A</code>가 <code>1→0</code>으로 떨어지는 순간이 이진수 자리올림 시점과 같아 <code>A</code>를 <code>B</code>의 하강 엣지 클록으로 쓰지만, 앞 단이 바뀐 뒤에야 뒤 단이 움직이므로 지연이 누적됩니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>“2단 2진”은 상태 4개(mod-4, 0~3)입니다.</li>
+                <li>파형 작성 시 초기화 버튼이 없는 회로는 반드시 <b>“AB=00 시작 가정”</b>을 밝히세요.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 2: AND 디코더 & 출력핀 수 함정 ==================== -->
+          <article class="topic" id="t-decode">
+            <h3>2. AND 디코더 &amp; 출력핀 수 함정</h3>
+            <div class="tags">
+              <span class="tag">상태별 AND 1개</span>
+              <span class="tag">이진 Q선 vs 디코딩 선</span>
+              <span class="tag">n단 → n입력 AND 2ⁿ개</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 카운터의 2진 출력 조합을 AND로 골라 ‘전구 하나씩’ 켜요</span>
+              <p class="gist"><strong>디코딩은 카운터의 이진 상태(<code>AB</code>)를 사람이 보기 쉽게 특정 LED 하나만 켜는 신호로 바꾸는 작업입니다.</strong> AND 게이트는 모든 입력이 <code>1</code>일 때만 <code>1</code>이 되므로, 74HC76의 <code>Q·Q′</code>을 조합해 상태마다 AND 게이트를 하나씩 붙입니다.</p>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">2단 2진 AND 디코더 진리표 &amp; 출력핀 수 공식</span>
+              <figure class="figure">
+                <img src="../../../복습노트/실험08/.pack/figures/decoder-and.svg" alt="네 AND 게이트에 A′B′, AB′, A′B, AB를 넣어 출력 0~3을 만드는 디코더 회로도">
+                <figcaption>2단 2진 카운터(4상태)를 구분하는 4개의 2입력 AND 게이트: <code>A′B′</code>(0), <code>AB′</code>(1), <code>A′B</code>(2), <code>AB</code>(3).</figcaption>
+              </figure>
+
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>AB (A부터)</th>
+                      <th>10진 값</th>
+                      <th>켜지는 AND 식</th>
+                      <th>출력 0</th>
+                      <th>출력 1</th>
+                      <th>출력 2</th>
+                      <th>출력 3</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>00</code></td><td>0</td><td><code>A′ · B′</code></td><td><b>1</b></td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr data-row="compare"><td><code>10</code></td><td>1</td><td><code>A · B′</code></td><td>0</td><td><b>1</b></td><td>0</td><td>0</td></tr>
+                    <tr data-row="compare"><td><code>01</code></td><td>2</td><td><code>A′ · B</code></td><td>0</td><td>0</td><td><b>1</b></td><td>0</td></tr>
+                    <tr><td><code>11</code></td><td>3</td><td><code>A · B</code></td><td>0</td><td>0</td><td>0</td><td><b>1</b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p><b>기출 최빈출 구분 — “출력핀이 몇 개 필요한가?”</b></p>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>세고 싶은 상태 (mod-N)</th>
+                      <th>이진 <code>Q</code> 출력핀 ($2^k \ge N$)</th>
+                      <th>상태별 디코딩 출력선 ($N$개)</th>
+                      <th>전체 구분용 AND 게이트</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>4진 (2단 2진)</td><td><b>2개</b> ($2^2=4$)</td><td><b>4개</b></td><td>2입력 AND <b>4개</b></td></tr>
+                    <tr data-row="compare"><td><b>5진 (mod-5)</b></td><td><b>3개</b> ($2^2=4$ 부족, $2^3=8$)</td><td><b>5개</b> (상태마다 1개)</td><td>3입력 AND <b>5개</b></td></tr>
+                    <tr data-row="compare"><td><b>16진 (4단 2진)</b></td><td><b>4개</b> ($2^4=16$)</td><td><b>16개</b></td><td><b>4입력 AND 16개</b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">기출 함정 2가지</span>
+              <ul>
+                <li><b>5진 카운터 “최소 출력핀” 문항:</b> 이진 코드(Q 출력)로 읽으면 <b>3개</b>($2^3 \ge 5$), 상태마다 불을 하나씩 켜는 디코딩 출력선으로 읽으면 <b>5개</b>입니다. 서술형에서는 두 기준을 한 줄로 함께 밝히면 감점을 원천 차단할 수 있습니다.</li>
+                <li><b>4단 2진 AND 게이트 수:</b> “<b>4입력 AND 게이트 기준 16개</b>”라고 입력 수를 명시하세요(2입력 AND만 쓰면 더 많이 필요).</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>2단 4상태 AND</b> → 0: <code>A′B′</code> · 1: <code>AB′</code> · 2: <code>A′B</code> · 3: <code>AB</code></li>
+                <li><b>이진 Q 출력선</b> → $2^k \ge N$ 최소 $k$개 (5진 = <b>3개</b>)</li>
+                <li><b>디코딩 출력선</b> → 상태마다 1개씩 총 $N$개 (5진 = <b>5개</b>)</li>
+                <li><b>n단 2진 디코딩</b> → $n$입력 AND 게이트 $2^n$개 (4단 = <b>16개</b>)</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">AND는 모든 입력이 1일 때만 1이 되어 특정 이진 조합 하나만 골라내며, 상태 N개를 이진으로 표현하는 데는 $2^k \ge N$ 비트만 필요하지만 LED를 하나씩 따로 켜려면 N개 선이 필요합니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li><code>AB=10</code>은 값 1(<code>A·B′</code>), <code>AB=01</code>은 값 2(<code>A′·B</code>)입니다.</li>
+                <li>4단 AND 16개는 반드시 <b>4입력 AND 기준</b>을 명시하세요.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 3: 7490 BCD 카운터 (3+1비트 & 점퍼 시뮬레이션) ==================== -->
+          <article class="topic" id="t-7490">
+            <h3>3. 7490 BCD: 3비트+1비트 &amp; 점퍼 시뮬</h3>
+            <div class="tags">
+              <span class="tag">내부 3비트(÷5) + 1비트(÷2)</span>
+              <span class="tag">외부 점퍼 12(QA)→1(IN B)</span>
+              <span class="tag">DCBA 읽기 · R0 &lt; R9</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 4비트처럼 보이지만 사실은 ‘3비트(5진) + 1비트(2진)’가 따로 들어 있어요!</span>
+              <p class="gist"><strong>7490 칩 안에는 서로 안 이어진 카운터 2개—1비트 2진 단(<code>QA</code>, 0~1)과 3비트 5진 단(<code>QD QC QB</code>, <code>000~100</code>)—가 따로 들어 있습니다.</strong> 칩 바깥에서 전선(점퍼) 하나로 <b><code>12번(QA) → 1번(INPUT B)</code></b>을 이어 주면 <code>QA</code>가 <code>1→0</code>으로 떨어질 때마다 5진 단이 1씩 올라가 <b>$2 \times 5 = 10$진(0~9→0)</b>을 셉니다.</p>
+              <div class="equation-card" role="group" aria-label="7490 BCD 계산식">
+                <p>$$\mathrm{COUNT} = 2 \times (Q_D Q_C Q_B) + Q_A \qquad (Q_D=8,\; Q_C=4,\; Q_B=2,\; Q_A=1)$$</p>
+              </div>
+              <p><b>직접 눌러서 확인해 보세요!</b> 아래 시뮬레이터에서 <b>클록 펄스 ↓</b>를 누르고, <b>점퍼 12→1</b>을 끊었다 이었다 해 보면 왜 점퍼가 필수인지 한눈에 보입니다.</p>
+
+              <!-- ===== Embedded 7490 Interactive Jumper Simulator ===== -->
+              <div class="sim-card" id="sim-7490">
+                <div class="sim-bar">
+                  <div class="sim-btns">
+                    <button id="sim-clk" class="sim-btn primary" type="button">클록 펄스 ↓ (1→0)</button>
+                    <button id="sim-auto" class="sim-btn" type="button">자동 재생</button>
+                    <button id="sim-reset" class="sim-btn" type="button">0 리셋</button>
+                  </div>
+                  <button id="sim-jumper-btn" class="sim-btn jumper" type="button">
+                    <span id="sim-jumper-dot" class="sim-dot"></span>
+                    <span id="sim-jumper-label">점퍼 12→1: 연결됨</span>
+                  </button>
+                </div>
+
+                <div class="sim-svg-wrap">
+                  <svg class="sim-svg" viewBox="0 0 640 198" role="img" aria-label="7490 내부 2진 단과 5진 단, 그리고 외부 점퍼 12번에서 1번 연결 인터랙티브 시뮬레이션">
+                    <defs>
+                      <marker id="sim-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-2)" />
+                      </marker>
+                      <marker id="sim-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+                      </marker>
+                      <marker id="sim-arr-supp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--supp)" />
+                      </marker>
+                      <marker id="sim-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+                      </marker>
+                    </defs>
+
+                    <!-- 7490 IC Shell -->
+                    <rect x="108" y="10" width="430" height="122" rx="12"
+                      fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 3" />
+                    <text x="122" y="28" font-size="12" font-weight="700" fill="var(--ink-2)">7490 IC 내부 (원래 2진 단과 5진 단이 끊어져 있음)</text>
+
+                    <!-- External Clock -->
+                    <text x="10" y="68" font-size="12" font-weight="700" fill="var(--ink)">외부 클록</text>
+                    <text x="10" y="84" font-size="12" fill="var(--ink-2)">14번 INPUT A</text>
+                    <line id="sim-wire-clk" x1="88" y1="74" x2="128" y2="74"
+                      stroke="var(--ink-2)" stroke-width="2.5" marker-end="url(#sim-arr-muted)" />
+
+                    <!-- Box 1: Mod-2 -->
+                    <rect id="sim-box-m2" x="134" y="42" width="142" height="74" rx="8"
+                      fill="var(--surface)" stroke="var(--line)" stroke-width="1.8" />
+                    <circle cx="130" cy="74" r="3.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5" />
+                    <polygon points="134,68 142,74 134,80" fill="none" stroke="var(--ink)" stroke-width="1.4" />
+                    <text x="206" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">① 2진 단 (1비트)</text>
+                    <text id="sim-m2-val" x="206" y="86" text-anchor="middle" font-size="18" font-weight="800" fill="var(--accent-ink)">QA = 0</text>
+                    <text x="206" y="105" text-anchor="middle" font-size="12" fill="var(--ink-2)">0 ↔ 1 반복</text>
+
+                    <!-- QA Pin 12 -->
+                    <line x1="276" y1="74" x2="314" y2="74" stroke="var(--ink-2)" stroke-width="2.5" />
+                    <circle cx="300" cy="74" r="4" fill="var(--accent)" />
+                    <text x="296" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">12번 QA</text>
+                    <text x="334" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-2)">✕</text>
+
+                    <!-- Box 2: Mod-5 -->
+                    <rect id="sim-box-m5" x="364" y="42" width="158" height="74" rx="8"
+                      fill="var(--surface)" stroke="var(--line)" stroke-width="1.8" />
+                    <circle cx="360" cy="74" r="3.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5" />
+                    <polygon points="364,68 372,74 364,80" fill="none" stroke="var(--ink)" stroke-width="1.4" />
+                    <text x="446" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">② 5진 단 (3비트)</text>
+                    <text id="sim-m5-val" x="446" y="86" text-anchor="middle" font-size="18" font-weight="800" fill="var(--prof)">000 (0)</text>
+                    <text x="446" y="105" text-anchor="middle" font-size="12" fill="var(--ink-2)">000~100 (0~4)</text>
+
+                    <!-- Right output -->
+                    <line x1="522" y1="74" x2="554" y2="74" stroke="var(--ink-2)" stroke-width="2" marker-end="url(#sim-arr-muted)" />
+                    <text x="560" y="68" font-size="12" font-weight="700" fill="var(--ink)">QD QC QB</text>
+                    <text x="560" y="86" font-size="12" fill="var(--ink-2)">(8, 4, 2자리)</text>
+
+                    <!-- Clickable External Jumper -->
+                    <g id="sim-jumper-group" style="cursor: pointer;">
+                      <path d="M 300 78 L 300 162 L 348 162 L 348 74 L 354 74" fill="none" stroke="transparent" stroke-width="22" />
+                      <path id="sim-wire-jumper" d="M 300 78 L 300 162 L 348 162 L 348 74 L 354 74"
+                        fill="none" stroke="var(--supp)" stroke-width="3" stroke-linejoin="round" marker-end="url(#sim-arr-supp)" />
+                      <text id="sim-jumper-tag" x="324" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="var(--supp)">
+                        외부 점퍼선: 12번(QA) → 1번(INPUT B) [클릭해 끊기]
+                      </text>
+                    </g>
+
+                    <!-- Event Badge -->
+                    <g id="sim-event-pill" opacity="0">
+                      <rect x="110" y="146" width="180" height="24" rx="12" fill="var(--warn)" />
+                      <text id="sim-event-text" x="200" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="var(--bg)">QA ↓ (1→0) 5진 단 +1!</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="sim-footer">
+                  <div class="sim-bits">
+                    <div class="sim-bit-group">
+                      <div class="sim-bit-cell"><div class="sim-bit-lbl">QD(8)</div><div id="sim-bd" class="sim-bit-val">0</div></div>
+                      <div class="sim-bit-cell"><div class="sim-bit-lbl">QC(4)</div><div id="sim-bc" class="sim-bit-val">0</div></div>
+                      <div class="sim-bit-cell"><div class="sim-bit-lbl">QB(2)</div><div id="sim-bb" class="sim-bit-val">0</div></div>
+                    </div>
+                    <span class="sim-op">+</span>
+                    <div class="sim-bit-group qa">
+                      <div class="sim-bit-cell"><div class="sim-bit-lbl">QA(1)</div><div id="sim-ba" class="sim-bit-val">0</div></div>
+                    </div>
+                    <span class="sim-op">=</span>
+                    <div class="sim-dec">
+                      <div class="sim-bit-lbl">10진수</div>
+                      <div id="sim-dec" class="sim-dec-val">0</div>
+                    </div>
+                  </div>
+                  <div class="sim-info">
+                    <div id="sim-formula" class="sim-formula">2 × (5진 단 0) + QA(0) = 0</div>
+                    <div id="sim-status" class="sim-status">클록 펄스 ↓ 버튼을 눌러 0→9가 올라가는 과정을 확인해 보세요.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">7490 핵심 핀 · R0/R9 우선순위 · BCD 상태표</span>
+              <figure class="figure">
+                <img src="../../../복습노트/실험08/.pack/figures/7490-block.svg" alt="7490 내부 2진 단 QA와 5진 단을 외부 점퍼 12번→1번으로 잇는 블록도">
+                <figcaption>교안 7490 블록도: <code>14번(INPUT A)</code>에 1Hz 클록, <code>12번(QA) → 1번(INPUT B)</code> 외부 점퍼로 0~9 BCD 카운트 완성.</figcaption>
+              </figure>
+
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>R0(1)</th>
+                      <th>R0(2)</th>
+                      <th>R9(1)</th>
+                      <th>R9(2)</th>
+                      <th>QD QC QB QA</th>
+                      <th>동작 (Active High AND 구조)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="compare"><td><code>X</code></td><td><code>X</code></td><td><b><code>H</code></b></td><td><b><code>H</code></b></td><td><code>H L L H</code> (9)</td><td><b>R9 최우선!</b> R0 무관하게 <code>9</code> 세트 (<code>R0 &lt; R9</code>)</td></tr>
+                    <tr><td><b><code>H</code></b></td><td><b><code>H</code></b></td><td><code>L</code></td><td><code>X</code></td><td><code>L L L L</code> (0)</td><td>R0 둘 다 H, R9 해제 → <code>0</code> 리셋</td></tr>
+                    <tr><td><code>L/X</code></td><td><code>X/L</code></td><td><code>L/X</code></td><td><code>X/L</code></td><td>COUNT</td><td>R0·R9 각각 하나 이상 L → 정상 0~9 카운트</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <details class="almanac">
+                <summary>전체 표 보기: 7490 BCD 0~9 + 복귀 상태표 (QD QC QB QA)</summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>COUNT</th><th>QD(8)</th><th>QC(4)</th><th>QB(2)</th><th>QA(1)</th><th>전이 이유</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>시작 (<code>0000</code>)</td></tr>
+                      <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>QA만 <code>0→1</code> (5진 단 유지)</td></tr>
+                      <tr data-row="compare"><td>2</td><td>0</td><td>0</td><td>1</td><td>0</td><td>QA <code>1→0</code> 하강 → 5진 단 <code>000→001</code></td></tr>
+                      <tr><td>3</td><td>0</td><td>0</td><td>1</td><td>1</td><td>QA만 <code>0→1</code></td></tr>
+                      <tr><td>4</td><td>0</td><td>1</td><td>0</td><td>0</td><td>QA 하강 → 5진 단 <code>001→010</code></td></tr>
+                      <tr><td>5</td><td>0</td><td>1</td><td>0</td><td>1</td><td>QA만 <code>0→1</code></td></tr>
+                      <tr><td>6</td><td>0</td><td>1</td><td>1</td><td>0</td><td>QA 하강 → 5진 단 <code>010→011</code></td></tr>
+                      <tr><td>7</td><td>0</td><td>1</td><td>1</td><td>1</td><td>QA만 <code>0→1</code></td></tr>
+                      <tr data-row="compare"><td>8</td><td>1</td><td>0</td><td>0</td><td>0</td><td>QA 하강 → 5진 단 <code>011→100</code></td></tr>
+                      <tr><td>9</td><td>1</td><td>0</td><td>0</td><td>1</td><td>최대값 <code>1001</code> (1010~1111 미출현)</td></tr>
+                      <tr data-row="compare"><td>0 (복귀)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>QA 하강 → 5진 단 <code>100→000</code> 복귀</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">기출·실습 함정 3가지</span>
+              <ul>
+                <li><b>비트 순서 주의:</b> <code>ABCD</code>가 아니라 <b><code>DCBA</code> (<code>QD QC QB QA</code>)</b>로 읽습니다! (<code>QD=8</code>, <code>QA=1</code>)</li>
+                <li><b>Active High vs Active Low 혼동 금지:</b> 74HC76의 <code>PR·CLR</code>은 <b>Active Low(<code>0</code>이 누름)</b>지만, 7490의 <code>R0·R9</code>는 <b>Active High(둘 다 <code>H</code>가 누름)</b>입니다!</li>
+                <li><b>비표준 전원 핀:</b> 7490은 14핀이지만 <b>VCC 5번 · GND 10번</b>입니다. 6·7번(<code>R9</code>)은 실험 시 GND에 접지해 꺼 둡니다.</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>내부 구조</b> → 3비트(5진, <code>000~100</code>) + 1비트(2진, <code>0~1</code>)</li>
+                <li><b>필수 2연결</b> → 클록→<code>14번(IN A)</code>, 점퍼 <b><code>12번(QA)→1번(IN B)</code></b></li>
+                <li><b>읽기 순서</b> → <b><code>QD QC QB QA</code></b> (8·4·2·1 자리), 9 다음엔 0</li>
+                <li><b>리셋 우선순위</b> → <code>R0 &lt; R9</code> (둘 다 Active High AND 구조)</li>
+                <li><b>전원 핀</b> → <code>VCC 5번</code> · <code>GND 10번</code></li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">칩 내부에서 2진 단과 5진 단이 분리되어 있어 외부 점퍼로 <code>QA</code>의 하강 엣지를 <code>INPUT B</code> 클록에 넣어야 $2 \times 5 = 10$진 BCD 카운터가 완성됩니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>점퍼(<code>12→1</code>)가 빠지면 <code>QA</code> 혼자 0↔1만 움직이고 5진 단은 멈춥니다.</li>
+                <li>7490 <code>R0·R9</code>는 <b>H 활성</b>, 74HC76 <code>PR·CLR</code>은 <b>L 활성</b>!</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 4: 7447 통역사 + FND + 외장 330Ω ==================== -->
+          <article class="topic" id="t-7447-fnd">
+            <h3>4. 7447 통역사 + FND + 외장 330Ω</h3>
+            <div class="tags">
+              <span class="tag">7447 = Active Low 번역기</span>
+              <span class="tag">Common Anode FND (+5V)</span>
+              <span class="tag">330Ω 7개 외장 필수</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">핵심 직관: 7490이 세고 → 7447이 번역하면 → 330Ω 거쳐 FND가 켜져요</span>
+              <p class="gist"><strong>FND는 그냥 LED 막대 7개(<code>a~g</code>)를 8자 모양으로 모아 둔 전광판일 뿐, 이진수를 모릅니다.</strong> 그래서 중간에 <b>7447(통역사 칩)</b>이 <code>DCBA</code> 4비트를 받아 <b>켤 막대만 <code>0V(L)</code>로 내려 주면</b>, Common Anode FND의 <code>+5V</code>에서 전류가 흘러 숫자가 켜집니다.</p>
+              <figure class="figure">
+                <img src="../../../복습노트/실험08/.pack/figures/full-chain.svg" alt="1Hz 클럭에서 7490, 7447, 330옴 저항 7개, FND로 이어지는 3단 블록도">
+                <figcaption>실험 3 전체 흐름: <b>세고(7490) → 번역하고(7447) → 전류를 제한하고(330Ω×7 외장) → 보여 줘요(FND)</b>.</figcaption>
+              </figure>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">7447 Active Low 출력(숫자 5 기출) &amp; FND 전류 경로</span>
+              <p><b>왜 켤 때 <code>0V(L)</code>를 내고, 330Ω 저항을 꽂을까?</b></p>
+              <ul>
+                <li><b>Common Anode FND:</b> 모든 LED의 양극(<code>+</code>)이 <code>3·8번</code> 핀을 통해 <b><code>+5V</code>에 공통 직결</b>되어 있습니다. 따라서 반대쪽 음극(<code>-</code>)을 7447이 <b><code>L(0V)</code>로 당길 때만</b> <code>+5V → LED → 330Ω → 7447(L) → GND</code>로 전류가 흘러 켜집니다. (<code>H</code>면 전압 차가 없어 꺼짐)</li>
+                <li><b>330Ω 저항은 내장이 아닙니다!</b> FND 각 막대는 일반 LED라 저항 없이 바로 물리면 과전류로 손상되므로, <b>7447 출력(<code>a~g</code>)과 FND 사이에 330Ω 저항 7개를 직접 외장 연결</b>해야 합니다.</li>
+              </ul>
+
+              <figure class="figure">
+                <img src="../../../복습노트/실험08/.pack/figures/seven-seg-5.svg" alt="숫자 5에서 a, c, d, f, g 세그먼트가 켜진 7-Segment 그림">
+                <figcaption>기출 대표 예제 <b>숫자 5 (<code>DCBA = 0101</code>)</b>: <code>a, c, d, f, g</code>가 켜짐(<b>L</b>), <code>b, e</code>가 꺼짐(<b>H</b>).</figcaption>
+              </figure>
+
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>세그먼트</th>
+                      <th>7447 출력 핀</th>
+                      <th>FND 핀 (p16)</th>
+                      <th>숫자 5 (<code>0101</code>)</th>
+                      <th>7447 출력 레벨</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-row="compare"><td><b>a</b></td><td>13</td><td>7</td><td>켜짐</td><td><b>L (0V)</b></td></tr>
+                    <tr><td>b</td><td>12</td><td>6</td><td>꺼짐</td><td>H</td></tr>
+                    <tr data-row="compare"><td><b>c</b></td><td>11</td><td>4</td><td>켜짐</td><td><b>L (0V)</b></td></tr>
+                    <tr data-row="compare"><td><b>d</b></td><td>10</td><td>2</td><td>켜짐</td><td><b>L (0V)</b></td></tr>
+                    <tr><td>e</td><td>9</td><td>1</td><td>꺼짐</td><td>H</td></tr>
+                    <tr data-row="compare"><td><b>f</b></td><td>15</td><td>9</td><td>켜짐</td><td><b>L (0V)</b></td></tr>
+                    <tr data-row="compare"><td><b>g</b></td><td>14</td><td>10</td><td>켜짐</td><td><b>L (0V)</b></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <details class="almanac">
+                <summary>전체 표 보기: 7447 숫자 0~9 점등 세그먼트 &amp; 제어핀</summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>D C B A</th><th>숫자</th><th>켜지는 막대 (L 출력)</th><th>꺼지는 막대 (H 출력)</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><code>0000</code></td><td>0</td><td><code>abcdef</code></td><td><code>g</code></td></tr>
+                      <tr><td><code>0001</code></td><td>1</td><td><code>bc</code></td><td><code>adefg</code></td></tr>
+                      <tr><td><code>0010</code></td><td>2</td><td><code>abdeg</code></td><td><code>cf</code></td></tr>
+                      <tr><td><code>0011</code></td><td>3</td><td><code>abcdg</code></td><td><code>ef</code></td></tr>
+                      <tr><td><code>0100</code></td><td>4</td><td><code>bcfg</code></td><td><code>ade</code></td></tr>
+                      <tr data-row="compare"><td><code>0101</code></td><td>5</td><td><code>acdfg</code></td><td><code>be</code></td></tr>
+                      <tr data-row="compare"><td><code>0110</code></td><td>6</td><td><code>cdefg</code></td><td><code>ab</code> (a 꺼짐!)</td></tr>
+                      <tr><td><code>0111</code></td><td>7</td><td><code>abc</code></td><td><code>defg</code></td></tr>
+                      <tr><td><code>1000</code></td><td>8</td><td><code>abcdefg</code></td><td>없음</td></tr>
+                      <tr data-row="compare"><td><code>1001</code></td><td>9</td><td><code>abcfg</code></td><td><code>de</code> (정정 교안: d 꺼짐!)</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p style="margin-top: var(--s2);"><b>제어핀 (모두 Active Low → 평소 H 고정):</b> <code>LT′=L</code>이면 전체 ON(숫자 8), <code>BI′/RBO′=L</code>이면 전체 OFF, <code>RBI′</code>은 선행 0 소거.</p>
+              </details>
+            </div>
+
+            <div class="layer warn">
+              <span class="layer-title">기출·실습 함정 3가지</span>
+              <ul>
+                <li><b>켜짐 = <code>L(0V)</code>!</b> 7447은 Active Low 출력입니다. “켜지는 핀을 H로 적는 실수”가 가장 흔합니다.</li>
+                <li><b>숫자 6과 9 모양:</b> 7447에서 <b>숫자 6은 <code>a</code>가 꺼지고(<code>cdefg</code>)</b>, 정정 교안 기준 <b>숫자 9는 <code>d</code>가 꺼집니다(<code>abcfg</code>)</b>.</li>
+                <li><b>Common Cathode 불가 &amp; 330Ω 필수:</b> Common Cathode FND는 동작하지 않으며, 7447과 FND 사이에 330Ω 저항 7개를 반드시 외장 연결해야 합니다. (FND 공통 <code>3·8번</code>은 저항 없이 <code>+5V</code>)</li>
+              </ul>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>역할 분담</b> → 7490(세기) → 7447(번역) → 330Ω×7(전류 제한) → FND(표시)</li>
+                <li><b>7447 극성</b> → <b>Active Low</b> (켜짐 = <code>L / 0V</code>, 꺼짐 = <code>H</code>)</li>
+                <li><b>FND 점등 원리</b> → Common Anode(<code>+5V</code>) → LED → 330Ω → 7447(<code>L</code>)</li>
+                <li><b>제어핀</b> → <code>LT′·BI′·RBI′</code> 평소 모두 <code>H</code> (<code>LT′=L</code> 전체 ON)</li>
+                <li><b>숫자 5·6·9</b> → 5(<code>acdfg</code>) · 6(<code>cdefg</code>, a 꺼짐) · 9(<code>abcfg</code>, d 꺼짐)</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">Common Anode FND는 양극이 +5V로 고정되어 있어 7447이 음극을 0V(L)로 당길 때만 전류가 흐르며, LED 보호를 위해 세그먼트마다 330Ω 저항을 바깥에 달아야 합니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>330Ω 저항은 FND나 7447에 <b>내장되어 있지 않습니다</b> (7개 직접 연결).</li>
+                <li>7447 숫자 5(<code>0101</code>): <code>13:L, 12:H, 11:L, 10:L, 9:H, 15:L, 14:L</code>.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- ==================== TOPIC 5: 기말퀴즈 3초 판별 루틴 ==================== -->
+          <article class="topic" id="t-solve">
+            <h3>5. 기말퀴즈 3초 판별 루틴</h3>
+            <div class="tags">
+              <span class="tag">기출 5대 유형</span>
+              <span class="tag">서술형 키워드</span>
+              <span class="tag">실수 방지 공식</span>
+            </div>
+
+            <div class="layer eli5">
+              <span class="layer-title">실험 8 기출·퀴즈 문항을 보자마자 적용하는 5가지 풀이 공식</span>
+              <p class="gist"><strong>실험 8 기출은 아래 5가지 패턴에서 벗어나지 않습니다.</strong> 숫자·극성·핀 번호 함정만 기계적으로 확인하면 전 문항 만점이 가능합니다.</p>
+            </div>
+
+            <div class="layer formal">
+              <span class="layer-title">유형별 바로 쓰는 풀이 공식</span>
+
+              <div class="answer-card">
+                <h4>유형 ① JK F/F Toggle 고정핀</h4>
+                <p>74HC76을 카운터용 Toggle(T=1)로 쓰려면 네 핀 모두 HIGH: <b><code>J = 1, K = 1, PR = 1, CLR = 1</code></b>.<br>
+                (3핀만 묻는 문제라도 <code>J=1, K=1, CLR=1</code>에 더해 <code>PR=1</code> 조건을 함께 기억!)</p>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ② 비동기 카운터 특징 · 파형 · 글리치</h4>
+                <ol class="steps">
+                  <li><b>서술 키워드:</b> ① 첫 F/F만 외부 클록을 받고, 다음 F/F는 앞 F/F 출력(<code>Q</code>)을 클록으로 받음 · ② 동시에 안 바뀌고 차례로 바뀌어 <b>전파지연이 단마다 누적</b>됨.</li>
+                  <li><b>파형 그리기:</b> <code>AB=00</code> 시작 가정 → <code>A</code>는 CLK 하강(<code>↓</code>)마다 반전(주기 2배), <code>B</code>는 <code>A</code> 하강(<code>↓</code>)마다 반전(주기 4배) → <code>00 → 10 → 01 → 11 → 00</code>.</li>
+                  <li><b>글리치 서술:</b> <code>11 → 00</code> 전이 시 <code>A</code>가 먼저 <code>0</code>으로 떨어지고 <code>B</code>가 지연 뒤 <code>0</code>이 되므로 <b><code>01</code>(가짜 상태)</b>을 잠깐 지남.</li>
+                </ol>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ③ 진수(mod) · 출력핀 수 · AND 게이트 수</h4>
+                <ul>
+                  <li><b><code>n</code>단 2진 카운터:</b> 상태 $2^n$개 (2단=4진, 3단=8진, 4단=16진).</li>
+                  <li><b>5진 카운터 출력핀:</b> 이진 Q 출력선 = <b>3개</b>($2^3 \ge 5$), 상태별 디코딩 출력선 = <b>5개</b> (둘을 구분해 명시!).</li>
+                  <li><b>4단 2진 디코딩 AND:</b> <b>4입력 AND 게이트 16개</b>($2^4$).</li>
+                </ul>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ④ 7490 BCD 연결 · R0/R9 우선순위</h4>
+                <p><b>외부 연결 2개:</b> 클록 → <b><code>14번(INPUT A)</code></b>, 외부 점퍼 <b><code>12번(QA) → 1번(INPUT B)</code></b> (2진×5진 = 10진, <code>DCBA</code> 읽기).<br>
+                <b>리셋 규칙:</b> <code>R0·R9</code>는 Active High AND 구조, <b>우선순위 <code>R0 &lt; R9</code></b> (<code>R9</code> 둘 다 H면 <code>9</code> 고정, <code>R0</code> 둘 다 H &amp; <code>R9</code> 해제면 <code>0</code> 고정). 전원 <code>VCC 5 · GND 10</code>.</p>
+              </div>
+
+              <div class="answer-card">
+                <h4>유형 ⑤ 7447 Active Low 출력 &amp; FND 점등 이유</h4>
+                <ol class="steps">
+                  <li><b>7447 핀 출력:</b> 입력을 <code>D C B A</code> 순으로 읽어 숫자를 찾고, <b>켜질 막대만 <code>L(0V)</code>, 꺼질 막대는 <code>H</code></b>! (예: <code>0101</code> = 숫자 5 → <code>acdfg</code> L, <code>be</code> H).</li>
+                  <li><b>FND <code>L</code> 점등 이유 서술:</b> Common Anode(<code>+5V</code> 공통) → LED → 외장 <b>330Ω 저항</b> → 7447 출력 <b><code>L(0V)</code></b> 쪽으로 전류가 흘러 켜지고, <code>H</code>면 전압 차가 없어 꺼짐.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="sum" hidden>
+              <p class="sum-label">외울 규칙</p>
+              <ul class="sum-rules">
+                <li><b>Toggle 4핀</b> → <code>J=K=PR=CLR=1</code></li>
+                <li><b>비동기 글리치</b> → <code>11 → 01(가짜) → 00</code></li>
+                <li><b>5진 출력핀 / 4단 AND</b> → 이진 3핀·디코딩 5선 / 4입력 AND 16개</li>
+                <li><b>7490 2연결</b> → 클록→<code>14번</code>, 점퍼 <code>12번→1번</code> (<code>R0 &lt; R9</code>)</li>
+                <li><b>7447 + FND</b> → 켜짐=<code>L(0V)</code> · Common Anode(<code>+5V</code>) · 330Ω 7개 외장</li>
+              </ul>
+              <p class="sum-label">이유</p>
+              <p class="sum-why">실험 8 감점의 대부분은 ① 7447 켜짐을 H로 오인, ② 7490 <code>DCBA</code> 순서·<code>R0/R9</code> 극성 혼동, ③ 5진 출력핀 기준 미구분, ④ <code>PR=CLR=1</code> 누락에서 발생합니다.</p>
+              <p class="sum-label sum-label-warn">헷갈리지 마요</p>
+              <ul class="sum-traps">
+                <li>74HC76 전원 <code>VCC 5 · GND 13</code>, 7490 전원 <code>VCC 5 · GND 10</code>!</li>
+                <li>7447에서 숫자 6은 <code>a</code> 꺼짐, 숫자 9는 <code>d</code> 꺼짐(정정 교안).</li>
+              </ul>
+            </div>
+          </article>
+        </section>
+      </main>
+      <footer>실험 8 기말퀴즈 파이널 정리노트 · 기존 복습노트 UI 기반</footer>
+    </div>
+
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 외울 규칙·이유·함정이 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="sim-7490-ui">
+    (function () {
+      let qa = 0;
+      let mod5 = 0;
+      let jumperOn = true;
+      let autoTimer = null;
+      let flashTimer = null;
+
+      const btnClk = document.getElementById('sim-clk');
+      const btnAuto = document.getElementById('sim-auto');
+      const btnReset = document.getElementById('sim-reset');
+      const btnJumper = document.getElementById('sim-jumper-btn');
+      const jumperDot = document.getElementById('sim-jumper-dot');
+      const jumperLabel = document.getElementById('sim-jumper-label');
+      const jumperGroup = document.getElementById('sim-jumper-group');
+
+      const wireClk = document.getElementById('sim-wire-clk');
+      const wireJumper = document.getElementById('sim-wire-jumper');
+      const jumperTag = document.getElementById('sim-jumper-tag');
+      const boxM2 = document.getElementById('sim-box-m2');
+      const boxM5 = document.getElementById('sim-box-m5');
+      const m2Val = document.getElementById('sim-m2-val');
+      const m5Val = document.getElementById('sim-m5-val');
+      const eventPill = document.getElementById('sim-event-pill');
+      const eventText = document.getElementById('sim-event-text');
+
+      const bd = document.getElementById('sim-bd');
+      const bc = document.getElementById('sim-bc');
+      const bb = document.getElementById('sim-bb');
+      const ba = document.getElementById('sim-ba');
+      const dec = document.getElementById('sim-dec');
+      const formula = document.getElementById('sim-formula');
+      const status = document.getElementById('sim-status');
+      if (!btnClk) return;
+
+      const toBin3 = (n) => n.toString(2).padStart(3, '0');
+
+      function updateJumperVisual() {
+        if (jumperOn) {
+          btnJumper.style.borderColor = 'var(--supp)';
+          btnJumper.style.color = 'var(--supp)';
+          jumperDot.style.backgroundColor = 'var(--supp)';
+          jumperLabel.textContent = '점퍼 12→1: 연결됨';
+          wireJumper.setAttribute('stroke', 'var(--supp)');
+          wireJumper.setAttribute('stroke-dasharray', '');
+          wireJumper.setAttribute('marker-end', 'url(#sim-arr-supp)');
+          jumperTag.setAttribute('fill', 'var(--supp)');
+          jumperTag.textContent = '외부 점퍼선: 12번(QA) → 1번(INPUT B) [클릭해 끊기]';
+        } else {
+          btnJumper.style.borderColor = 'var(--danger)';
+          btnJumper.style.color = 'var(--danger)';
+          jumperDot.style.backgroundColor = 'var(--danger)';
+          jumperLabel.textContent = '점퍼 12→1: 끊김';
+          wireJumper.setAttribute('stroke', 'var(--ink-2)');
+          wireJumper.setAttribute('stroke-dasharray', '4 5');
+          wireJumper.setAttribute('marker-end', 'url(#sim-arr-muted)');
+          jumperTag.setAttribute('fill', 'var(--danger)');
+          jumperTag.textContent = '점퍼 끊김! (QA 혼자 0↔1만 반복, 5진 단 정지) [클릭해 잇기]';
+        }
+      }
+
+      function render(msg, highlightCarry, highlightRising) {
+        const b3 = toBin3(mod5);
+        const total = mod5 * 2 + qa;
+        m2Val.textContent = 'QA = ' + qa;
+        m5Val.textContent = b3 + ' (' + mod5 + ')';
+        bd.textContent = b3[0];
+        bc.textContent = b3[1];
+        bb.textContent = b3[2];
+        ba.textContent = qa;
+        dec.textContent = total;
+        formula.textContent = '2 × (5진 단 ' + mod5 + ') + QA(' + qa + ') = ' + total;
+        if (msg) status.textContent = msg;
+
+        wireClk.setAttribute('stroke', 'var(--accent)');
+        wireClk.setAttribute('marker-end', 'url(#sim-arr-accent)');
+        boxM2.setAttribute('stroke', 'var(--accent)');
+        wireJumper.classList.remove('sim-wire-active');
+
+        if (highlightCarry) {
+          boxM5.setAttribute('stroke', 'var(--warn)');
+          wireJumper.setAttribute('stroke', 'var(--warn)');
+          wireJumper.setAttribute('marker-end', 'url(#sim-arr-warn)');
+          wireJumper.classList.add('sim-wire-active');
+          eventPill.setAttribute('opacity', '1');
+          eventText.textContent = mod5 === 0 ? 'QA ↓ (1→0) 5진 단 4→0 복귀!' : 'QA ↓ (1→0) 5진 단 +1!';
+        } else if (highlightRising) {
+          boxM5.setAttribute('stroke', 'var(--line)');
+          eventPill.setAttribute('opacity', '1');
+          eventText.textContent = 'QA ↑ (0→1) → 5진 단 대기';
+        } else {
+          boxM5.setAttribute('stroke', 'var(--line)');
+          eventPill.setAttribute('opacity', '0');
+        }
+
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => {
+          wireClk.setAttribute('stroke', 'var(--ink-2)');
+          wireClk.setAttribute('marker-end', 'url(#sim-arr-muted)');
+          boxM2.setAttribute('stroke', 'var(--line)');
+          boxM5.setAttribute('stroke', 'var(--line)');
+          wireJumper.classList.remove('sim-wire-active');
+          if (jumperOn) {
+            wireJumper.setAttribute('stroke', 'var(--supp)');
+            wireJumper.setAttribute('marker-end', 'url(#sim-arr-supp)');
+          }
+        }, 480);
+      }
+
+      function stepClock() {
+        const prevTotal = mod5 * 2 + qa;
+        const prevQa = qa;
+        qa = qa === 0 ? 1 : 0;
+        if (prevQa === 1 && qa === 0) {
+          if (jumperOn) {
+            const prevM5 = mod5;
+            mod5 = (mod5 + 1) % 5;
+            const nextTotal = mod5 * 2 + qa;
+            render(
+              prevM5 === 4
+                ? 'QA가 1→0 하강! 점퍼로 5진 단 100(4)→000(0) 복귀 (9 → 0)'
+                : 'QA가 1→0 하강! 점퍼로 5진 단 +1 (' + prevTotal + ' → ' + nextTotal + ')',
+              true, false
+            );
+          } else {
+            render('QA가 1→0 하강했지만 점퍼가 끊겨 5진 단은 그대로입니다!', false, false);
+          }
+        } else {
+          const nextTotal = mod5 * 2 + qa;
+          render(
+            jumperOn
+              ? 'QA가 0→1 상승! 하강 엣지가 아니라 5진 단 유지 (' + prevTotal + ' → ' + nextTotal + ')'
+              : '점퍼 끊김: QA만 0→1로 바뀜 (5진 단 정지)',
+            false, jumperOn
+          );
+        }
+      }
+
+      function toggleJumper() {
+        jumperOn = !jumperOn;
+        updateJumperVisual();
+        eventPill.setAttribute('opacity', '0');
+        status.textContent = jumperOn
+          ? '점퍼를 연결했습니다! 이제 QA(1→0)마다 5진 단이 올라갑니다.'
+          : '점퍼를 끊었습니다! 클록을 눌러 QA만 움직이는 걸 확인해 보세요.';
+      }
+
+      function resetCounter() {
+        qa = 0; mod5 = 0;
+        eventPill.setAttribute('opacity', '0');
+        render('0000 (0)으로 초기화했습니다.', false, false);
+      }
+
+      function toggleAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          btnAuto.textContent = '자동 재생';
+        } else {
+          stepClock();
+          autoTimer = setInterval(stepClock, 1000);
+          btnAuto.textContent = '정지';
+        }
+      }
+
+      btnClk.addEventListener('click', stepClock);
+      btnReset.addEventListener('click', resetCounter);
+      btnAuto.addEventListener('click', toggleAuto);
+      btnJumper.addEventListener('click', toggleJumper);
+      jumperGroup.addEventListener('click', toggleJumper);
+
+      // 화면을 벗어나면 자동 재생 정지
+      document.addEventListener('od:screen', (e) => {
+        if (autoTimer && e.detail.screen.id !== 't-7490') toggleAuto();
+      });
+
+      updateJumperVisual();
+      render('클록 펄스 ↓ 버튼을 눌러 0→9가 올라가는 과정을 확인해 보세요.', false, false);
+    })();
+  </script>
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) {} }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      };
+      const PREF = 'od-panels:' + kind;
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          let id;
+          try { id = decodeURIComponent(a.getAttribute('href').slice(1)); } catch (e) { return; }
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      const links = Array.from(toc.querySelectorAll('.toc-list a'));
+      const tocLinks = screens.map((s) => links.find((a) => a.getAttribute('href') === '#' + s.id));
+
+      function indexFor(hash) {
+        let id;
+        try { id = decodeURIComponent((hash || '').replace(/^#/, '')); } catch (e) { return { i: 0 }; }
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) {
+          for (let d = target.closest('details'); d && main.contains(d); d = d.parentElement.closest('details')) d.open = true;
+          target.scrollIntoView({ block: 'start' });
+        }
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.equation-card, .table-card, .katex-display, .table-wrap, .sim-card, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>
