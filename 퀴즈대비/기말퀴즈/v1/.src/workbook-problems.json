@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "mode": "problems",
+    "title": "기말퀴즈 예상문제 v1 (실험 6~10)",
+    "chapter": 0,
+    "total": 12
+  },
+  "problems": [
+    {
+      "id": "q01",
+      "kind": "O/X",
+      "number": "1",
+      "title": "기본 NAND SR 래치와 Enable SR 래치 판별",
+      "section": "Part I · 실험 6 (4점)",
+      "book_page": null,
+      "difficulty": 1,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>다음 두 문장의 참(O)·거짓(X)을 각각 판별하고, <b>거짓(X)인 문장은 바르게 고쳐 쓰시오.</b> (각 2점)</p><p><b>(a)</b> Enable이 없는 기본 2-NAND SR 래치($\\overline{S}, \\overline{R}$ 입력)에 $\\overline{S}=0, \\overline{R}=0$을 동시에 인가하면 출력은 $Q=1, Q'=1$이 되어 상보 관계($Q'=\\overline{Q}$)가 깨진다.</p><p><b>(b)</b> Enable이 있는 4-NAND SR 래치에서 $E=0$일 때 $S=1, R=0$을 인가하면 출력 $Q$는 즉시 $1$로 Set된다.</p>",
+        "conditions": "<p>기본 SR 래치는 Active-Low($\\overline{S}, \\overline{R}$), Enable SR 래치는 Active-High($E, S, R$) 입력 기준이다.</p>",
+        "ask": "<p>(a), (b) 각각의 O/X 판정 및 거짓 문장의 수정 내용</p>"
+      },
+      "figures": [],
+      "hints": []
+    },
+    {
+      "id": "q02",
+      "kind": "O/X",
+      "number": "2",
+      "title": "비동기 카운터 전파지연과 최소 출력핀 수",
+      "section": "Part I · 실험 8 (4점)",
+      "book_page": null,
+      "difficulty": 1,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>다음 두 문장의 참(O)·거짓(X)을 각각 판별하고, <b>거짓(X)인 문장은 바르게 고쳐 쓰시오.</b> (각 2점)</p><p><b>(a)</b> 비동기식(리플) 카운터는 앞 단 플립플롭의 출력이 다음 단의 클록으로 연결되므로 각 단의 전파지연($t_{pd}$)이 누적되어, 상태 전이 순간에 짧은 가짜 상태(글리치)가 발생할 수 있다.</p><p><b>(b)</b> 0부터 5까지 순환하는 6진(MOD-6) 카운터를 구성할 때 필요한 최소 출력 핀(플립플롭) 개수는 2개이다.</p>",
+        "conditions": "<p>카운터의 각 상태는 이진 출력 핀 조합으로 서로 구분되어야 한다.</p>",
+        "ask": "<p>(a), (b) 각각의 O/X 판정 및 거짓 문장의 수정 내용</p>"
+      },
+      "figures": [],
+      "hints": []
+    },
+    {
+      "id": "q03",
+      "kind": "O/X",
+      "number": "3",
+      "title": "7404+7405 이중 반전과 DAC 저항 네트워크 비교",
+      "section": "Part I · 실험 10 (4점)",
+      "book_page": null,
+      "difficulty": 1,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>다음 두 문장의 참(O)·거짓(X)을 각각 판별하고, <b>거짓(X)인 문장은 바르게 고쳐 쓰시오.</b> (각 2점)</p><p><b>(a)</b> 실험 10의 4비트 DAC에서 7490 출력 뒤에 인버터(7404)와 오픈 드레인 인버터(7405+풀업 저항)를 직렬로 두는 것은, 7405의 오픈 드레인 스위치 특성을 활용하면서 두 번의 반전으로 원래 논리값을 유지하기 위함이다.</p><p><b>(b)</b> 가중 저항(Weighted Resistor) 방식 DAC는 R-2R 래더(Ladder) 방식보다 비트 수가 늘어나도 저항값의 종류가 $R, 2R$ 두 가지로 고정되어 고정밀 대비트 구현에 유리하다.</p>",
+        "conditions": "<p>실험 10의 7490 → 7404 → 7405(1.5 kΩ 풀업) → 가중 저항 파이프라인 및 DAC 저항 네트워크 이론 기준이다.</p>",
+        "ask": "<p>(a), (b) 각각의 O/X 판정 및 거짓 문장의 수정 내용</p>"
+      },
+      "figures": [],
+      "hints": []
+    },
+    {
+      "id": "q04",
+      "kind": "빈칸·단답",
+      "number": "4",
+      "title": "74HC76 비동기 제어 핀(PR′, CLR′)과 T F/F 구성",
+      "section": "Part II · 실험 6 (5점)",
+      "book_page": null,
+      "difficulty": 2,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>하강 엣지 트리거 JK Flip-Flop인 <b>74HC76</b>에 대한 아래 물음에 답하시오.</p><p><b>(1)</b> 클록($CLK$) 및 $J, K$ 입력과 무관하게 출력 $Q$를 즉시 $1$로 강제(Preset)하려면 $\\overline{PR} =$ [ ① ], $\\overline{CLR} =$ [ ② ]로 설정한다. (2점)</p><p><b>(2)</b> 평소 클록 하강 엣지에 맞춰 $J, K$ 입력대로 정상 동작시키려면 $\\overline{PR}, \\overline{CLR}$ 두 핀은 모두 [ ③ ](HIGH / LOW 중 택 1)에 연결해 두어야 한다. (1점)</p><p><b>(3)</b> 74HC76으로 <b>T Flip-Flop</b>을 만드는 연결 방법과, $T=0$ 및 $T=1$일 때의 클록 하강 엣지 동작을 각각 쓰시오. (2점)</p>",
+        "conditions": "<p>74HC76의 $\\overline{PR}$(Preset), $\\overline{CLR}$(Clear)은 모두 Active-Low 비동기 입력이다.</p>",
+        "ask": "<p>①, ②, ③의 값과 (3) T F/F 연결 방법 및 동작 설명</p>"
+      },
+      "figures": [],
+      "hints": []
+    },
+    {
+      "id": "q05",
+      "kind": "빈칸·단답",
+      "number": "5",
+      "title": "시프트 레지스터 칩 개수 계산과 SIPO/PISO 비교",
+      "section": "Part II · 실험 7 (5점)",
+      "book_page": null,
+      "difficulty": 2,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>시프트 레지스터(Shift Register)의 구성과 직렬·병렬 변환에 대한 아래 물음에 답하시오.</p><p><b>(1)</b> <b>8비트</b> Shift-Right Register를 74HC76 IC(1칩당 JK F/F 2개 내장)로 구현하려면, JK Flip-Flop은 최소 [ ① ]개, 74HC76 칩은 최소 [ ② ]개가 필요하다. (2점)</p><p><b>(2)</b> 직렬로 한 비트씩 입력된 데이터를 $N$클록 동안 모두 저장한 뒤 각 단의 출력에서 한꺼번에 병렬로 읽는 변환기를 [ ③ ] 변환기라 한다. (1점)</p><p><b>(3)</b> (2)의 반대 방향 변환기(PISO)가 데이터를 입·출력하는 방식을 한 문장으로 설명하시오. (2점)</p>",
+        "conditions": "<p>플립플롭 1개는 1비트 정보를 저장하며, 74HC76은 듀얼(Dual) JK Flip-Flop IC이다.</p>",
+        "ask": "<p>①, ②, ③의 값과 (3) PISO 동작 설명</p>"
+      },
+      "figures": [],
+      "hints": []
+    },
+    {
+      "id": "q06",
+      "kind": "빈칸·단답",
+      "number": "6",
+      "title": "7490(74HC90) BCD 카운터 내부 구성과 점퍼·리셋",
+      "section": "Part II · 실험 8 (5점)",
+      "book_page": null,
+      "difficulty": 2,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p><b>7490(74HC90)</b> IC를 0부터 9까지 세는 10진(BCD) 카운터로 구성하려 한다.</p><p><b>(1)</b> 7490 내부는 독립된 [ ① ]진 카운터($Q_A$)와 [ ② ]진 카운터($Q_B, Q_C, Q_D$)로 나뉘어 있다. (1점)</p><p><b>(2)</b> 이를 10진 BCD 카운터로 동작시키려면 외부 클록을 [ ③ ](14번 핀)에 인가하고, 출력 [ ④ ](12번 핀)을 입력 [ ⑤ ](1번 핀)에 점퍼로 연결해야 한다. (2점)</p><p><b>(3)</b> 정상 카운트(0~9) 동안 리셋 핀 $R_{0(1)}, R_{0(2)}, R_{9(1)}, R_{9(2)}$는 어떻게 연결해야 하며, 만약 $R_{0(1)}=R_{0(2)}=1$을 동시에 인가하면($R_9$ 쌍은 0) 출력 $Q_D Q_C Q_B Q_A$는 어떻게 되는지 쓰시오. (2점)</p>",
+        "conditions": "<p>7490의 $R_{0(1)}, R_{0(2)}$(2·3번 핀)과 $R_{9(1)}, R_{9(2)}$(6·7번 핀)은 내부 AND 게이트로 묶인 Active-High 비동기 리셋 입력이다.</p>",
+        "ask": "<p>①~⑤의 빈칸 값과 (3) 리셋 핀 처리 및 강제 리셋 결과</p>"
+      },
+      "figures": [],
+      "hints": []
+    },
+    {
+      "id": "q07",
+      "kind": "빈칸·단답",
+      "number": "7",
+      "title": "1bit RAM 제어 입력과 74670(16bit RAM) 구조",
+      "section": "Part II · 실험 9 (5점)",
+      "book_page": null,
+      "difficulty": 2,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>실험 9의 1bit RAM과 <b>74670(16bit SRAM)</b>에 대한 아래 물음에 답하시오.</p><p><b>(1)</b> 1bit RAM 셀에 데이터 <b><code>0</code>을 쓰기(Write)</b> 위한 제어 입력값은 <code>Selection input</code> = [ ① ], <code>Input</code> = [ ② ], <code>Read/Write</code> = [ ③ ]이다. (단, Read=1, Write=0 기준, 2점)</p><p><b>(2)</b> 74670은 [ ④ ]워드 × [ ⑤ ]비트(=16비트) 구조이며, 쓰기 주소선(<code>WA, WB</code>)과 읽기 주소선(<code>RA, RB</code>)이 각각 2비트씩 분리되어 있을 때의 장점과 출력 인에이블 $\\overline{G_R}=1$(HIGH)일 때 데이터 출력 핀의 상태(용어)를 쓰시오. (3점)</p>",
+        "conditions": "<p>74670의 쓰기 인에이블 $\\overline{G_W}$와 읽기 인에이블 $\\overline{G_R}$은 모두 Active-Low이며, 데이터 출력은 3-State(Tri-State) 구조이다.</p>",
+        "ask": "<p>①~⑤의 값, 주소선 분리의 장점, $\\overline{G_R}=1$일 때의 출력 상태</p>"
+      },
+      "figures": [],
+      "hints": []
+    },
+    {
+      "id": "q08",
+      "kind": "파형·서술",
+      "number": "8",
+      "title": "D 래치 vs 하강 엣지 74HC76(PR′·CLR′ 포함) 파형 작도",
+      "section": "Part III · 실험 6 (13점)",
+      "book_page": null,
+      "difficulty": 3,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>오른쪽 그림과 같이 동일한 <code>CLK</code>와 <code>D</code> 입력을 아래 두 소자에 인가하였다.</p><p>① <b>D 래치</b>: Enable 입력 $E = \\text{CLK}$ (Active-High 레벨 트리거, 비동기 핀 없음)</p><p>② <b>74HC76 F/F</b>: 하강 엣지 트리거 JK F/F에 $J=D, K=\\overline{D}$를 연결하고, 그림의 Active-Low 비동기 입력 $\\overline{PR}, \\overline{CLR}$을 함께 인가</p><p><b>(a)</b> 초기 상태 $Q_{\\text{latch}}=0, Q_{\\text{FF}}=0$일 때, 6주기($T_1\\sim T_6$) 동안 $Q_{\\text{latch}}$와 $Q_{\\text{FF}}$의 출력 파형을 격자 위에 그리시오. (9점)</p><p><b>(b)</b> 위 파형 결과를 바탕으로 Latch와 Flip-Flop의 동작 기준 차이를 2문장 이내로 서술하시오. (4점)</p>",
+        "conditions": "<p>전파지연은 무시한다. 모든 입력 변화는 클록 엣지와 겹치지 않으며, 74HC76의 $\\overline{PR}, \\overline{CLR}$은 클록보다 최우선으로 적용된다.</p>",
+        "ask": "<p>(a) $Q_{\\text{latch}}, Q_{\\text{FF}}$ 파형 작도 (그림 격자 위) &nbsp; (b) Latch와 Flip-Flop의 차이 서술</p>"
+      },
+      "figures": [
+        {
+          "src": "figures/q08_wave_problem.svg",
+          "w_mm": 165,
+          "h_mm": 77
+        }
+      ],
+      "hints": []
+    },
+    {
+      "id": "q09",
+      "kind": "추적·서술",
+      "number": "9",
+      "title": "4비트 JK Shift-Right 레지스터 상태 추적과 첫 단 인버터",
+      "section": "Part III · 실험 7 (13점)",
+      "book_page": null,
+      "difficulty": 2,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>오른쪽 회로는 74HC76(하강 엣지 JK F/F) 4개로 구성한 4비트 <b>Shift-Right Register</b>이다.</p><p><b>(a)</b> 초기 저장값이 $Q_3 Q_2 Q_1 Q_0 = 0101$이고, 1~5번째 클록 하강 엣지 직전의 <code>Data In</code> 입력이 순서대로 <code>1, 1, 0, 1, 0</code>일 때, 각 클록 직후의 상태 표를 완성하시오. (8점)</p><p><b>(b)</b> 첫 번째 단($FF_3$)에 인버터를 달아 $J_3=\\text{Data In}$, $K_3=\\overline{\\text{Data In}}$으로 연결하는 이유를 JK F/F 진리표로 설명하고, 2~4번째 단에는 왜 별도의 인버터가 필요 없는지 쓰시오. (5점)</p>",
+        "conditions": "<p>모든 플립플롭은 동일 <code>CLK</code>를 공유하며 $\\overline{PR}=\\overline{CLR}=1$ 고정이다.</p>",
+        "ask": "<p>(a) 아래 상태 추적표를 채우고, (b) 인버터 필요 여부 이유를 서술하시오.</p><div class=\"table-wrap work-table\"><table><thead><tr><th>클록(하강 엣지)</th><th>Data In</th><th>$Q_3$</th><th>$Q_2$</th><th>$Q_1$</th><th>$Q_0$</th></tr></thead><tbody><tr><td>초기 상태</td><td>—</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1st CLK</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>2nd CLK</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>3rd CLK</td><td>0</td><td></td><td></td><td></td><td></td></tr><tr><td>4th CLK</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>5th CLK</td><td>0</td><td></td><td></td><td></td><td></td></tr></tbody></table></div>"
+      },
+      "figures": [
+        {
+          "src": "figures/q09_shift_circuit.svg",
+          "w_mm": 156,
+          "h_mm": 47
+        }
+      ],
+      "hints": []
+    },
+    {
+      "id": "q10",
+      "kind": "회로·분석",
+      "number": "10",
+      "title": "2단 비동기 카운터 파형과 7447+FND507(정정 핀맵) 출력",
+      "section": "Part III · 실험 8 (14점)",
+      "book_page": null,
+      "difficulty": 3,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p><b>(a)</b> 오른쪽 회로는 74HC76(하강 엣지, $J=K=\\overline{PR}=\\overline{CLR}=1$) 2단 비동기 카운터이다. 초기 상태 $Q_B Q_A = 00$에서 6번의 <code>CLK</code> 하강 엣지 동안 $Q_A, Q_B$ 파형을 격자에 그리고, 이 회로의 진수(몇 진 카운터)와 $Q_A, Q_B$의 주파수 분주비($f_{\\text{clk}}$ 대비)를 구하시오. (6점)</p><p><b>(b)</b> 실험 8의 <b>7447 + Common Anode FND507</b>(정정 공지 핀맵 기준)에 BCD 입력 $DCBA = 0110_2$(숫자 6, 7447 데이터시트 기준)을 인가할 때 아래 표의 7447 출력(H/L)과 점등(ON/OFF)을 채우고, 각 세그먼트 선에 <b>330 Ω 저항 7개</b>를 외장 직렬 연결하는 이유를 쓰시오. (8점)</p>",
+        "conditions": "<p>7447의 제어 핀 $\\overline{LT}$, $\\overline{BI}$, $\\overline{RBI}$는 모두 HIGH이며, FND507의 3·8번 핀은 $+5\\text{ V}$(Common Anode)에 연결되어 있다.</p>",
+        "ask": "<p>(a) $Q_A, Q_B$ 파형·진수·분주비 &nbsp; (b) 아래 표 완성 및 330 Ω 저항 역할</p><div class=\"table-wrap work-table\"><table><thead><tr><th>세그먼트</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th></tr></thead><tbody><tr><td>7447 핀 → FND 핀</td><td>13→7</td><td>12→6</td><td>11→4</td><td>10→2</td><td>9→1</td><td>15→9</td><td>14→10</td></tr><tr><td>7447 출력 (H/L)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>점등 (ON/OFF)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>"
+      },
+      "figures": [
+        {
+          "src": "figures/q10_ripple_problem.svg",
+          "w_mm": 158,
+          "h_mm": 68
+        }
+      ],
+      "hints": []
+    },
+    {
+      "id": "q11",
+      "kind": "회로·분석",
+      "number": "11",
+      "title": "2bit RAM(A/B part) 제어 신호표와 74HC03 오픈드레인",
+      "section": "Part III · 실험 9 (14점)",
+      "book_page": null,
+      "difficulty": 3,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>오른쪽 그림은 실험 9의 <b>2bit RAM(A/B part)</b> 회로이다. 0번(<code>IN0, OE0, OUT0</code>)은 A칸, 1번(<code>IN1, OE1, OUT1</code>)은 B칸을 담당하며, <code>WR1</code>(1 쓰기)·<code>WR0</code>(0 쓰기)은 두 칸이 공용한다.</p><p><b>(a)</b> 아래 3가지 동작을 수행하기 위한 6개 제어 입력값을 표에 채우시오. (쓰기 시 쓰지 않는 칸은 값 유지·출력은 쓰는 칸만 1로 활성화, 읽기 시에는 저장값 보호 약속 준수, 8점)</p><p><b>(b)</b> ① 출력단의 <b>74HC03(오픈 드레인)</b> 뒤에 <b>10 kΩ 풀업 저항</b>이 반드시 필요한 이유와, ② 쓰기가 끝난 뒤 저장값을 정상 읽기 전에 <b><code>IN</code>을 0(GND)으로 내리는 이유</b>를 각각 설명하시오. (6점)</p>",
+        "conditions": "<p>각 칸의 내부 래치 입력은 $S'_A=\\overline{\\mathrm{IN}_0\\cdot\\mathrm{WR}_1}$, $R'_A=\\overline{\\mathrm{IN}_0\\cdot\\mathrm{WR}_0}$이며 출력은 $\\mathrm{OUT}_0=\\mathrm{OE}_0\\cdot Q_A$이다. (B칸은 첨자 1)</p>",
+        "ask": "<p>(a) 아래 제어 입력표 완성 &nbsp; (b) 풀업 저항 및 <code>IN=0</code> 접지 이유 서술</p><div class=\"table-wrap work-table\"><table><thead><tr><th>수행 동작</th><th>IN0</th><th>IN1</th><th>WR0</th><th>WR1</th><th>OE0</th><th>OE1</th></tr></thead><tbody><tr><td>① A part에 0 쓰기 (B 유지, A 확인)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>② B part에 1 쓰기 (A 유지, B 확인)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>③ A·B 저장값 동시 읽기 (WR0=WR1=0)</td><td></td><td></td><td>0</td><td>0</td><td></td><td></td></tr></tbody></table></div>"
+      },
+      "figures": [
+        {
+          "src": "figures/q11_ram2bit_circuit.svg",
+          "w_mm": 156,
+          "h_mm": 60
+        }
+      ],
+      "hints": []
+    },
+    {
+      "id": "q12",
+      "kind": "계산·서술",
+      "number": "12",
+      "title": "4비트 가중 저항 DAC 출력전압 계산과 LM741 단전원",
+      "section": "Part III · 실험 10 (14점)",
+      "book_page": null,
+      "difficulty": 3,
+      "sol": false,
+      "original_lang": "ko",
+      "depends_on": [],
+      "html": {
+        "original": "<p>오른쪽 회로는 실험 10의 4비트 <b>가중 저항 DAC</b>(반전 가산증폭기: $R_D=3\\text{ k}\\Omega$, $R_C=6\\text{ k}\\Omega$, $R_B=12\\text{ k}\\Omega$, $R_A=24\\text{ k}\\Omega$, $R_f=2.4\\text{ k}\\Omega$)이다.</p><p><b>(a)</b> 이상적 Op-Amp에서 $V_+=0\\text{ V}$(양전원 가정)일 때 입력 $V_D, V_C, V_B, V_A$에 대한 출력 $V_o$의 일반식을 유도하고, 논리 <code>1</code> = $5\\text{ V}$, 논리 <code>0</code> = $0\\text{ V}$일 때 4비트 입력 <b><code>1010</code></b>과 <b><code>0101</code></b>($DCBA$ 순)에 대한 $V_o$를 각각 구하시오. (6점)</p><p><b>(b)</b> ① $R_f$를 $2.4\\text{ k}\\Omega$에서 $4.8\\text{ k}\\Omega$로 2배 키우면 출력 계단 크기와 전체 출력 폭이 어떻게 변하는지 쓰고, ② 실제 실험 10의 LM741처럼 <b>단전원(7번 $+15\\text{ V}$, 4번 GND)</b>을 쓸 때 3번 핀($V_+$)을 GND 대신 <b>전압 분배기($R_9$)</b>에 연결하는 이유를 설명하시오. (5점)</p><p><b>(c)</b> DAC와 ADC의 역할을 각각 한 문장으로 쓰고, 가중 저항 방식 대비 R-2R 래더 방식의 장·단점을 1가지씩 쓰시오. (3점)</p>",
+        "conditions": "<p>이상적 Op-Amp는 가상 단락($V_- = V_+$)과 입력 전류 $I_- = I_+ = 0$을 만족한다. (b)-①의 변화는 Op-Amp 출력 포화 범위 내로 가정한다.</p>",
+        "ask": "<p>(a) $V_o$ 일반식 및 <code>1010</code>·<code>0101</code> 출력전압 &nbsp; (b) $R_f$ 2배 영향 및 $V_+$ 분배기 이유 &nbsp; (c) DAC/ADC 역할 및 래더 장단점</p>"
+      },
+      "figures": [
+        {
+          "src": "figures/q12_dac_circuit.svg",
+          "w_mm": 156,
+          "h_mm": 54
+        }
+      ],
+      "hints": []
+    }
+  ]
+}
